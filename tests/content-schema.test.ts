@@ -131,3 +131,20 @@ describe('generated content index', () => {
     expect(listChapterFiles('content/chemistry').every((f) => /^m[456]\/\d{2}-[a-z0-9-]+\.ts$/.test(f))).toBe(true);
   });
 });
+
+import { buildChapterIdsSource, chapterIdFromFile } from '@/lib/content/index-source';
+
+describe('generated chapter ids', () => {
+  it('derives the stable id from the file path', () => {
+    expect(chapterIdFromFile('m4/01-lab-safety.ts')).toBe('m4-01');
+    expect(chapterIdFromFile('m6/14-problem-solving.ts')).toBe('m6-14');
+  });
+  it('lists ids without importing chapter content', () => {
+    const src = buildChapterIdsSource(['m4/01-lab-safety.ts', 'm5/07-gases.ts']);
+    expect(src).toContain("export const CHAPTER_IDS: readonly string[] = ['m4-01', 'm5-07'];");
+    expect(src).not.toContain('import ');
+  });
+  it('matches the committed file', () => {
+    expect(readFileSync('lib/content/generated/chapter-ids.ts', 'utf8')).toBe(buildChapterIdsSource(listChapterFiles('content/chemistry')));
+  });
+});
