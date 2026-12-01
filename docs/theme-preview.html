@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chemistry is Easy — ตัวอย่างธีม (ร่าง)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans Thai", system-ui, sans-serif; background: #ddd; color: #111; }
+  h1 { font-size: 1.75rem; margin: 20px 20px 6px; }
+  p.note { margin: 0 20px 16px; font-size: .9rem; color: #333; }
+  .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 0; }
+  .theme { padding: 24px; background: var(--bg); color: var(--text); }
+  .light { --bg:#faf7f2; --surface:#ffffff; --surface2:#f4efe7; --text:#1f1a1d; --muted:#5d5459; --border:#e6dfd6; --on:#ffffff;
+           --primary:#c12c83; --secondary:#117878; --practice:#926209; --structure:#8152c3; --quantities:#186bc5; --reactions:#197c28; --organic:#b64a02;
+           --ok:#017b37; --bad:#c92f33; --warn:#9c5c00; }
+  .dark  { --bg:#121014; --surface:#1b181d; --surface2:#252027; --text:#f3eef1; --muted:#aca2a9; --border:#332c34; --on:#140f13;
+           --primary:#e652a3; --secondary:#0c9b9b; --practice:#bb7e00; --structure:#a274e8; --quantities:#3e8be9; --reactions:#409d48; --organic:#dc692e;
+           --ok:#2c9d51; --bad:#ee5552; --warn:#c77912; }
+  .physics-light { --bg:#f5f7fc; --surface:#fff; --text:#0f1420; --muted:#58607a; --border:#e0e5f0; --primary:#4f5bd5; --on:#fff; }
+  .physics-dark  { --bg:#070a12; --surface:#121728; --text:#e8edf9; --muted:#9aa3ba; --border:#232b41; --primary:#8b95f5; --on:#0a0d18; }
+  h2 { margin: 0 0 4px; font-size: 1.375rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-top: 14px; }
+  .btn { display: inline-block; padding: 10px 16px; border-radius: 12px; font-weight: 600; margin: 4px 6px 4px 0; }
+  .fill { color: var(--on); }
+  .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .sw { display: flex; align-items: center; gap: 10px; background: var(--surface2, var(--surface)); border-radius: 10px; padding: 8px; }
+  .chip { width: 34px; height: 34px; border-radius: 8px; flex: none; }
+  .sw b { display: block; font-size: .85rem; }
+  .sw code { font-size: .75rem; color: var(--muted); }
+  .tile { display:inline-grid; place-items:center; width:72px; height:80px; padding:8px; border:2px solid currentColor; border-radius:10px; margin-right:10px; vertical-align:middle; font-weight:700; }
+  .tile small { font-size:.65rem; font-weight:500; }
+  .status { display:flex; gap:8px; align-items:center; padding:8px 12px; border-radius:10px; margin-top:8px; border:1px solid currentColor; font-weight:600; }
+  .ph { height: 18px; border-radius: 9px; margin-top: 10px; background: linear-gradient(90deg,#d7263d,#f46036,#f9a03f,#f6d743,#b8d84a,#5cb85c,#2e9e8f,#2a7ab0,#3b4cc0,#5b3a9e,#7a2a8c); }
+  .phlab { display:flex; justify-content:space-between; font-size:.75rem; color: var(--muted); }
+  .compare { display:grid; grid-template-columns:1fr 1fr; }
+  .compare .theme { padding: 16px; }
+</style>
+</head>
+<body>
+<h1>Chemistry is Easy — ตัวอย่างธีม "อินดิเคเตอร์และเปลวไฟ" (ร่าง รอตรวจ)</h1>
+<p class="note">ค่าสีและผล contrast อยู่ใน docs/PLAN.md §5 · ทุกสีผ่าน WCAG AA (≥ 4.5:1) ทั้งเป็นข้อความและเป็นพื้นปุ่ม · ฟอนต์จริงคือ IBM Plex Sans Thai (ไฟล์นี้ใช้ฟอนต์ที่มีในเครื่อง)</p>
+
+<div class="wrap">
+  <section class="theme light">
+    <h2>Light</h2>
+    <div class="muted">พื้นงาช้างอุ่น · สีหลักฟีนอล์ฟทาลีน</div>
+    <div class="card">
+      <span class="tile" style="color:var(--primary)"><span>10</span><span>Ab</span><small>กรด-เบส</small></span>
+      <b style="color:var(--primary)">บทที่ 10 · กรด-เบส</b>
+      <p class="muted">ไทเทรตแล้วดูว่าฟีนอล์ฟทาลีนเปลี่ยนเป็นชมพูอ่อนที่ pH เท่าไร</p>
+      <span class="btn fill" style="background:var(--primary)">เริ่มเรียน</span>
+      <span class="btn fill" style="background:var(--secondary)">เปิดเครื่องจำลอง</span>
+      <span class="btn" style="color:var(--primary);border:1.5px solid var(--primary)">ดูสูตร</span>
+      <div class="ph"></div><div class="phlab"><span>pH 0</span><span>7</span><span>14</span></div>
+    </div>
+    <div class="card">
+      <b>สีประจำหมวด</b>
+      <div class="swatches">
+        <div class="sw"><span class="chip" style="background:var(--practice)"></span><span><b style="color:var(--practice)">practice · บท 1, 14</b><code>#926209 · เปลวไฟ Na</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--structure)"></span><span><b style="color:var(--structure)">structure · บท 2–3</b><code>#8152c3 · เปลวไฟ K</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--quantities)"></span><span><b style="color:var(--quantities)">quantities · บท 4–6</b><code>#186bc5 · [Cu(NH₃)₄]²⁺</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--reactions)"></span><span><b style="color:var(--reactions)">reactions · บท 7–9</b><code>#197c28 · เปลวไฟ Ba</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--primary)"></span><span><b style="color:var(--primary)">ionic · บท 10–11</b><code>#c12c83 · ฟีนอล์ฟทาลีน</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--organic)"></span><span><b style="color:var(--organic)">organic · บท 12–13</b><code>#b64a02 · เปลวไฟ Ca</code></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <b>สถานะ (มีไอคอนและข้อความเสมอ)</b>
+      <div class="status" style="color:var(--ok)">✓ ถูกต้อง — pH = 2.00</div>
+      <div class="status" style="color:var(--bad)">✗ ยังไม่ถูก — ลองดูว่า HCl แตกตัวกี่เปอร์เซ็นต์</div>
+      <div class="status" style="color:var(--warn)">⚠ ระวัง — กรดเข้มข้น สวมแว่นตานิรภัย</div>
+      <p class="muted" style="margin-bottom:0">ข้อความรอง (muted) บนพื้นการ์ด</p>
+    </div>
+  </section>
+
+  <section class="theme dark">
+    <h2>Dark</h2>
+    <div class="muted">ถ่านอมม่วงองุ่น · สีสว่างขึ้นเพื่อให้ผ่าน AA</div>
+    <div class="card">
+      <span class="tile" style="color:var(--primary)"><span>10</span><span>Ab</span><small>กรด-เบส</small></span>
+      <b style="color:var(--primary)">บทที่ 10 · กรด-เบส</b>
+      <p class="muted">ไทเทรตแล้วดูว่าฟีนอล์ฟทาลีนเปลี่ยนเป็นชมพูอ่อนที่ pH เท่าไร</p>
+      <span class="btn fill" style="background:var(--primary)">เริ่มเรียน</span>
+      <span class="btn fill" style="background:var(--secondary)">เปิดเครื่องจำลอง</span>
+      <span class="btn" style="color:var(--primary);border:1.5px solid var(--primary)">ดูสูตร</span>
+      <div class="ph"></div><div class="phlab"><span>pH 0</span><span>7</span><span>14</span></div>
+    </div>
+    <div class="card">
+      <b>สีประจำหมวด</b>
+      <div class="swatches">
+        <div class="sw"><span class="chip" style="background:var(--practice)"></span><span><b style="color:var(--practice)">practice · บท 1, 14</b><code>#bb7e00</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--structure)"></span><span><b style="color:var(--structure)">structure · บท 2–3</b><code>#a274e8</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--quantities)"></span><span><b style="color:var(--quantities)">quantities · บท 4–6</b><code>#3e8be9</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--reactions)"></span><span><b style="color:var(--reactions)">reactions · บท 7–9</b><code>#409d48</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--primary)"></span><span><b style="color:var(--primary)">ionic · บท 10–11</b><code>#e652a3</code></span></div>
+        <div class="sw"><span class="chip" style="background:var(--organic)"></span><span><b style="color:var(--organic)">organic · บท 12–13</b><code>#dc692e</code></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <b>สถานะ (มีไอคอนและข้อความเสมอ)</b>
+      <div class="status" style="color:var(--ok)">✓ ถูกต้อง — pH = 2.00</div>
+      <div class="status" style="color:var(--bad)">✗ ยังไม่ถูก — ลองดูว่า HCl แตกตัวกี่เปอร์เซ็นต์</div>
+      <div class="status" style="color:var(--warn)">⚠ ระวัง — กรดเข้มข้น สวมแว่นตานิรภัย</div>
+      <p class="muted" style="margin-bottom:0">ข้อความรอง (muted) บนพื้นการ์ด</p>
+    </div>
+  </section>
+</div>
+
+<h1 style="margin-top:20px">วางคู่กับเว็บฟิสิกส์</h1>
+<p class="note">ซ้าย: Physics is Easy (ค่าจาก repo จริง styles/themes.css) · ขวา: Chemistry is Easy</p>
+<div class="compare">
+  <section class="theme physics-light"><b>Physics is Easy</b><div class="card"><b style="color:var(--primary)">บทที่ 2 · การเคลื่อนที่แนวตรง</b><p class="muted">โทนเย็น พื้นเทาฟ้า สีหลักคราม</p><span class="btn fill" style="background:var(--primary)">เริ่มเรียน</span></div></section>
+  <section class="theme light"><b>Chemistry is Easy</b><div class="card"><b style="color:var(--primary)">บทที่ 10 · กรด-เบส</b><p class="muted">โทนอุ่น พื้นงาช้าง สีหลักฟีนอล์ฟทาลีน</p><span class="btn fill" style="background:var(--primary)">เริ่มเรียน</span></div></section>
+  <section class="theme physics-dark"><div class="card"><b style="color:var(--primary)">บทที่ 2 · การเคลื่อนที่แนวตรง</b><p class="muted">dark: น้ำเงินกรมท่า</p><span class="btn fill" style="background:var(--primary)">เริ่มเรียน</span></div></section>
+  <section class="theme dark"><div class="card"><b style="color:var(--primary)">บทที่ 10 · กรด-เบส</b><p class="muted">dark: ถ่านอมม่วงองุ่น</p><span class="btn fill" style="background:var(--primary)">เริ่มเรียน</span></div></section>
+</div>
+</body>
+</html>
