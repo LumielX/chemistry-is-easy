@@ -9,7 +9,7 @@
     "node": ">=20.9.0"
   },
   "scripts": {
-    "gen": "node scripts/gen-all.ts",
+    "gen": "tsx scripts/gen-all.ts",
     "predev": "npm run gen",
     "dev": "next dev",
     "prebuild": "npm run gen",
@@ -43,6 +43,7 @@
     "jsdom": "31.0.1",
     "postcss": "8.5.34",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
