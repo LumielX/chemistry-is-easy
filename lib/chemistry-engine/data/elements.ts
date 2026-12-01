@@ -1,0 +1,48 @@
+import { ELEMENT_RECORDS } from './elements.generated';
+import type { ElementRecord } from './element-types';
+import type { DataSource } from './source';
+
+export type { ElementRecord } from './element-types';
+
+export interface Element extends ElementRecord {
+  period: number;
+  /** IUPAC group 1–18; null for the f-block rows (Ce–Lu, Th–Lr). */
+  group: number | null;
+  block: 's' | 'p' | 'd' | 'f';
+}
+
+const PERIOD_ENDS = [2, 10, 18, 36, 54, 86, 118];
+
+function periodOf(z: number): number {
+  return PERIOD_ENDS.findIndex((end) => z <= end) + 1;
+}
+
+/** Group and block in the 18-column layout used by Thai school tables (La and Ac in group 3). */
+function placeOf(z: number): { group: number | null; block: Element['block'] } {
+  const p = periodOf(z);
+  const start = p === 1 ? 1 : PERIOD_ENDS[p - 2]! + 1;
+  const i = z - start; // 0-based position within the period
+  if (p === 1) return { group: z === 1 ? 1 : 18, block: 's' };
+  if (i < 2) return { group: i + 1, block: 's' };
+  if (p <= 3) return { group: i + 11, block: 'p' }; // periods 2–3: 6 p-elements after 2 s
+  if (p <= 5) return i < 12 ? { group: i + 1, block: 'd' } : { group: i + 1, block: 'p' };
+  // periods 6–7: s(2), group-3 La/Ac, 14 f, then groups 4–18
+  if (i === 2) return { group: 3, block: 'd' };
+  if (i < 17) return { group: null, block: 'f' };
+  const group = i - 13;
+  return { group, block: group <= 12 ? 'd' : 'p' };
+}
+
+export const ELEMENTS: readonly Element[] = ELEMENT_RECORDS.map((r) => ({ ...r, period: periodOf(r.z), ...placeOf(r.z) }));
+
+export const ELEMENT_BY_SYMBOL: ReadonlyMap<string, Element> = new Map(ELEMENTS.map((e) => [e.symbol, e]));
+
+export const SOURCES: DataSource[] = [
+  {
+    title: 'PubChem Periodic Table (PUG REST periodictable/JSON)',
+    publisher: 'National Center for Biotechnology Information (NCBI), U.S. National Library of Medicine',
+    url: 'https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON',
+    accessed: '2026-12-01',
+    fields: ['symbol', 'nameEn', 'electronConfiguration', 'electronegativity', 'ionizationEnergy', 'electronAffinity', 'standardState', 'groupBlock'],
+  },
+];
