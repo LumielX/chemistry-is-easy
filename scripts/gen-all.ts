@@ -4,3 +4,4 @@
  * Each generator is a side-effect import; add new ones in dependency order.
  */
 import './gen-theme-css';
+import './gen-content-index';
