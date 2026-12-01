@@ -39,6 +39,20 @@ export const ELEMENT_BY_SYMBOL: ReadonlyMap<string, Element> = new Map(ELEMENTS.
 
 export const SOURCES: DataSource[] = [
   {
+    title: 'Abridged Standard Atomic Weights 2024',
+    publisher: 'IUPAC Commission on Isotopic Abundances and Atomic Weights (CIAAW)',
+    url: 'https://www.ciaaw.org/abridged-atomic-weights.htm',
+    accessed: '2026-12-01',
+    fields: ['atomicWeight'],
+  },
+  {
+    title: 'ชื่อธาตุ (ข้อมูลเปิดภาครัฐ) ตามประกาศสำนักนายกรัฐมนตรี เรื่อง ศัพท์บัญญัติชื่อธาตุ (ราชกิจจานุเบกษา 25 กันยายน 2550)',
+    publisher: 'สำนักงานราชบัณฑิตยสภา',
+    url: 'https://gdcatalog.go.th/dataset/gdpublish-orst-0501',
+    accessed: '2026-12-01',
+    fields: ['nameTh'],
+  },
+  {
     title: 'PubChem Periodic Table (PUG REST periodictable/JSON)',
     publisher: 'National Center for Biotechnology Information (NCBI), U.S. National Library of Medicine',
     url: 'https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON',

@@ -1,0 +1,64 @@
+import type { DataSource } from './source';
+
+export interface Constant {
+  value: number;
+  unit: string;
+  nameTh: string;
+  /** Key into SOURCES (by title) so every number can be traced. */
+  source: string;
+  exact?: boolean;
+  note?: string;
+}
+
+const CODATA = 'NIST CODATA 2022';
+const IPST = 'IPST chemistry curriculum guide (2560)';
+
+export const SOURCES: DataSource[] = [
+  {
+    title: CODATA,
+    publisher: 'National Institute of Standards and Technology (NIST), CODATA Internationally recommended 2022 values',
+    url: 'https://physics.nist.gov/cuu/Constants/index.html',
+    accessed: '2026-12-01',
+    fields: ['N_A', 'R', 'F', 'e', 'h', 'c'],
+  },
+  {
+    title: IPST,
+    publisher: 'สถาบันส่งเสริมการสอนวิทยาศาสตร์และเทคโนโลยี (สสวท.) — คู่มือการใช้หลักสูตรรายวิชาเพิ่มเติม วิชาเคมี (ฉบับปรับปรุง พ.ศ. 2560)',
+    url: 'https://www.scimath.org/e-books/8417/flippingbook/41/',
+    accessed: '2026-12-01',
+    fields: ['N_A_CURRICULUM', 'MOLAR_VOLUME_STP', 'KW_25C'],
+  },
+];
+
+/**
+ * Exact CODATA values for calculations, plus the rounded values the Thai
+ * curriculum teaches with (DECISIONS D-007). Content uses the curriculum
+ * values and says so; the /data page shows both side by side.
+ */
+export const CONSTANTS = {
+  N_A: { value: 6.02214076e23, unit: 'mol⁻¹', nameTh: 'เลขอาโวกาโดร', source: CODATA, exact: true },
+  R: { value: 8.314462618, unit: 'J mol⁻¹ K⁻¹', nameTh: 'ค่าคงตัวของแก๊ส', source: CODATA, exact: true, note: 'ค่าแน่นอน ทศนิยมไม่รู้จบ' },
+  F: { value: 96485.33212, unit: 'C mol⁻¹', nameTh: 'ค่าคงตัวฟาราเดย์', source: CODATA, exact: true, note: 'ค่าแน่นอน ทศนิยมไม่รู้จบ' },
+  e: { value: 1.602176634e-19, unit: 'C', nameTh: 'ประจุมูลฐาน', source: CODATA, exact: true },
+  h: { value: 6.62607015e-34, unit: 'J s', nameTh: 'ค่าคงตัวของพลังค์', source: CODATA, exact: true },
+  c: { value: 299792458, unit: 'm s⁻¹', nameTh: 'อัตราเร็วแสงในสุญญากาศ', source: CODATA, exact: true },
+  N_A_CURRICULUM: {
+    value: 6.02e23,
+    unit: 'อนุภาค/mol',
+    nameTh: 'เลขอาโวกาโดร (ค่าที่ใช้ในหลักสูตร)',
+    source: IPST,
+  },
+  MOLAR_VOLUME_STP: {
+    value: 22.4,
+    unit: 'dm³/mol',
+    nameTh: 'ปริมาตรของแก๊ส 1 โมลที่ STP (0 °C, 1 atm)',
+    source: IPST,
+  },
+  KW_25C: {
+    value: 1.0e-14,
+    unit: '–',
+    nameTh: 'ค่าคงที่การแตกตัวของน้ำที่ 25 °C',
+    source: IPST,
+    note: 'ระบุในตารางผลการเรียนรู้ หน้า flippingbook 37 ของคู่มือเดียวกัน',
+  },
+} satisfies Record<string, Constant>;
