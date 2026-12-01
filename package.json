@@ -1,0 +1,49 @@
+{
+  "name": "chemistry-is-easy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chemistry is Easy — เว็บเรียนเคมี ม.4–ม.6 ที่ให้ลองปรับค่าแล้วเห็นผลจริง",
+  "author": "Narawit Luekhajon",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "gen": "node scripts/gen-all.ts",
+    "predev": "npm run gen",
+    "dev": "next dev",
+    "prebuild": "npm run gen",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "pretypecheck": "npm run gen",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run gen",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "katex": "0.19.1",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "jsdom": "31.0.1",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

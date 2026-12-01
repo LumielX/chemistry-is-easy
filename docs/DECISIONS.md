@@ -136,3 +136,5 @@
 - **PubChem periodic table JSON:** เจ้าของงาน **อนุญาต** ให้ดาวน์โหลดจาก https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON มาเก็บใน `data-sources/` และใช้สคริปต์แปลงเป็น `lib/chemistry-engine/data/elements.ts` โดย commit ทั้งไฟล์ต้นทางและสคริปต์ ส่วนมวลอะตอมต้องเทียบกับตาราง IUPAC CIAAW
 - **Playwright browser:** **ไม่ดาวน์โหลด Chromium** ให้ใช้ Chrome หรือ Edge ที่มีอยู่ในเครื่องผ่าน `channel` ถ้าใช้ไม่ได้ให้ถามเจ้าของงานอีกครั้ง
 - **ตัดสินโดย:** เจ้าของงาน (AskUserQuestion, 2026-12-01)
+
+**D-005 ภาคผนวก (Task 1, 2026-12-01):** ตอนติดตั้งจริง `eslint-config-next@16.4.6` ดึง `eslint-plugin-import@2.32.0`, `eslint-plugin-jsx-a11y@6.10.2` และ `eslint-plugin-react@7.37.5` มาด้วย ซึ่งประกาศ peer เป็น `eslint` ไม่เกิน `^9` จึงใช้ **eslint 9.39.5** (ล่าสุดของ 9.x) ทั้งนี้ npm แจ้งว่ารุ่นนี้ "no longer supported" แล้ว แต่เป็นรุ่นเดียวที่ปลั๊กอินของ Next ใช้ได้ ควรทบทวนเมื่อ eslint-config-next รองรับ ESLint 10
