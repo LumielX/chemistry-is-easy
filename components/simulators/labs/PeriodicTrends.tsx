@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Slider } from '@/components/ui/Slider';
 import { ELEMENTS } from '@/lib/chemistry-engine/data/elements';
 import { TREND_INFO, type TrendKey } from '@/lib/chemistry-engine/periodic';
-import { trendAlong, trendSummary, type Along } from '@/lib/simulators/periodic-trends';
+import { ionicAlongGroup, trendAlong, trendSummary, type Along } from '@/lib/simulators/periodic-trends';
 import { getSimulator } from '@/lib/simulators/registry';
 import type { Preset, Readout } from '@/lib/simulators/types';
 import { ChoiceGroup } from '../Controls';
@@ -39,7 +39,9 @@ export default function PeriodicTrends() {
   const summary = trendSummary(prop, along);
   const symbolAt = (x: number) =>
     ELEMENTS.find((e) => (along.kind === 'period' ? e.period === along.n && e.group === x : e.group === along.n && e.period === x))?.symbol ?? String(x);
+  const ions = prop === 'atomicRadius' && along.kind === 'group' ? ionicAlongGroup(along.n) : null;
   const values = line.points.map((p) => p[1]);
+  const allValues = [...values, ...(ions?.points.map((p) => p[1]) ?? [])];
   const hi = line.points.length ? line.points[values.indexOf(Math.max(...values))]! : null;
   const lo = line.points.length ? line.points[values.indexOf(Math.min(...values))]! : null;
   const unit = info.unit || undefined;
@@ -86,7 +88,11 @@ export default function PeriodicTrends() {
           />
         </>
       }
-      equations={['ค่าทุกค่ามาจากตารางข้อมูลธาตุ (PubChem) ไม่ได้คำนวณ', 'ธาตุที่แหล่งไม่มีค่า แสดงว่าไม่มีข้อมูล ไม่ประมาณค่าแทน']}
+      equations={[
+        'ไม่มีการคำนวณ ค่าทุกค่ามาจากตารางข้อมูล',
+        'EN, IE₁ และสัมพรรคภาพอิเล็กตรอน: PubChem · รัศมีโคเวเลนต์: Cordero (2008) · รัศมีไอออน: Shannon (1976)',
+        'ธาตุที่แหล่งไม่มีค่า แสดงว่าไม่มีข้อมูล ไม่ประมาณค่าแทน',
+      ]}
     >
       {line.points.length ? (
         <Plot
@@ -95,12 +101,14 @@ export default function PeriodicTrends() {
           xLabel={along.kind === 'period' ? `ธาตุใน${where} (เรียงตามหมู่)` : `ธาตุใน${where} (เรียงตามคาบ)`}
           yLabel={info.unit ? `${info.labelTh} (${info.unit})` : info.labelTh}
           xDomain={[line.points[0]![0], line.points.at(-1)![0]]}
-          yDomain={[Math.min(0, ...values), Math.max(...values) * 1.1]}
+          yDomain={[Math.min(0, ...allValues), Math.max(...allValues) * 1.1]}
           xTicks={line.points.map((p) => p[0])}
           formatX={symbolAt}
-          series={[{ id: prop, label: info.labelTh, points: line.points }]}
+          series={[{ id: prop, label: info.labelTh, points: line.points }, ...(ions ? [{ id: 'ionic', label: ions.label, points: ions.points }] : [])]}
         />
-      ) : (
+      ) : null}
+      {ions?.note ? <p className="text-[0.88rem] text-muted">{ions.note}</p> : null}
+      {line.points.length ? null : (
         <p className="rounded-sm border border-dashed border-line-strong bg-surface-2 px-4 py-6 text-muted">{summary}</p>
       )}
     </SimulatorShell>

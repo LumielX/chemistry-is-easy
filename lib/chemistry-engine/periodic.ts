@@ -12,24 +12,45 @@ export function elementGridPosition(z: number): { row: number; col: number } {
   return { row: e.period, col: e.group };
 }
 
-export type TrendKey = 'electronegativity' | 'ionizationEnergy' | 'electronAffinity';
+export type TrendKey = 'atomicRadius' | 'electronegativity' | 'ionizationEnergy' | 'electronAffinity';
 
-export const TREND_INFO: Record<TrendKey, { labelTh: string; unit: string }> = {
+export interface TrendInfo {
+  labelTh: string;
+  unit: string;
+  /** Groups left out of this trend on purpose, with the reason (not "no data"). */
+  excludeGroups?: number[];
+  excludeReasonTh?: string;
+}
+
+export const TREND_INFO: Record<TrendKey, TrendInfo> = {
+  atomicRadius: {
+    labelTh: 'รัศมีอะตอม (รัศมีโคเวเลนต์)',
+    unit: 'pm',
+    excludeGroups: [18],
+    // A teaching choice (DECISIONS D-014), not a claim from the source: the values are still shown per element.
+    excludeReasonTh: 'เว็บนี้ไม่นำแก๊สมีตระกูลมาเทียบในแนวโน้มรัศมี ดูค่าของแต่ละธาตุได้ที่รายละเอียดธาตุ',
+  },
   electronegativity: { labelTh: 'อิเล็กโทรเนกาติวิตี (สเกลพอลิง)', unit: '' },
   ionizationEnergy: { labelTh: 'พลังงานไอออไนเซชันลำดับที่ 1', unit: 'kJ/mol' },
   electronAffinity: { labelTh: 'สัมพรรคภาพอิเล็กตรอน', unit: 'kJ/mol' },
 };
 
-/** Normalizes a property to 0–1 over the elements that have a value; null = no data (never estimated). */
+/** True when the element is left out of this trend on purpose (see TrendInfo.excludeGroups). */
+export const excludedFromTrend = (key: TrendKey, e: Element) => (TREND_INFO[key].excludeGroups ?? []).includes(e.group ?? -1);
+
+/** A property's value for the trend: null when there is no data or the element is excluded (never estimated). */
+export const trendValue = (key: TrendKey, e: Element): number | null => (excludedFromTrend(key, e) ? null : e[key]);
+
+/** Normalizes a property to 0–1 over the elements that have a value; null = no data or excluded. */
 export function trendScale(key: TrendKey) {
-  const vals = ELEMENTS.map((e) => e[key]).filter((v): v is number => v !== null);
+  const vals = ELEMENTS.map((e) => trendValue(key, e)).filter((v): v is number => v !== null);
   const min = Math.min(...vals);
   const max = Math.max(...vals);
   return {
     min,
     max,
     value(e: Element): number | null {
-      const v = e[key];
+      const v = trendValue(key, e);
       return v === null ? null : (v - min) / (max - min);
     },
   };

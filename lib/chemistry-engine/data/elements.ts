@@ -1,5 +1,6 @@
 import { ELEMENT_RECORDS } from './elements.generated';
 import type { ElementRecord } from './element-types';
+import { atomicRadiusPm } from './radii';
 import type { DataSource } from './source';
 
 export type { ElementRecord } from './element-types';
@@ -9,6 +10,8 @@ export interface Element extends ElementRecord {
   /** IUPAC group 1–18; null for the f-block rows (Ce–Lu, Th–Lr). */
   group: number | null;
   block: 's' | 'p' | 'd' | 'f';
+  /** Covalent radius in pm (data/radii.ts); null where the table has no value or it is left out (D-014). */
+  atomicRadius: number | null;
 }
 
 const PERIOD_ENDS = [2, 10, 18, 36, 54, 86, 118];
@@ -33,7 +36,7 @@ function placeOf(z: number): { group: number | null; block: Element['block'] } {
   return { group, block: group <= 12 ? 'd' : 'p' };
 }
 
-export const ELEMENTS: readonly Element[] = ELEMENT_RECORDS.map((r) => ({ ...r, period: periodOf(r.z), ...placeOf(r.z) }));
+export const ELEMENTS: readonly Element[] = ELEMENT_RECORDS.map((r) => ({ ...r, period: periodOf(r.z), ...placeOf(r.z), atomicRadius: atomicRadiusPm(r.z) }));
 
 export const ELEMENT_BY_SYMBOL: ReadonlyMap<string, Element> = new Map(ELEMENTS.map((e) => [e.symbol, e]));
 

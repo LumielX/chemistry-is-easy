@@ -4,7 +4,8 @@
  * from the element data; an element without a value is listed, never estimated.
  */
 import { ELEMENTS, type Element } from '@/lib/chemistry-engine/data/elements';
-import { TREND_INFO, type TrendKey } from '@/lib/chemistry-engine/periodic';
+import { IONIC_RADII } from '@/lib/chemistry-engine/data/ionic-radii';
+import { TREND_INFO, excludedFromTrend, type TrendKey } from '@/lib/chemistry-engine/periodic';
 
 export type Along = { kind: 'period'; n: number } | { kind: 'group'; n: number };
 
@@ -15,6 +16,8 @@ export interface TrendLine {
   points: [number, number][];
   /** Symbols of elements the source gives no value for. */
   missing: string[];
+  /** Symbols left out of this trend on purpose (TrendInfo.excludeGroups). */
+  excluded: string[];
 }
 
 export function trendAlong(key: TrendKey, along: Along): TrendLine {
@@ -24,23 +27,53 @@ export function trendAlong(key: TrendKey, along: Along): TrendLine {
       : ELEMENTS.filter((e) => e.group === along.n).sort((a, b) => a.period - b.period);
   const points: [number, number][] = [];
   const missing: string[] = [];
+  const excluded: string[] = [];
   for (const e of elements) {
     const v = e[key];
-    if (v === null) missing.push(e.symbol);
+    if (excludedFromTrend(key, e)) excluded.push(e.symbol);
+    else if (v === null) missing.push(e.symbol);
     else points.push([along.kind === 'period' ? e.group! : e.period, v]);
   }
-  return { elements, points, missing };
+  return { elements, points, missing, excluded };
 }
 
 const fmt = (v: number) => String(Number(v.toPrecision(4)));
+
+const GROUP_CHARGE: Record<number, number> = { 1: 1, 2: 2, 13: 3, 15: -3, 16: -2, 17: -1 };
+const SUP: Record<string, string> = { '1': '', '2': '²', '3': '³' };
+
+/**
+ * Ionic radii down a group (the group's usual ion), to draw beside the atomic
+ * radius. Only ions in the Shannon table (data/ionic-radii.ts); null when the
+ * group has none.
+ */
+export function ionicAlongGroup(group: number): { label: string; points: [number, number][]; note?: string } | null {
+  const charge = GROUP_CHARGE[group];
+  if (charge === undefined) return null;
+  const ions = IONIC_RADII.filter((r) => r.charge === charge && ELEMENTS.find((e) => e.symbol === r.symbol)?.group === group)
+    .map((r) => ({ ...r, period: ELEMENTS.find((e) => e.symbol === r.symbol)!.period }))
+    .sort((a, b) => a.period - b.period);
+  if (!ions.length) return null;
+  const sign = charge > 0 ? '+' : '−';
+  const odd = ions.filter((r) => r.cn !== 6);
+  return {
+    label: `รัศมีไอออน (ประจุ ${Math.abs(charge)}${sign})`,
+    points: ions.map((r) => [r.period, r.pm]),
+    ...(odd.length
+      ? { note: odd.map((r) => `${r.symbol}${SUP[String(Math.abs(charge))]}${charge > 0 ? '⁺' : '⁻'} ใช้ค่าที่เลขโคออร์ดิเนชัน ${r.cn} (ตารางไม่มีค่าที่ 6)`).join(' · ') }
+      : {}),
+  };
+}
 
 export function trendSummary(key: TrendKey, along: Along): string {
   const t = trendAlong(key, along);
   const info = TREND_INFO[key];
   const unit = info.unit ? ` ${info.unit}` : '';
   const where = along.kind === 'period' ? `ตามคาบที่ ${along.n} จากซ้ายไปขวา` : `ตามหมู่ที่ ${along.n} จากบนลงล่าง`;
-  const withData = t.elements.filter((e) => !t.missing.includes(e.symbol));
-  const noData = t.missing.length ? ` ไม่มีข้อมูลของ ${t.missing.join(', ')}` : '';
+  const withData = t.elements.filter((e) => !t.missing.includes(e.symbol) && !t.excluded.includes(e.symbol));
+  const noData =
+    (t.missing.length ? ` ไม่มีข้อมูลของ ${t.missing.join(', ')}` : '') +
+    (t.excluded.length && info.excludeReasonTh ? ` ไม่รวม ${t.excluded.join(', ')} (${info.excludeReasonTh})` : '');
   if (t.points.length < 2) return `${info.labelTh} ${where}: ข้อมูลไม่พอให้เห็นแนวโน้ม${noData}`;
   const first = t.points[0]![1];
   const last = t.points.at(-1)![1];

@@ -3,12 +3,13 @@
 import clsx from 'clsx';
 import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { ELEMENTS, ELEMENT_BY_SYMBOL, type Element } from '@/lib/chemistry-engine/data/elements';
-import { CATEGORY_INFO, TREND_INFO, TREND_MAX_MIX, categoryOf, elementGridPosition, trendScale, type TrendKey } from '@/lib/chemistry-engine/periodic';
+import { CATEGORY_INFO, TREND_INFO, TREND_MAX_MIX, categoryOf, elementGridPosition, trendScale, trendValue, type TrendKey } from '@/lib/chemistry-engine/periodic';
 import { ElementDetail } from './ElementDetail';
 
 type Mode = 'category' | TrendKey;
 const MODES: { id: Mode; label: string }[] = [
   { id: 'category', label: 'กลุ่มธาตุ' },
+  { id: 'atomicRadius', label: 'รัศมีอะตอม' },
   { id: 'electronegativity', label: 'อิเล็กโทรเนกาติวิตี' },
   { id: 'ionizationEnergy', label: 'พลังงานไอออไนเซชัน' },
   { id: 'electronAffinity', label: 'สัมพรรคภาพอิเล็กตรอน' },
@@ -92,7 +93,10 @@ export function PeriodicTable() {
           <span className="cie-num">
             {fmt(scale.max, mode)} {TREND_INFO[mode].unit}
           </span>
-          <span className="text-muted">· ช่องที่ไม่มีสีและมีขีด “—” คือไม่มีข้อมูล</span>
+          <span className="text-muted">
+            · ช่องที่ไม่มีสีและมีขีด “—” คือไม่มีข้อมูล
+            {TREND_INFO[mode].excludeReasonTh ? ` · ${TREND_INFO[mode].excludeReasonTh}` : ''}
+          </span>
         </div>
       ) : (
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.85rem]" aria-label="กลุ่มธาตุ">
@@ -111,7 +115,7 @@ export function PeriodicTable() {
         <div className="grid min-w-[56rem] gap-[3px]" style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))' }} role="group" aria-label="ธาตุ 118 ธาตุ ใช้ลูกศรเพื่อเลื่อนไปธาตุข้างเคียง">
           {ELEMENTS.map((el) => {
             const { row, col } = elementGridPosition(el.z);
-            const value = mode === 'category' ? null : el[mode];
+            const value = mode === 'category' ? null : trendValue(mode, el);
             const sel = selected?.symbol === el.symbol;
             return (
               <button

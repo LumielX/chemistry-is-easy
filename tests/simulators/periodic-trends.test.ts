@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENTS } from '@/lib/chemistry-engine/data/elements';
-import { trendAlong, trendSummary } from '@/lib/simulators/periodic-trends';
+import { ionicAlongGroup, trendAlong, trendSummary } from '@/lib/simulators/periodic-trends';
 
 describe('trendAlong', () => {
   it('walks a period from left to right by group', () => {
@@ -21,6 +21,13 @@ describe('trendAlong', () => {
     expect(t.missing).toEqual(expectedMissing);
     expect(t.points).toHaveLength(t.elements.length - t.missing.length);
   });
+
+  it('separates noble gases (excluded on purpose) from elements with no data in the radius trend', () => {
+    const t = trendAlong('atomicRadius', { kind: 'period', n: 4 });
+    expect(t.excluded).toEqual(['Kr']);
+    expect(t.missing).toEqual(['Mn', 'Fe', 'Co']);
+    expect(trendSummary('atomicRadius', { kind: 'period', n: 4 })).toMatch(/ไม่รวม Kr \(เว็บนี้ไม่นำแก๊สมีตระกูล/);
+  });
 });
 
 describe('trendSummary', () => {
@@ -33,7 +40,20 @@ describe('trendSummary', () => {
     const vals = t.points.map((p) => p[1]);
     const up = vals.at(-1)! > vals[0]!;
     t.points.forEach((p, i) => {
-      if (i > 0 && (up ? p[1] < vals[i - 1]! : p[1] > vals[i - 1]!)) expect(s).toContain(t.elements.filter((e) => !t.missing.includes(e.symbol))[i]!.symbol);
+      if (i > 0 && (up ? p[1] < vals[i - 1]! : p[1] > vals[i - 1]!)) expect(s).toContain(t.elements.filter((e) => !t.missing.includes(e.symbol) && !t.excluded.includes(e.symbol))[i]!.symbol);
     });
   });
 });
+
+describe('ionicAlongGroup (ionic radius beside atomic radius, D-014)', () => {
+  it('gives the group ion radii by period, from the Shannon table only', () => {
+    expect(ionicAlongGroup(1)).toEqual({ label: 'รัศมีไอออน (ประจุ 1+)', points: [[2, 76], [3, 102], [4, 138], [5, 152], [6, 167]] });
+    expect(ionicAlongGroup(17)).toEqual({ label: 'รัศมีไอออน (ประจุ 1−)', points: [[2, 133], [3, 181], [4, 196], [5, 220]] });
+    expect(ionicAlongGroup(15)?.note).toMatch(/N³⁻.*4/);
+  });
+  it('returns null for groups whose ions the tool does not cover', () => {
+    expect(ionicAlongGroup(14)).toBeNull();
+    expect(ionicAlongGroup(18)).toBeNull();
+  });
+});
+

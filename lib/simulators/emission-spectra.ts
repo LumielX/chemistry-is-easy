@@ -4,20 +4,9 @@
  * nothing here computes a line (no Rydberg equation, DECISIONS D-007).
  */
 
-export interface SpectralLine {
-  /** Element symbol. */
-  element: string;
-  /** Spectrum of the neutral atom (I) or the singly charged ion (II). */
-  spectrum: 'I' | 'II';
-  wavelengthNm: number;
-  /** Which medium the source gives the wavelength in. */
-  medium: 'air' | 'vacuum';
-  /** Relative intensity as the source lists it (only comparable within one element). */
-  intensity: number;
-  /** Hydrogen only: the principal quantum numbers of the transition. */
-  upper?: number;
-  lower?: number;
-}
+import type { SpectralLine } from '@/lib/chemistry-engine/data/spectra';
+
+export type { SpectralLine };
 
 /** The window the simulator draws. A display choice; the text names the range from its source. */
 export const VISIBLE_NM: readonly [number, number] = [380, 750];
