@@ -23,7 +23,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "postbuild": "node scripts/check-bundle.mjs",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "check:links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",
