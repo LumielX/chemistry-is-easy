@@ -63,6 +63,15 @@ describe('validateChapter', () => {
       expectError(errorsAfter((c) => ((q(c, 'q4') as { answer: number }).answer = 9)), /computed/));
     it('rejects a problem step that disagrees with its check', () =>
       expectError(errorsAfter((c) => ((q(c, 'q6') as { steps: { answer: number }[] }).steps[0]!.answer = 3)), /computed/));
+    it('requires sigFigs when a step is checked with roundSigFigs (review M1)', () => {
+      const step = (c: Chapter) => (q(c, 'q6') as Extract<QuizQuestion, { type: 'problem' }>).steps[0]!;
+      expectError(errorsAfter((c) => (step(c).check = { fn: 'roundSigFigs', args: { value: '2.04', n: 2 } })), /sigFigs/);
+      expectError(
+        errorsAfter((c) => Object.assign(step(c), { sigFigs: 3, check: { fn: 'roundSigFigs', args: { value: '2.04', n: 2 } } })),
+        /sigFigs 3 .*n = 2/,
+      );
+      expectError(errorsAfter((c) => (step(c).sigFigs = 1.5)), /sigFigs/);
+    });
     it('requires a long enough explanation', () => expectError(errorsAfter((c) => (q(c, 'q3').explanation = 'สั้น')), /explanation/));
   });
 

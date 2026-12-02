@@ -1,4 +1,5 @@
-import type { Chapter, Difficulty, QuizQuestion } from '@/lib/content/types';
+import { countSigFigs, parseMeasured, roundToSigFigs } from '@/lib/chemistry-engine/sigfig';
+import type { Chapter, Difficulty, ProblemStep, QuizQuestion } from '@/lib/content/types';
 
 /**
  * Quiz grading and the review report. Pure functions: the same code grades in
@@ -14,9 +15,10 @@ export type Answer =
   | { type: 'mcq'; index: number | null }
   | { type: 'multi'; indices: number[] }
   | { type: 'truefalse'; value: boolean | null }
-  | { type: 'numerical'; value: number | null }
+  /** Numbers are kept as typed, so "2" and "2.0" stay different. */
+  | { type: 'numerical'; text: string }
   | { type: 'conceptual'; text: string; selfRating: SelfRating | null }
-  | { type: 'problem'; values: (number | null)[] };
+  | { type: 'problem'; texts: string[] };
 
 export interface GradedQuestion {
   question: QuizQuestion;
@@ -29,7 +31,7 @@ export interface GradedQuestion {
   scored: boolean;
   given: string;
   expected: string;
-  /** For a wrong MCQ pick: why that option is wrong (from the content file). */
+  /** Why a wrong answer is wrong: the MCQ option's note, or a note on a typed number. */
   whyWrong?: string;
 }
 
@@ -56,6 +58,35 @@ function withinTolerance(given: number, expected: number, tolerance: number): bo
   return Math.abs(given - expected) / Math.abs(expected) <= tolerance;
 }
 
+type NumericTarget = Pick<ProblemStep, 'answer' | 'tolerance' | 'sigFigs'>;
+
+/** The expected answer as a student should write it: 2 sig figs of 2 → "2.0". */
+export function expectedText(t: NumericTarget): string {
+  return t.sigFigs ? roundToSigFigs(t.answer, t.sigFigs) : String(t.answer);
+}
+
+/** Thousands separators as Thai and English write them: "1,000" → "1000". Any other comma is left (and rejected). */
+const stripThousands = (s: string) => (/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(s.trim()) ? s.replace(/,/g, '') : s);
+
+type NumericResult = { answered: boolean; correct: boolean; note?: string };
+
+/** Grades one typed number: readable, close enough, and (if asked) with the right significant figures. */
+export function gradeNumber(text: string, t: NumericTarget): NumericResult {
+  if (!text.trim()) return { answered: false, correct: false };
+  const p = parseMeasured(stripThousands(text));
+  if (!p.ok) return { answered: true, correct: false, note: p.errorTh };
+  const value = Number(`${p.negative ? '-' : ''}${p.coef}e${p.scale}`);
+  if (!withinTolerance(value, t.answer, t.tolerance)) return { answered: true, correct: false };
+  if (t.sigFigs) {
+    const c = countSigFigs(stripThousands(text));
+    const n = 'count' in c ? c.count : 0;
+    if (n !== t.sigFigs) {
+      return { answered: true, correct: false, note: `ค่าใกล้เคียงแล้ว แต่ต้องบันทึกให้มีเลขนัยสำคัญ ${t.sigFigs} ตัว (คำตอบนี้มี ${n} ตัว)` };
+    }
+  }
+  return { answered: true, correct: true };
+}
+
 export function gradeQuestion(question: QuizQuestion, answer: Answer | undefined): GradedQuestion {
   const base = { question, answer, scored: true };
 
@@ -76,7 +107,7 @@ export function gradeQuestion(question: QuizQuestion, answer: Answer | undefined
       };
     }
     case 'multi': {
-      const chosen = answer?.type === 'multi' ? answer.indices : [];
+      const chosen = answer?.type === 'multi' ? [...new Set(answer.indices)] : [];
       const correctIdx = question.options.flatMap((o, i) => (o.correct ? [i] : []));
       const correctSet = new Set(correctIdx);
       const hits = chosen.filter((i) => correctSet.has(i)).length;
@@ -104,15 +135,16 @@ export function gradeQuestion(question: QuizQuestion, answer: Answer | undefined
       };
     }
     case 'numerical': {
-      const value = answer?.type === 'numerical' ? answer.value : null;
-      const correct = value !== null && withinTolerance(value, question.answer, question.tolerance);
+      const text = answer?.type === 'numerical' ? answer.text.trim() : '';
+      const r = gradeNumber(text, question);
       return {
         ...base,
-        answered: value !== null,
-        score: correct ? 1 : 0,
-        correct,
-        given: value === null ? NOT_ANSWERED : `${value} ${question.unit}`,
-        expected: `${question.answer} ${question.unit}`,
+        answered: r.answered,
+        score: r.correct ? 1 : 0,
+        correct: r.correct,
+        given: r.answered ? `${text} ${question.unit}` : NOT_ANSWERED,
+        expected: `${expectedText(question)} ${question.unit}`,
+        whyWrong: r.note,
       };
     }
     case 'conceptual': {
@@ -128,19 +160,19 @@ export function gradeQuestion(question: QuizQuestion, answer: Answer | undefined
       };
     }
     case 'problem': {
-      const values = answer?.type === 'problem' ? answer.values : [];
-      const hits = question.steps.filter((s, i) => {
-        const v = values[i];
-        return v !== null && v !== undefined && withinTolerance(v, s.answer, s.tolerance);
-      }).length;
+      const texts = answer?.type === 'problem' ? answer.texts.map((t) => t.trim()) : [];
+      const results = question.steps.map((s, i) => gradeNumber(texts[i] ?? '', s));
+      const hits = results.filter((r) => r.correct).length;
       const score = question.steps.length ? hits / question.steps.length : 0;
+      const notes = results.flatMap((r, i) => (r.note ? [`ขั้นที่ ${i + 1}: ${r.note}`] : []));
       return {
         ...base,
-        answered: values.some((v) => v !== null && v !== undefined),
+        answered: results.some((r) => r.answered),
         score,
         correct: score === 1,
-        given: question.steps.map((s, i) => `${values[i] ?? '—'} ${s.unit}`).join(' · '),
-        expected: question.steps.map((s) => `${s.answer} ${s.unit}`).join(' · '),
+        given: question.steps.map((s, i) => `${texts[i] || '—'} ${s.unit}`).join(' · '),
+        expected: question.steps.map((s) => `${expectedText(s)} ${s.unit}`).join(' · '),
+        whyWrong: notes.length ? notes.join(' · ') : undefined,
       };
     }
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildReviewPlan, gradeQuestion, gradeQuiz, type Answer } from '@/lib/quiz-engine/grading';
+import { buildReviewPlan, expectedText, gradeQuestion, gradeQuiz, type Answer } from '@/lib/quiz-engine/grading';
 import type { QuizQuestion } from '@/lib/content/types';
 import { validChapter } from './fixtures/chapters';
 
@@ -21,10 +21,10 @@ function perfectAnswers(qs: QuizQuestion[]): Record<string, Answer> {
         out[q.id] = { type: 'truefalse', value: q.correct };
         break;
       case 'numerical':
-        out[q.id] = { type: 'numerical', value: q.answer };
+        out[q.id] = { type: 'numerical', text: expectedText(q) };
         break;
       case 'problem':
-        out[q.id] = { type: 'problem', values: q.steps.map((s) => s.answer) };
+        out[q.id] = { type: 'problem', texts: q.steps.map((s) => expectedText(s)) };
         break;
       case 'conceptual':
         out[q.id] = { type: 'conceptual', text: 'ok', selfRating: 'correct' };
@@ -62,8 +62,8 @@ describe('gradeQuiz', () => {
 
   it('marks a numerical answer inside the tolerance correct and outside wrong', () => {
     const q = byId('q4'); // answer 8, tolerance 1%
-    expect(gradeQuestion(q, { type: 'numerical', value: 8.07 }).correct).toBe(true);
-    expect(gradeQuestion(q, { type: 'numerical', value: 8.2 }).correct).toBe(false);
+    expect(gradeQuestion(q, { type: 'numerical', text: '8.07' }).correct).toBe(true);
+    expect(gradeQuestion(q, { type: 'numerical', text: '8.2' }).correct).toBe(false);
   });
 
   it('gives problem questions credit per correct step', () => {
@@ -74,7 +74,7 @@ describe('gradeQuiz', () => {
         { prompt: 'b', answer: 10, unit: 'g', tolerance: 0.01 },
       ],
     };
-    expect(gradeQuestion(q, { type: 'problem', values: [2, 99] }).score).toBe(0.5);
+    expect(gradeQuestion(q, { type: 'problem', texts: ['2', '99'] }).score).toBe(0.5);
   });
 
   it('gives partial, never negative, credit for multi-select', () => {
@@ -97,5 +97,63 @@ describe('buildReviewPlan', () => {
     const r = gradeQuiz(quiz, {});
     const plan = buildReviewPlan(chapter, r);
     expect(plan).toContainEqual(expect.objectContaining({ anchor: 'intro', heading: 'บทนำ' }));
+  });
+});
+
+describe('typed numbers and significant figures (review M1)', () => {
+  const density: QuizQuestion = {
+    id: 'd',
+    type: 'numerical',
+    prompt: 'ความหนาแน่นที่บันทึกถูกต้อง',
+    answer: 2.0,
+    unit: 'g/mL',
+    tolerance: 0.005,
+    sigFigs: 2,
+    explanation: 'x',
+    topic: 't',
+    difficulty: 2,
+  };
+
+  it('with sigFigs set, only the right number of significant figures is correct', () => {
+    expect(gradeQuestion(density, { type: 'numerical', text: '2.0' }).correct).toBe(true);
+    for (const wrong of ['2', '2.000', '2.01']) {
+      const g = gradeQuestion(density, { type: 'numerical', text: wrong });
+      expect(g.correct, wrong).toBe(false);
+      expect(g.answered).toBe(true);
+    }
+    expect(gradeQuestion(density, { type: 'numerical', text: '2.000' }).whyWrong).toMatch(/เลขนัยสำคัญ 2 ตัว/);
+  });
+
+  it('shows the expected answer with its significant figures, not as a bare float', () => {
+    expect(gradeQuestion(density, { type: 'numerical', text: '' }).expected).toBe('2.0 g/mL');
+  });
+
+  it('reads scientific notation and thousands separators the way students type them', () => {
+    const avogadro: QuizQuestion = { ...density, answer: 6.02e23, sigFigs: undefined, tolerance: 0.001, unit: 'mol⁻¹' };
+    expect(gradeQuestion(avogadro, { type: 'numerical', text: '6.02 × 10^23' }).correct).toBe(true);
+    expect(gradeQuestion(avogadro, { type: 'numerical', text: '6.02e23' }).correct).toBe(true);
+    const thousand: QuizQuestion = { ...density, answer: 1000, sigFigs: undefined, tolerance: 0.001, unit: 'mL' };
+    expect(gradeQuestion(thousand, { type: 'numerical', text: '1,000' }).correct).toBe(true);
+  });
+
+  it('an unreadable answer counts as answered and says why, instead of "ไม่ได้ตอบ"', () => {
+    const g = gradeQuestion(density, { type: 'numerical', text: 'สองจุดศูนย์' });
+    expect(g.answered).toBe(true);
+    expect(g.correct).toBe(false);
+    expect(g.whyWrong).toMatch(/เป็นตัวเลขไม่ได้/);
+  });
+
+  it('applies sigFigs per step in problem questions', () => {
+    const q = byId('q6') as Extract<QuizQuestion, { type: 'problem' }>;
+    const p: QuizQuestion = { ...q, steps: [{ prompt: 'a', answer: 2, unit: 'ตัว', tolerance: 0.001 }, { prompt: 'b', answer: 2.0, unit: 'g/mL', tolerance: 0.005, sigFigs: 2 }] };
+    expect(gradeQuestion(p, { type: 'problem', texts: ['2', '2'] }).score).toBe(0.5);
+    expect(gradeQuestion(p, { type: 'problem', texts: ['2', '2.0'] }).score).toBe(1);
+  });
+
+  it('a repeated multi-select index does not earn extra credit', () => {
+    const q = quiz.find((x) => x.type === 'multi') as Extract<QuizQuestion, { type: 'multi' }>;
+    const first = q.options.findIndex((o) => o.correct);
+    const once = gradeQuestion(q, { type: 'multi', indices: [first] }).score;
+    expect(gradeQuestion(q, { type: 'multi', indices: [first, first] }).score).toBe(once);
   });
 });

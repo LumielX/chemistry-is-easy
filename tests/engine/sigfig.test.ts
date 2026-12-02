@@ -96,3 +96,27 @@ describe('rounding a dropped 5 (DECISIONS D-012: round half up)', () => {
     expect(roundToSigFigs('-2.45', 2)).toBe('-2.5');
   });
 });
+
+describe('input a student can type never crashes or stalls (review M1)', () => {
+  it('rejects exponents beyond ±100 with a Thai message instead of a BigInt RangeError', () => {
+    const huge = parseMeasured('1e99999999999');
+    expect(huge.ok).toBe(false);
+    expect(!huge.ok && huge.errorTh).toMatch(/เลขชี้กำลัง/);
+    expect(parseMeasured('1e-5000000').ok).toBe(false);
+    expect(parseMeasured('6.02 × 10^23').ok).toBe(true);
+    expect(parseMeasured('1e100').ok).toBe(true);
+  });
+
+  it('combine reports bad input as an error, never throws', () => {
+    expect(() => combine('+', '1e99999999999', '1')).not.toThrow();
+    expect(combine('+', '1e99999999999', '1')).toHaveProperty('error');
+    expect(combine('×', '9'.repeat(5000), '1')).toHaveProperty('error');
+  });
+
+  it('explains adding to an ambiguous integer by the place it rounds to, not "0 ตำแหน่ง"', () => {
+    const r = done(combine('+', '1500', '2.5'));
+    expect(r.value).toBe('1.5 × 10^3');
+    expect(r.explanationTh).toMatch(/หลักร้อย/);
+    expect(r.explanationTh).not.toMatch(/0 ตำแหน่ง/);
+  });
+});

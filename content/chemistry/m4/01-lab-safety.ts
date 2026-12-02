@@ -137,7 +137,7 @@ export const chapter: Chapter = {
     { kind: 'figure', figure: { id: 'meniscus-eye-level' }, caption: 'อ่านที่จุดต่ำสุดของส่วนโค้ง โดยให้ตาอยู่ระดับเดียวกัน' },
     {
       kind: 'table',
-      caption: 'ค่าคลาดเคลื่อนที่ยอมรับของเครื่องแก้ว Class A (ตามมาตรฐาน ASTM)',
+      caption: 'ค่าคลาดเคลื่อนที่ยอมรับของเครื่องแก้ว Class A: บิวเรต ปิเปตต์ และขวดกำหนดปริมาตรตามมาตรฐาน ASTM ส่วนกระบอกตวงเป็นค่าโดยทั่วไปจากเอกสารประกอบการสอน (ไม่ได้อ้างมาตรฐาน)',
       headers: ['อุปกรณ์', 'ใช้สำหรับ', 'ค่าคลาดเคลื่อนที่ยอมรับ'],
       rows: [
         ['บิวเรต 50 mL', 'ถ่ายของเหลวปริมาตรใดก็ได้ อ่านค่าก่อนและหลัง', '±0.05 mL'],
@@ -483,15 +483,16 @@ export const chapter: Chapter = {
     {
       id: 'q10',
       type: 'mcq',
-      prompt: 'สารละลาย 250 mL มีปริมาตรกี่ลิตร',
+      prompt: 'สารละลาย 250.0 mL มีปริมาตรกี่ลิตร',
       options: [
-        { text: '0.250 L', value: 0.25, correct: true },
-        { text: '2.50 L', value: 2.5, whyWrong: 'หาร 1000 ไม่ครบ ต้องเลื่อนจุดทศนิยมไปทางซ้าย 3 ตำแหน่ง' },
-        { text: '25.0 L', value: 25, whyWrong: 'หาร 10 แทนที่จะหาร 1000' },
+        { text: '0.2500 L', value: 0.25, correct: true },
+        { text: '2.500 L', value: 2.5, whyWrong: 'หาร 1000 ไม่ครบ ต้องเลื่อนจุดทศนิยมไปทางซ้าย 3 ตำแหน่ง' },
+        { text: '25.00 L', value: 25, whyWrong: 'หาร 10 แทนที่จะหาร 1000' },
         { text: '250 000 L', value: 250000, whyWrong: 'คูณ 1000 แทนที่จะหาร เพราะวางแฟกเตอร์กลับด้าน หน่วย mL จึงไม่ตัดกัน' },
       ],
       check: { fn: 'convertUnit', args: { value: 250, from: 'mL', to: 'L' } },
-      explanation: 'ใช้แฟกเตอร์ 1 L / 1000 mL ให้ mL ตัดกัน: 250 mL × (1 L / 1000 mL) = 0.250 L',
+      explanation:
+        'ใช้แฟกเตอร์ 1 L / 1000 mL ให้ mL ตัดกัน: 250.0 mL × (1 L / 1000 mL) = 0.2500 L แฟกเตอร์เปลี่ยนหน่วยเป็นค่าแน่นอน คำตอบจึงมีเลขนัยสำคัญ 4 ตัวเท่ากับ 250.0',
       anchor: 'si-units',
       topic: 'การเปลี่ยนหน่วย',
       difficulty: 1,
@@ -508,6 +509,7 @@ export const chapter: Chapter = {
           answer: 2.0,
           unit: 'g/mL',
           tolerance: 0.005,
+          sigFigs: 2,
           check: { fn: 'roundSigFigs', args: { value: '2.0238095', n: 2 } },
         },
       ],

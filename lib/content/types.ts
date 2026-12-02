@@ -163,6 +163,12 @@ export interface NumericalQuestion extends QuestionBase {
   unit: string;
   /** Relative tolerance (0.02 = ±2%). */
   tolerance: number;
+  /**
+   * When set, the typed answer must have exactly this many significant figures
+   * ("2" and "2.000" are wrong when 2.0 is expected). Use for questions about
+   * recording results; the validator requires it whenever `check` is roundSigFigs.
+   */
+  sigFigs?: number;
   check?: Check;
 }
 
@@ -179,6 +185,12 @@ export interface ProblemStep {
   answer: number;
   unit: string;
   tolerance: number;
+  /**
+   * When set, the typed answer must have exactly this many significant figures
+   * ("2" and "2.000" are wrong when 2.0 is expected). Use for questions about
+   * recording results; the validator requires it whenever `check` is roundSigFigs.
+   */
+  sigFigs?: number;
   hint?: string;
   check?: Check;
 }

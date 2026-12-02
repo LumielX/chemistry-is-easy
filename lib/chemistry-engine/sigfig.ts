@@ -24,6 +24,14 @@ export type ParsedMeasured =
 
 const NUMBER = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+)|x10\^?\(?([+-]?\d+)\)?)?$/;
 
+/**
+ * Limits on typed input. Anything a chemistry lesson needs fits easily
+ * (Avogadro is 10^23, Planck 10^-34); beyond this BigInt work gets slow or
+ * throws RangeError, and input comes straight from a text box.
+ */
+export const MAX_EXPONENT = 100;
+export const MAX_DIGITS = 60;
+
 export function parseMeasured(input: string): ParsedMeasured {
   const s = input.trim().replace(/[×xX*]/g, 'x').replace(/[−–]/g, '-').replace(/\s+/g, '');
   const m = NUMBER.exec(s);
@@ -31,6 +39,10 @@ export function parseMeasured(input: string): ParsedMeasured {
   const [, sign, intPart = '', frac, eExp, xExp] = m;
   const hasPoint = s.includes('.');
   const sci = Number(eExp ?? xExp ?? 0);
+  if (intPart.length + (frac ?? '').length > MAX_DIGITS) return { ok: false, errorTh: `ตัวเลขยาวเกิน ${MAX_DIGITS} หลัก ลองเขียนแบบ a × 10^n` };
+  if (!Number.isFinite(sci) || Math.abs(sci) > MAX_EXPONENT) {
+    return { ok: false, errorTh: `เลขชี้กำลังต้องอยู่ระหว่าง −${MAX_EXPONENT} ถึง ${MAX_EXPONENT}` };
+  }
   const fracPart = frac ?? '';
   const all = intPart + fracPart;
   const first = all.search(/[1-9]/);
@@ -74,8 +86,7 @@ function roundAtPlace(coef: bigint, scale: number, place: number): { digits: str
     const kept = c / div;
     const rest = c % div;
     const half = div / 2n;
-    let up = rest > half || (rest === half && (ROUND_HALF === 'up' || kept % 2n === 1n));
-    if (div === 1n) up = false;
+    const up = rest > half || (rest === half && (ROUND_HALF === 'up' || kept % 2n === 1n));
     c = kept + (up ? 1n : 0n);
     sc = place;
   } else if (place < sc) {
@@ -121,6 +132,10 @@ export type Combined =
 /** Decimal places shown by a measured value (1500 → 0, 1.2e3 → -2, 0.050 → 3). */
 const decimalPlaces = (p: Extract<ParsedMeasured, { ok: true }>) => p.digits.length - 1 - p.exponent;
 
+const PLACE_NAMES = ['หลักหน่วย', 'หลักสิบ', 'หลักร้อย', 'หลักพัน', 'หลักหมื่น', 'หลักแสน', 'หลักล้าน'];
+/** Thai name of the 10^n place: 2 → "หลักร้อย". */
+const placeName = (n: number) => PLACE_NAMES[n] ?? `หลัก 10^${n}`;
+
 export function combine(op: Op, a: string, b: string): Combined {
   const pa = parseMeasured(a);
   const pb = parseMeasured(b);
@@ -137,7 +152,10 @@ export function combine(op: Op, a: string, b: string): Combined {
     return {
       value: format(sum < 0n, r.digits, r.exponent),
       rule: 'decimal-places',
-      explanationTh: `การ${op === '+' ? 'บวก' : 'ลบ'} ให้ผลลัพธ์มีจำนวนตำแหน่งทศนิยมเท่ากับค่าที่มีทศนิยมน้อยที่สุด คือ ${Math.max(dp, 0)} ตำแหน่ง`,
+      explanationTh:
+        dp >= 0
+          ? `การ${op === '+' ? 'บวก' : 'ลบ'} ให้ผลลัพธ์มีจำนวนตำแหน่งทศนิยมเท่ากับค่าที่มีทศนิยมน้อยที่สุด คือ ${dp} ตำแหน่ง`
+          : `การ${op === '+' ? 'บวก' : 'ลบ'} ให้ผลลัพธ์ละเอียดได้เท่ากับค่าที่หยาบที่สุด ซึ่งรู้แน่ถึง${placeName(-dp)} จึงปัดผลลัพธ์ถึง${placeName(-dp)}`,
     };
   }
 

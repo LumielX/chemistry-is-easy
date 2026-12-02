@@ -63,6 +63,16 @@ function validateSource(s: Source, path: string, errors: string[]) {
   }
 }
 
+/** sigFigs must be a whole number ≥ 1, and must agree with a roundSigFigs check (which is what makes it a sig-fig question). */
+function validateSigFigs(t: { sigFigs?: number; check?: Check }, path: string, errors: string[]) {
+  if (t.sigFigs !== undefined && !(Number.isInteger(t.sigFigs) && t.sigFigs >= 1)) errors.push(`${path}: sigFigs must be a whole number ≥ 1`);
+  if (t.check?.fn === 'roundSigFigs') {
+    const n = Number(t.check.args.n);
+    if (t.sigFigs === undefined) errors.push(`${path}: a roundSigFigs answer needs sigFigs (= ${n}) so "2" and "2.0" are graded differently`);
+    else if (t.sigFigs !== n) errors.push(`${path}: sigFigs ${t.sigFigs} disagrees with its check (n = ${n})`);
+  }
+}
+
 function runCheck(check: Check, ctx: ValidationContext, path: string, errors: string[]): number | null {
   const fn = (ctx.checks ?? CHECKS)[check.fn];
   if (!fn) {
@@ -127,6 +137,7 @@ function validateQuestion(qn: QuizQuestion, path: string, ctx: ValidationContext
         const v = runCheck(qn.check, ctx, path, errors);
         if (v !== null && !close(qn.answer, v, qn.tolerance)) errors.push(`${path}: answer ${qn.answer} disagrees with computed ${v}`);
       }
+      validateSigFigs(qn, path, errors);
       break;
     }
     case 'problem': {
@@ -137,6 +148,7 @@ function validateQuestion(qn: QuizQuestion, path: string, ctx: ValidationContext
           const v = runCheck(s.check, ctx, `${path}/step ${i}`, errors);
           if (v !== null && !close(s.answer, v, s.tolerance)) errors.push(`${path}/step ${i}: answer ${s.answer} disagrees with computed ${v}`);
         }
+        validateSigFigs(s, `${path}/step ${i}`, errors);
       });
       break;
     }

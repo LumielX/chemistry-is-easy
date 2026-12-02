@@ -17,11 +17,6 @@ const TYPE_LABEL: Record<PreparedQuestion['type'], string> = {
   conceptual: 'อธิบาย (ไม่นับคะแนน)',
 };
 
-const parseNum = (s: string): number | null => {
-  const n = Number(s.replace(',', '.').trim());
-  return s.trim() === '' || !Number.isFinite(n) ? null : n;
-};
-
 /** Anchors are heading ids on the lesson page, or full paths when the quiz is on its own page. */
 export const anchorHref = (a: string) => (a.startsWith('/') ? a : `#${a}`);
 
@@ -90,15 +85,15 @@ export function QuestionCard({
               inputMode="decimal"
               disabled={locked}
               className={INPUT}
-              defaultValue={answer?.type === 'numerical' && answer.value !== null ? String(answer.value) : ''}
-              onChange={(e) => onAnswer({ type: 'numerical', value: parseNum(e.target.value) })}
+              defaultValue={answer?.type === 'numerical' ? answer.text : ''}
+              onChange={(e) => onAnswer({ type: 'numerical', text: e.target.value })}
             />
             <span className="text-muted">{q.unit}</span>
           </label>
         )}
         {q.type === 'problem' &&
           q.steps.map((s, i) => {
-            const vals = answer?.type === 'problem' ? answer.values : [];
+            const texts = answer?.type === 'problem' ? answer.texts : [];
             return (
               <label key={i} className="grid gap-1">
                 <span>
@@ -109,10 +104,10 @@ export function QuestionCard({
                     inputMode="decimal"
                     disabled={locked}
                     className={INPUT}
-                    defaultValue={vals[i] != null ? String(vals[i]) : ''}
+                    defaultValue={texts[i] ?? ''}
                     onChange={(e) => {
-                      const next = q.steps.map((_, k) => (k === i ? parseNum(e.target.value) : (vals[k] ?? null)));
-                      onAnswer({ type: 'problem', values: next });
+                      const next = q.steps.map((_, k) => (k === i ? e.target.value : (texts[k] ?? '')));
+                      onAnswer({ type: 'problem', texts: next });
                     }}
                   />
                   <span className="text-muted">{s.unit}</span>
@@ -179,7 +174,11 @@ function Feedback({ q, graded, answer, onAnswer }: { q: PreparedQuestion; graded
         {ok ? 'ถูกต้อง' : graded.score > 0 ? `ถูกบางส่วน (${Math.round(graded.score * 100)}%)` : graded.answered ? 'ยังไม่ถูก' : 'ไม่ได้ตอบ'}
       </p>
       {!ok ? <p className="mt-1 text-[0.95rem]">คำตอบที่ถูก: {graded.expected}</p> : null}
-      {graded.whyWrong ? <p className="mt-1 text-[0.95rem]">ทำไมตัวเลือกที่เลือกจึงผิด: {graded.whyWrong}</p> : null}
+      {graded.whyWrong ? (
+        <p className="mt-1 text-[0.95rem]">
+          {q.type === 'mcq' ? 'ทำไมตัวเลือกที่เลือกจึงผิด' : 'หมายเหตุ'}: {graded.whyWrong}
+        </p>
+      ) : null}
       <p className="mt-2 text-[0.95rem]">
         <Rich segments={q.rich.explanation} />
       </p>

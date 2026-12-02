@@ -85,7 +85,7 @@ test('a perfect chapter 1 quiz shows 100% on the progress page', async ({ page }
     6: 'ผิด',
     7: 'ปิเปตต์แบบปริมาตร 25 mL',
     9: '2.5',
-    10: '0.250 L',
+    10: '0.2500 L',
   };
   const cards = page.locator('fieldset').filter({ has: page.locator('legend', { hasText: /^ข้อ \d+$/ }) });
   for (const [n, a] of Object.entries(answers)) {
