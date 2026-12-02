@@ -1,6 +1,6 @@
 # STATUS.md — สถานะงาน
 
-อัปเดตล่าสุด: 2026-12-02 · ขั้นปัจจุบัน: **M1b เสร็จ รอเจ้าของงานตรวจ** (แผน: `docs/superpowers/plans/2026-12-01-m1-core-and-chapter-1.md`)
+อัปเดตล่าสุด: 2026-12-02 · ขั้นปัจจุบัน: **M1b เสร็จ · แผน M2 รอเจ้าของงานตรวจ** (แผน: `docs/superpowers/plans/2026-12-01-m1-core-and-chapter-1.md`)
 
 ## ขั้นงาน
 
@@ -133,6 +133,6 @@
 
 1. **รอเจ้าของงานตรวจ M1b** (บทที่ 1 + ระบบหลัก) · ดูรูปใน `docs/screenshots/`
 2. push แล้ว: `main` อยู่ที่ https://github.com/LumielX/chemistry-is-easy (commit 424344c) · push ครั้งต่อไปต้องขออนุญาตใหม่
-3. M2: เขียนแผนบทที่ 2–14 และเครื่องจำลองที่เหลือ 28 ตัว
+3. M2: แผนเขียนแล้วที่ `docs/superpowers/plans/2026-12-02-m2-chapters-2-14.md` (30 task: เตรียม 1 · บทที่ 2–14 · ปิด M2) **รอเจ้าของงานตรวจแผน** ก่อนเริ่ม Task 1
 
 ledger รายละเอียด: `.superpowers/sdd/2026-12-01-m1-core-and-chapter-1/progress.md`
