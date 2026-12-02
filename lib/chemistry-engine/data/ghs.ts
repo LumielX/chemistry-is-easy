@@ -1,4 +1,5 @@
-import type { GhsCode } from '@/lib/content/types';
+/** GHS hazard pictograms (UN GHS). Defined here so the engine never imports from the content layer. */
+export type GhsCode = 'GHS01' | 'GHS02' | 'GHS03' | 'GHS04' | 'GHS05' | 'GHS06' | 'GHS07' | 'GHS08' | 'GHS09';
 import type { DataSource } from './source';
 
 export const SOURCES: DataSource[] = [

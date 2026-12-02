@@ -87,6 +87,8 @@ describe('validateChapter', () => {
     it('rejects {{eq:id}} pointing at a missing equation', () =>
       expectError(errorsAfter((c) => c.learn.push({ kind: 'text', text: 'ดู {{eq:missing}}' })), /eq:missing/));
     it('rejects a quiz anchor with no heading', () => expectError(errorsAfter((c) => (q(c, 'q1').anchor = 'nowhere')), /anchor/));
+    it('rejects a formulaRef to a formula the chapter does not have (review M1)', () =>
+      expectError(errorsAfter((c) => c.learn.push({ kind: 'formulaRef', id: 'no-such-formula' })), /formulaRef.*no-such-formula/));
     it('rejects an unknown simulator', () => expectError(errorsAfter((c) => (c.simulators = ['ghost'])), /simulator/));
     it('rejects an unknown figure', () =>
       expectError(errorsAfter((c) => c.learn.push({ kind: 'figure', figure: { id: 'ghost' } })), /figure/));

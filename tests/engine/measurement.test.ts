@@ -61,3 +61,14 @@ describe('bestInstrumentFor', () => {
     expect(bestInstrumentFor(37.5, 'delivery').id).toBe('buret-50');
   });
 });
+
+describe('review M1 follow-ups', () => {
+  it('accepts a correct reading written in scientific notation', () => {
+    expect(checkReading(instrument('buret-50'), 23.47, '2.347 × 10^1').ok).toBe(true);
+  });
+
+  it('reads single-mark glassware to the place of the tolerance (±0.08 → 2 decimals)', () => {
+    expect(readInstrument(instrument('flask-100'), 100).reading).toBe('100.00');
+    expect(readInstrument(instrument('pipet-25'), 25).reading).toBe('25.00');
+  });
+});

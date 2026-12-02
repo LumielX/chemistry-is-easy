@@ -69,11 +69,14 @@ function Radio<T extends string>({ legend, value, options, onChange }: { legend:
 /** Words for where the meniscus is, so the picture is usable without seeing it (it never gives the reading). */
 function describeLevel(inst: Instrument, level: number): string {
   const d = inst.division!;
-  const lo = Math.floor(level / d) * d;
+  // Name the marks the way the scale prints them: 63 and 64 on a 1 mL cylinder, 23.4 and 23.5 on a buret.
+  const dp = Math.max(0, Math.round(-Math.log10(d)));
+  const lo = Math.floor(level / d + 1e-9) * d;
   const hi = lo + d;
   const frac = (level - lo) / d;
-  const near = frac < 0.35 ? `ค่อนไปทางขีด ${lo.toFixed(2)}` : frac > 0.65 ? `ค่อนไปทางขีด ${hi.toFixed(2)}` : 'อยู่ราวกลางช่อง';
-  return `ภาพขยายสเกลของ${inst.nameTh} จุดต่ำสุดของส่วนโค้งอยู่ระหว่างขีด ${lo.toFixed(2)} กับ ${hi.toFixed(2)} mL ${near}`;
+  const mark = (v: number) => v.toFixed(dp);
+  const near = frac < 0.35 ? `ค่อนไปทางขีด ${mark(lo)}` : frac > 0.65 ? `ค่อนไปทางขีด ${mark(hi)}` : 'อยู่ราวกลางช่อง';
+  return `ภาพขยายสเกลของ${inst.nameTh} จุดต่ำสุดของส่วนโค้งอยู่ระหว่างขีด ${mark(lo)} กับ ${mark(hi)} mL ${near}`;
 }
 
 export default function MeasurementLab() {

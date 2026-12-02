@@ -9,7 +9,10 @@
 import { INSTRUMENTS, type Instrument } from './data/instruments';
 import { countSigFigs, parseMeasured, roundToDecimals } from './sigfig';
 
+/** Decimals of a power-of-ten step (0.01 → 2). */
 const decimalsOf = (step: number) => Math.max(0, Math.round(-Math.log10(step)));
+/** Decimals down to the first significant digit of a tolerance (±0.08 → 2, ±0.12 → 1). */
+const decimalsOfTolerance = (t: number) => Math.max(0, Math.ceil(-Math.log10(t) - 1e-9));
 
 export interface Reading {
   reading: string;
@@ -24,7 +27,7 @@ export function readInstrument(inst: Instrument, trueValue: number): Reading {
   let place: number;
   if (inst.kind === 'balance') place = inst.division!;
   else if (inst.division !== null) place = inst.division / 10;
-  else place = 10 ** -decimalsOf(inst.toleranceClassA!); // e.g. ±0.03 → read as 25.00
+  else place = 10 ** -decimalsOfTolerance(inst.toleranceClassA!); // e.g. ±0.03 → read as 25.00
   const value = inst.fixedVolume ?? trueValue;
   const reading = roundToDecimals(value, decimalsOf(place));
   const sf = countSigFigs(reading);
@@ -47,7 +50,8 @@ export function checkReading(inst: Instrument, trueValue: number, typed: string)
       reasonTh: `ควรบันทึกทศนิยม ${wantDp} ตำแหน่ง (ประมาณได้ถึง ${expected.estimatedPlace} ${inst.unit}) แต่พิมพ์มา ${gotDp} ตำแหน่ง`,
     };
   }
-  const diff = Math.abs(Number(typed) - Number(expected.reading));
+  const typedValue = Number(`${p.negative ? '-' : ''}${p.coef}e${p.scale}`);
+  const diff = Math.abs(typedValue - Number(expected.reading));
   const ok = diff <= ESTIMATE_LENIENCY_STEPS * expected.estimatedPlace + 1e-9;
   return {
     ok,

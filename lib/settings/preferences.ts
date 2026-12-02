@@ -41,12 +41,17 @@ export function parseSettings(raw: string | null): Settings {
 /**
  * Inline <head> script. Takes `document`, `window`, `localStorage` from the page
  * scope; kept dependency-free and wrapped in try so it can never break a page.
+ * It also keeps following OS light/dark changes on every page while the
+ * setting is "system" (SimCanvas watches data-theme, so canvases follow too).
  */
 export function buildBootstrapScript(): string {
   return `(function(){var d=document.documentElement;try{
 var s={};try{s=JSON.parse(localStorage.getItem('${SETTINGS_KEY}')||'{}')||{};}catch(e){}
-var t=s.theme==='light'||s.theme==='dark'?s.theme:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+var mq=window.matchMedia('(prefers-color-scheme: dark)');
+var t=s.theme==='light'||s.theme==='dark'?s.theme:(mq.matches?'dark':'light');
 d.setAttribute('data-theme',t);
+if(mq.addEventListener)mq.addEventListener('change',function(e){try{var c=JSON.parse(localStorage.getItem('${SETTINGS_KEY}')||'{}')||{};
+if(c.theme!=='light'&&c.theme!=='dark')d.setAttribute('data-theme',e.matches?'dark':'light');}catch(x){}});
 d.setAttribute('data-motion',s.motion==='reduce'||s.motion==='full'?s.motion:'system');
 d.setAttribute('data-density',s.density==='comfortable'||s.density==='large'?s.density:'normal');
 }catch(e){d.setAttribute('data-theme','light');}})();`;

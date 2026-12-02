@@ -62,6 +62,7 @@ export function ReviewSection({ chapter, ctx }: { chapter: Chapter; ctx: RichCon
                 <>
                   <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-accent-ink underline underline-offset-4">
                     {s.title}
+                    <span className="sr-only"> (เปิดในแท็บใหม่)</span>
                   </a>
                   . {s.publisher}. เข้าถึงเมื่อ <span className="cie-num">{s.accessed}</span>
                   {s.detail ? ` · ${s.detail}` : ''}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderEquationHtml, toRich } from '@/lib/content/rich-text';
+import { renderEquationHtml, renderMathHtml, toRich } from '@/lib/content/rich-text';
 import type { ChemEquation } from '@/lib/chemistry-engine/equation/types';
 
 const e1: ChemEquation = {
@@ -21,8 +21,10 @@ describe('toRich', () => {
     const html = (segs[1] as { html: string }).html;
     expect(html).toContain('class="katex"');
     expect(html).not.toContain('katex-error');
-    expect(html).not.toContain(String.raw`\ce`);
-    expect(html).not.toContain('>ce<'); // the letters "ce" rendered as maths = mhchem missing
+    // MathML keeps the TeX source in <annotation>; only the visual part must not show it.
+    const visual = html.slice(html.indexOf('class="katex-html"'));
+    expect(visual).not.toContain(String.raw`\ce`);
+    expect(visual).not.toContain('>ce<'); // the letters "ce" rendered as maths = mhchem missing
     expect(html).toContain('mathrm'); // mhchem sets element symbols upright
   });
 
@@ -54,5 +56,17 @@ describe('renderEquationHtml', () => {
     const html = renderEquationHtml(e1);
     expect(html).toContain('katex-display');
     expect(html).not.toContain('katex-error');
+  });
+});
+
+describe('maths for screen readers and broken LaTeX (review M1)', () => {
+  it('ships MathML alongside the visual HTML, so screen readers read the formula itself', () => {
+    const html = renderMathHtml(String.raw`Q_2 = Q_1 \times 10^{-3}`);
+    expect(html).toContain('<math');
+    expect(html).toContain('class="katex-html" aria-hidden="true"');
+  });
+
+  it('fails the build on malformed LaTeX instead of shipping red error text', () => {
+    expect(() => renderMathHtml(String.raw`\frac{1`)).toThrow(/LaTeX/);
   });
 });

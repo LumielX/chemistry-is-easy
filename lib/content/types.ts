@@ -10,6 +10,7 @@
  *   **bold**  *italic*  `code`  $LaTeX$ (incl. $\ce{...}$)  [text](/link)  {{eq:<equation id>}}
  */
 import type { ChemEquation } from '@/lib/chemistry-engine/equation/types';
+import type { GhsCode } from '@/lib/chemistry-engine/data/ghs';
 import type { Strand } from '@/lib/theme/tokens';
 
 export type { Strand } from '@/lib/theme/tokens';
@@ -17,8 +18,8 @@ export type Grade = 'm4' | 'm5' | 'm6';
 /** 1 = พื้นฐาน, 2 = ปานกลาง, 3 = ท้าทาย */
 export type Difficulty = 1 | 2 | 3;
 
-/** GHS hazard pictograms (UN GHS). Names and meanings live in lib/chemistry-engine/data/ghs.ts. */
-export type GhsCode = 'GHS01' | 'GHS02' | 'GHS03' | 'GHS04' | 'GHS05' | 'GHS06' | 'GHS07' | 'GHS08' | 'GHS09';
+/** GHS hazard pictograms: defined with their names and meanings in lib/chemistry-engine/data/ghs.ts. */
+export type { GhsCode };
 
 /**
  * A citation. Web pages must have been opened and read (`accessed`). Books are

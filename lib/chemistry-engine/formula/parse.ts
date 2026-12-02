@@ -93,6 +93,13 @@ export function parseFormula(input: string): ParseResult {
         at(amb[1]!.length),
       );
     }
+    // Two or more digits before the sign ("SO42-", "PO43-"): the last digit is
+    // probably the charge, but could be part of the count — ask, never guess.
+    const poly = /^(.*\D)(\d+)(\d)([+-])$/.exec(text);
+    if (poly) {
+      const guess = `${poly[1]}${poly[2]}^${poly[3]}${poly[4]}`;
+      return fail(`กำกวม: หมายถึงประจุ ${poly[3]}${poly[4]} หรือไม่? ถ้าใช่ให้ใส่ ^ เช่น ${guess}`, at(poly[1]!.length + poly[2]!.length));
+    }
     charge = text.endsWith('+') ? 1 : -1;
     chargeText = text.slice(-1);
     body = text.slice(0, -1);

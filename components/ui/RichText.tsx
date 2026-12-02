@@ -52,11 +52,15 @@ export function Rich({ segments, className }: { segments: RichSegment[]; classNa
   );
 }
 
-/** Display-mode maths rendered to HTML on the server. Scrolls sideways on narrow screens. */
+/**
+ * Display-mode maths rendered to HTML on the server. Scrolls sideways on narrow
+ * screens, so it is focusable; `label` names that scroll region without hiding
+ * the MathML inside it from screen readers.
+ */
 export function RichMathBlock({ html, label, className }: { html: string; label?: string; className?: string }) {
   return (
     <div
-      role={label ? 'math' : undefined}
+      role="group"
       aria-label={label}
       tabIndex={0}
       className={clsx('cie-math-block overflow-x-auto py-1', className)}

@@ -121,6 +121,12 @@ describe('parseFormula — malformed input', () => {
     expect(e.messageTh).toContain('Fe^3+');
   });
 
+  it('asks for ^ on polyatomic ions whose last digit could be the charge (SO42-, PO43-)', () => {
+    expect(err('SO42-').messageTh).toContain('SO4^2-');
+    expect(err('PO43-').messageTh).toContain('PO4^3-');
+    expect(parseFormula('NH4+').ok).toBe(true); // one digit: mhchem reads it as NH₄⁺
+  });
+
   it('rejects unknown characters', () => {
     expect(err('H2O!').index).toBe(3);
   });

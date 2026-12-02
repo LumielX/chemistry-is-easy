@@ -1,5 +1,5 @@
 /**
- * Builds lib/chemistry-engine/data/elements.ts from committed source files
+ * Builds lib/chemistry-engine/data/elements.generated.ts from committed source files
  * (DECISIONS D-009). Run by hand when a source file changes:  npx tsx scripts/build-elements.ts
  *
  *   data-sources/PubChemElements_all.json   PubChem periodic table (PUG REST)

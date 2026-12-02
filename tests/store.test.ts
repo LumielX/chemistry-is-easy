@@ -129,6 +129,25 @@ describe('settings', () => {
     expect(attrs).toEqual({ 'data-theme': 'dark', 'data-motion': 'reduce', 'data-density': 'normal' });
   });
 
+  it('follows OS light/dark changes on every page while the setting is "system" (review M1)', () => {
+    const attrs: Record<string, string> = {};
+    const fakeDoc = { documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) } };
+    let onChange: ((e: { matches: boolean }) => void) | undefined;
+    const mq = { matches: false, addEventListener: (_: string, fn: (e: { matches: boolean }) => void) => (onChange = fn) };
+    let stored = { theme: 'system' };
+    const storage = { getItem: () => JSON.stringify(stored) };
+    new Function('document', 'window', 'localStorage', buildBootstrapScript())(fakeDoc, { matchMedia: () => mq }, storage);
+    expect(attrs['data-theme']).toBe('light');
+    onChange?.({ matches: true });
+    expect(attrs['data-theme']).toBe('dark');
+    stored = { theme: 'light' }; // an explicit choice wins over the OS
+    onChange?.({ matches: true });
+    expect(attrs['data-theme']).toBe('dark'); // unchanged by the listener; the toggle sets it
+    attrs['data-theme'] = 'light';
+    onChange?.({ matches: true });
+    expect(attrs['data-theme']).toBe('light');
+  });
+
   it('falls back to light when storage throws', () => {
     const attrs: Record<string, string> = {};
     const fakeDoc = { documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) } };

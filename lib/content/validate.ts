@@ -227,6 +227,7 @@ export function validateChapter(c: Chapter, ctx: ValidationContext): string[] {
         errors.push(at(`learn/${i} equation ${b.id}: not balanced (${detail})`));
       }
     }
+    if (b.kind === 'formulaRef' && !c.formulas.some((f) => f.id === b.id)) errors.push(at(`learn/${i}: formulaRef "${b.id}" is not in chapter.formulas`));
     if (b.kind === 'figure' && !ctx.figureIds.has(b.figure.id)) errors.push(at(`learn/${i}: unknown figure "${b.figure.id}"`));
     if (b.kind === 'simulator' && !ctx.simulatorIds.has(b.simulatorId)) errors.push(at(`learn/${i}: unknown simulator "${b.simulatorId}"`));
   });

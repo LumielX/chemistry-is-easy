@@ -32,16 +32,28 @@ export interface RichContext {
 
 const TOKEN = /\{\{eq:([\w-]+)\}\}|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*\n]+)\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
 
-const KATEX_OPTIONS = { throwOnError: false, strict: false as const, trust: false, output: 'html' as const };
+// htmlAndMathml: KaTeX hides its visual HTML from screen readers and exposes MathML instead (WCAG 1.1.1).
+const KATEX_OPTIONS = { throwOnError: true, strict: false as const, trust: false, output: 'htmlAndMathml' as const };
 
 // Fail the build loudly if mhchem is not registered, instead of printing the letters "ce".
-if (katex.renderToString(String.raw`\ce{H2O}`, KATEX_OPTIONS).includes('>ce<')) {
-  throw new Error('KaTeX mhchem extension is not registered — check the import in lib/content/rich-text.ts');
-}
+// (With throwOnError, a missing \ce throws "Undefined control sequence"; the >ce< test covers older behaviour.)
+const mhchemMissing = (() => {
+  try {
+    return katex.renderToString(String.raw`\ce{H2O}`, KATEX_OPTIONS).includes('>ce<');
+  } catch {
+    return true;
+  }
+})();
+if (mhchemMissing) throw new Error('KaTeX mhchem extension is not registered — check the import in lib/content/rich-text.ts');
 
 /** LaTeX (mhchem `\ce{}` allowed) to standalone HTML. */
 export function renderMathHtml(latex: string, displayMode = false): string {
-  return katex.renderToString(latex, { ...KATEX_OPTIONS, displayMode });
+  try {
+    return katex.renderToString(latex, { ...KATEX_OPTIONS, displayMode });
+  } catch (e) {
+    // Content is rendered at build time, so a typo fails the build instead of shipping red error text.
+    throw new Error(`LaTeX error in "${latex}": ${(e as Error).message}`);
+  }
 }
 
 export function renderEquationHtml(eq: ChemEquation, displayMode = true): string {
