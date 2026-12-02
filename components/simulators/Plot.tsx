@@ -34,6 +34,8 @@ const PW = W - M.left - M.right;
 const PH = H - M.top - M.bottom;
 const defaultFormat = (v: number) => Number(v.toPrecision(4)).toLocaleString('en-US');
 const TABLE_ROWS = 12;
+/** A NaN y marks a gap (no data): the line breaks there and readouts say so in words. */
+const NO_DATA = 'ไม่มีข้อมูล';
 
 export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, markers = [], xTicks: fixedXTicks, formatX = defaultFormat, formatY = defaultFormat }: PlotProps) {
   if (series.length > MAX_SERIES) throw new Error(`Plot: at most ${MAX_SERIES} series (got ${series.length}); split into separate charts`);
@@ -49,10 +51,12 @@ export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, ma
   const at = index === null || !xs.length ? null : valuesAt(series, xs[Math.min(index, xs.length - 1)]!);
 
   // End labels only when they don't crowd each other; otherwise the legend carries identity.
-  const ends = series.map((s) => s.points.at(-1)).map((p) => (p ? y(p[1]) : Number.NaN));
+  const lastFinite = (s: PlotSeries) => [...s.points].reverse().find((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  const ends = series.map(lastFinite).map((p) => (p ? y(p[1]) : Number.NaN));
   const crowded = ends.some((a, i) => ends.some((b, j) => i !== j && Math.abs(a - b) < 14));
 
-  const readout = at ? `${xLabel} ${formatX(at[0]!.x)}: ${at.map((v) => `${v.label} ${formatY(v.y)}`).join(', ')}` : 'ยังไม่ได้เลือกจุด';
+  const fy = (v: number) => (Number.isFinite(v) ? formatY(v) : NO_DATA);
+  const readout = at ? `${xLabel} ${formatX(at[0]!.x)}: ${at.map((v) => `${v.label} ${fy(v.y)}`).join(', ')}` : 'ยังไม่ได้เลือกจุด';
 
   const onPointer = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -117,10 +121,15 @@ export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, ma
 
           {series.map((s, i) => {
             const style = SERIES_STYLES[i]!;
-            const end = s.points.at(-1);
+            const end = lastFinite(s);
             return (
               <g key={s.id}>
                 <path d={linePath(s.points, x, y)} fill="none" stroke={style.color} strokeWidth={2} strokeDasharray={style.dash || undefined} strokeLinecap="round" strokeLinejoin="round" />
+                {/* A point with no finite neighbour draws no line segment, so show it as a dot. */}
+                {s.points.map((p, j) => {
+                  const ok = (q?: [number, number]) => q !== undefined && Number.isFinite(q[1]);
+                  return ok(p) && !ok(s.points[j - 1]) && !ok(s.points[j + 1]) ? <circle key={j} cx={x(p[0])} cy={y(p[1])} r={4} fill={style.color} /> : null;
+                })}
                 {end && !crowded ? (
                   <text x={x(end[0]) + 8} y={y(end[1]) + 4} fontSize={12} fill="var(--text)">{s.label}</text>
                 ) : null}
@@ -131,9 +140,9 @@ export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, ma
           {at && crossX !== null ? (
             <g>
               <line x1={crossX} x2={crossX} y1={M.top} y2={M.top + PH} stroke="var(--text-muted)" strokeWidth={1} />
-              {at.map((v, i) => (
-                <circle key={v.id} cx={x(v.x)} cy={y(v.y)} r={4} fill={SERIES_STYLES[i]!.color} stroke="var(--surface)" strokeWidth={2} />
-              ))}
+              {at.map((v, i) =>
+                Number.isFinite(v.y) ? <circle key={v.id} cx={x(v.x)} cy={y(v.y)} r={4} fill={SERIES_STYLES[i]!.color} stroke="var(--surface)" strokeWidth={2} /> : null,
+              )}
             </g>
           ) : null}
         </svg>
@@ -169,7 +178,7 @@ export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, ma
                 <svg width="18" height="6" aria-hidden="true">
                   <line x1="0" x2="18" y1="3" y2="3" stroke={SERIES_STYLES[i]!.color} strokeWidth={2} strokeDasharray={SERIES_STYLES[i]!.dash || undefined} />
                 </svg>
-                <strong className="cie-num font-semibold">{formatY(v.y)}</strong>
+                <strong className="cie-num font-semibold">{fy(v.y)}</strong>
                 <span className="text-muted">{v.label}</span>
               </p>
             ))}
@@ -207,7 +216,7 @@ export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, ma
                 <tr key={rx} className="border-b border-line last:border-0">
                   <th scope="row" className="cie-num px-3 py-1 text-left font-normal">{formatX(rx)}</th>
                   {valuesAt(series, rx).map((v) => (
-                    <td key={v.id} className="cie-num px-3 py-1">{formatY(v.y)}</td>
+                    <td key={v.id} className="cie-num px-3 py-1">{fy(v.y)}</td>
                   ))}
                 </tr>
               ))}

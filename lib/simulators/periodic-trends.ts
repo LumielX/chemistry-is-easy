@@ -12,7 +12,7 @@ export type Along = { kind: 'period'; n: number } | { kind: 'group'; n: number }
 export interface TrendLine {
   /** Every element on the line, in order, including those without data. */
   elements: Element[];
-  /** [group or period, value] for elements that have a value. */
+  /** [position on the line (1 = first element), value] for elements that have a value. */
   points: [number, number][];
   /** Symbols of elements the source gives no value for. */
   missing: string[];
@@ -28,12 +28,12 @@ export function trendAlong(key: TrendKey, along: Along): TrendLine {
   const points: [number, number][] = [];
   const missing: string[] = [];
   const excluded: string[] = [];
-  for (const e of elements) {
+  elements.forEach((e, i) => {
     const v = e[key];
     if (excludedFromTrend(key, e)) excluded.push(e.symbol);
     else if (v === null) missing.push(e.symbol);
-    else points.push([along.kind === 'period' ? e.group! : e.period, v]);
-  }
+    else points.push([i + 1, v]);
+  });
   return { elements, points, missing, excluded };
 }
 
@@ -50,15 +50,17 @@ const SUP: Record<string, string> = { '1': '', '2': '²', '3': '³' };
 export function ionicAlongGroup(group: number): { label: string; points: [number, number][]; note?: string } | null {
   const charge = GROUP_CHARGE[group];
   if (charge === undefined) return null;
-  const ions = IONIC_RADII.filter((r) => r.charge === charge && ELEMENTS.find((e) => e.symbol === r.symbol)?.group === group)
-    .map((r) => ({ ...r, period: ELEMENTS.find((e) => e.symbol === r.symbol)!.period }))
-    .sort((a, b) => a.period - b.period);
+  // x matches trendAlong(…, { kind: 'group' }): the element's position down the group.
+  const line = trendAlong('atomicRadius', { kind: 'group', n: group }).elements.map((e) => e.symbol);
+  const ions = IONIC_RADII.filter((r) => r.charge === charge && line.includes(r.symbol))
+    .map((r) => ({ ...r, position: line.indexOf(r.symbol) + 1 }))
+    .sort((a, b) => a.position - b.position);
   if (!ions.length) return null;
   const sign = charge > 0 ? '+' : '−';
   const odd = ions.filter((r) => r.cn !== 6);
   return {
     label: `รัศมีไอออน (ประจุ ${Math.abs(charge)}${sign})`,
-    points: ions.map((r) => [r.period, r.pm]),
+    points: ions.map((r) => [r.position, r.pm]),
     ...(odd.length
       ? { note: odd.map((r) => `${r.symbol}${SUP[String(Math.abs(charge))]}${charge > 0 ? '⁺' : '⁻'} ใช้ค่าที่เลขโคออร์ดิเนชัน ${r.cn} (ตารางไม่มีค่าที่ 6)`).join(' · ') }
       : {}),

@@ -144,6 +144,9 @@ for (const p of paths.filter((x) => x.startsWith('/simulator/'))) {
     const info = await page.evaluate(() => {
       const el = document.activeElement;
       if (!el || el === document.body) return null;
+      // .cie-range draws its focus ring on the thumb (app/globals.css), which getComputedStyle cannot read in Chrome.
+      // Checked by screenshot on 2026-12-02 (M2 Task 5); if that CSS changes, re-check by eye.
+      if (el.classList.contains('cie-range')) return null;
       const cs = getComputedStyle(el);
       const ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none');
       return ring ? null : `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 25)}"`;

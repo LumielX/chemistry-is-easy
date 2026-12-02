@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { Slider } from '@/components/ui/Slider';
-import { ELEMENTS } from '@/lib/chemistry-engine/data/elements';
 import { TREND_INFO, type TrendKey } from '@/lib/chemistry-engine/periodic';
 import { ionicAlongGroup, trendAlong, trendSummary, type Along } from '@/lib/simulators/periodic-trends';
 import { getSimulator } from '@/lib/simulators/registry';
@@ -37,8 +36,7 @@ export default function PeriodicTrends() {
   const info = TREND_INFO[prop];
   const line = trendAlong(prop, along);
   const summary = trendSummary(prop, along);
-  const symbolAt = (x: number) =>
-    ELEMENTS.find((e) => (along.kind === 'period' ? e.period === along.n && e.group === x : e.group === along.n && e.period === x))?.symbol ?? String(x);
+  const symbolAt = (x: number) => line.elements[x - 1]?.symbol ?? String(x);
   const ions = prop === 'atomicRadius' && along.kind === 'group' ? ionicAlongGroup(along.n) : null;
   const values = line.points.map((p) => p[1]);
   const allValues = [...values, ...(ions?.points.map((p) => p[1]) ?? [])];
@@ -100,11 +98,15 @@ export default function PeriodicTrends() {
           desc={summary}
           xLabel={along.kind === 'period' ? `ธาตุใน${where} (เรียงตามหมู่)` : `ธาตุใน${where} (เรียงตามคาบ)`}
           yLabel={info.unit ? `${info.labelTh} (${info.unit})` : info.labelTh}
-          xDomain={[line.points[0]![0], line.points.at(-1)![0]]}
+          xDomain={[1, line.elements.length]}
           yDomain={[Math.min(0, ...allValues), Math.max(...allValues) * 1.1]}
-          xTicks={line.points.map((p) => p[0])}
+          xTicks={line.elements.map((_, i) => i + 1)}
           formatX={symbolAt}
-          series={[{ id: prop, label: info.labelTh, points: line.points }, ...(ions ? [{ id: 'ionic', label: ions.label, points: ions.points }] : [])]}
+          series={[
+            // Every element gets a point; missing or excluded ones are NaN so the line breaks instead of bridging the gap.
+            { id: prop, label: info.labelTh, points: line.elements.map((_, i): [number, number] => [i + 1, line.points.find((p) => p[0] === i + 1)?.[1] ?? Number.NaN]) },
+            ...(ions ? [{ id: 'ionic', label: ions.label, points: ions.points }] : []),
+          ]}
         />
       ) : null}
       {ions?.note ? <p className="text-[0.88rem] text-muted">{ions.note}</p> : null}

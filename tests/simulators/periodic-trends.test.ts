@@ -3,16 +3,16 @@ import { ELEMENTS } from '@/lib/chemistry-engine/data/elements';
 import { ionicAlongGroup, trendAlong, trendSummary } from '@/lib/simulators/periodic-trends';
 
 describe('trendAlong', () => {
-  it('walks a period from left to right by group', () => {
+  it('walks a period from left to right; x is the position on the line, so no empty gap between groups 2 and 13', () => {
     const t = trendAlong('ionizationEnergy', { kind: 'period', n: 3 });
     expect(t.elements.map((e) => e.symbol)).toEqual(['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar']);
-    expect(t.points.map((p) => p[0])).toEqual([1, 2, 13, 14, 15, 16, 17, 18]);
+    expect(t.points.map((p) => p[0])).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  it('walks a group from top to bottom by period', () => {
+  it('walks a group from top to bottom (group 3 in the Thai layout starts at period 4)', () => {
     const t = trendAlong('electronegativity', { kind: 'group', n: 1 });
     expect(t.elements[0]!.symbol).toBe('H');
-    expect(t.points.map((p) => p[0])).toEqual(t.elements.map((e) => e.period));
+    expect(trendAlong('ionizationEnergy', { kind: 'group', n: 3 }).points.map((p) => p[0])).toEqual([1, 2, 3, 4]);
   });
 
   it('lists elements with no value instead of estimating them', () => {
@@ -48,7 +48,7 @@ describe('trendSummary', () => {
 describe('ionicAlongGroup (ionic radius beside atomic radius, D-014)', () => {
   it('gives the group ion radii by period, from the Shannon table only', () => {
     expect(ionicAlongGroup(1)).toEqual({ label: 'รัศมีไอออน (ประจุ 1+)', points: [[2, 76], [3, 102], [4, 138], [5, 152], [6, 167]] });
-    expect(ionicAlongGroup(17)).toEqual({ label: 'รัศมีไอออน (ประจุ 1−)', points: [[2, 133], [3, 181], [4, 196], [5, 220]] });
+    expect(ionicAlongGroup(17)).toEqual({ label: 'รัศมีไอออน (ประจุ 1−)', points: [[1, 133], [2, 181], [3, 196], [4, 220]] });
     expect(ionicAlongGroup(15)?.note).toMatch(/N³⁻.*4/);
   });
   it('returns null for groups whose ions the tool does not cover', () => {

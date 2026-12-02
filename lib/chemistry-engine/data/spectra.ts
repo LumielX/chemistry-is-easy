@@ -31,7 +31,7 @@ export const SOURCES: DataSource[] = [
   {
     title: 'NIST Atomic Spectra Database, lines of H I, 380–750 nm (ver. 5.12)',
     publisher: 'A. Kramida, Yu. Ralchenko, J. Reader and NIST ASD Team, NIST (2024)',
-    url: 'https://physics.nist.gov/cgi-bin/ASD/lines1.pl?spectra=H+I&low_w=380&upp_w=750&unit=1',
+    url: 'https://physics.nist.gov/cgi-bin/ASD/lines1.pl?spectra=H+I&limits_type=0&low_w=380&upp_w=750&unit=1&submit=Retrieve+Data&de=0&format=0&line_out=0&en_unit=0&output=0&bibrefs=1&page_size=15&show_obs_wl=1&show_calc_wl=1&unc_out=1&order_out=0&max_low_enrg=&show_av=2&max_upp_enrg=&tsb_value=0&min_str=&A_out=0&intens_out=on&max_str=&allowed_out=1&forbid_out=1&min_accur=&min_intens=&conf_out=on&term_out=on&enrg_out=on&J_out=on',
     accessed: '2026-12-02',
     fields: ['H'],
   },

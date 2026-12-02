@@ -27,6 +27,18 @@ export const DATA_TABLES: readonly DataTableInfo[] = [
     detail: 'มวลอะตอมมาตรฐานแบบย่อของ IUPAC CIAAW 2024',
     keywords: ['atomic weight', 'มวลอะตอมมาตรฐาน'],
   },
+  {
+    id: 'radii',
+    title: 'รัศมีอะตอมและรัศมีไอออน',
+    detail: 'รัศมีโคเวเลนต์ (Cordero 2008) และรัศมีไอออนแบบ effective (Shannon 1976) หน่วย pm',
+    keywords: ['รัศมีอะตอม', 'รัศมีไอออน', 'รัศมีโคเวเลนต์', 'ขนาดอะตอม', 'atomic radius', 'ionic radius'],
+  },
+  {
+    id: 'half-lives',
+    title: 'ครึ่งชีวิตของไอโซโทปกัมมันตรังสี',
+    detail: 'ครึ่งชีวิตและแบบการสลายตัวจาก LNHB/DDEP',
+    keywords: ['ครึ่งชีวิต', 'ไอโซโทปกัมมันตรังสี', 'half-life', 'คาร์บอน-14', 'ไอโอดีน-131'],
+  },
 ];
 
 export const dataTable = (id: string): DataTableInfo => {

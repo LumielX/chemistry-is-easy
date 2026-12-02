@@ -68,6 +68,11 @@ describe('data tables in search (M2 Task 1, PLAN §3.8)', () => {
   });
 
   it('every searchable table points at a section id that exists on /data', () => {
-    expect(DATA_TABLES.map((t) => t.id).sort()).toEqual(['constants', 'weights']);
+    expect(DATA_TABLES.map((t) => t.id).sort()).toEqual(['constants', 'half-lives', 'radii', 'weights']);
+  });
+
+  it('finds the chapter 2 tables', () => {
+    expect(searchEntries(index, 'ครึ่งชีวิต').some((e) => e.kind === 'data' && e.href === '/data#half-lives')).toBe(true);
+    expect(searchEntries(index, 'รัศมีไอออน').some((e) => e.kind === 'data' && e.href === '/data#radii')).toBe(true);
   });
 });

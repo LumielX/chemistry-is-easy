@@ -15,6 +15,10 @@ const load = (importer: () => Promise<{ default: ComponentType }>) => dynamic(im
 
 const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
   'measurement-lab': load(() => import('./labs/MeasurementLab')),
+  'periodic-trends': load(() => import('./labs/PeriodicTrends')),
+  'electron-config': load(() => import('./labs/ElectronConfig')),
+  'emission-spectra': load(() => import('./labs/EmissionSpectra')),
+  'half-life': load(() => import('./labs/HalfLife')),
 };
 
 export function hasSimulator(id: string): boolean {
