@@ -78,6 +78,8 @@ function describeLevel(inst: Instrument, level: number): string {
 
 export default function MeasurementLab() {
   const meta = getSimulator('measurement-lab')!;
+  // A lesson can show the same simulator more than once, so ids must be per instance.
+  const readingId = `${useId()}-reading`;
   const [mode, setMode] = useState<Mode>('read');
 
   // Read mode
@@ -152,12 +154,12 @@ export default function MeasurementLab() {
       <>
         <Radio legend="อุปกรณ์" value={instId} options={READABLE.map((id) => ({ id, label: instrument(id).nameTh }))} onChange={pickInstrument} />
         <div className="grid gap-2">
-          <label htmlFor="reading" className="text-[0.92rem] font-medium">
+          <label htmlFor={readingId} className="text-[0.92rem] font-medium">
             ค่าที่อ่านได้ ({inst.unit})
           </label>
           <div className="flex gap-2">
             <input
-              id="reading"
+              id={readingId}
               inputMode="decimal"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}

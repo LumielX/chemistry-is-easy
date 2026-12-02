@@ -1,9 +1,10 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Slider } from '@/components/ui/Slider';
 import type { ParamSpec, Preset, Readout, SimulatorMeta } from '@/lib/simulators/types';
+import { SimHeadingLevel } from './heading';
 import { LiveSummary } from './LiveSummary';
 import { PresetPicker, ReadoutGrid, TransportControls } from './Controls';
 
@@ -46,13 +47,14 @@ export function SimulatorShell({
   extraControls,
   equations,
 }: SimulatorShellProps) {
+  const Heading = useContext(SimHeadingLevel) === 2 ? 'h2' : 'h3';
   return (
     <section data-accent={meta.strand} aria-label={`เครื่องจำลอง: ${meta.title}`} className="overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
       <header className="border-b border-line bg-surface-2 px-4 py-3 sm:px-5">
-        <h3 className="flex items-center gap-2 text-[1.02rem] font-semibold">
+        <Heading className="flex items-center gap-2 text-[1.02rem] font-semibold">
           <Icon name="flask" size={18} className="shrink-0 text-accent-ink" />
           {meta.title}
-        </h3>
+        </Heading>
         <p className="mt-0.5 text-[0.88rem] text-muted">{meta.subtitle}</p>
       </header>
 

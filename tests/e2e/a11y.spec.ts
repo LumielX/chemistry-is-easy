@@ -50,6 +50,30 @@ test.describe('measurement-lab with keyboard and screen reader', () => {
   });
 });
 
+for (const path of ['/lessons/m4', '/lessons/m4/lab-safety', '/simulator/measurement-lab']) {
+  test(`${path}: unique ids, every input named, no skipped heading levels`, async ({ page }) => {
+    await page.goto(path);
+    if (path !== '/lessons/m4') await expect(page.locator('section[aria-label^="เครื่องจำลอง"]').first()).toBeVisible();
+    const report = await page.evaluate(() => {
+      const count: Record<string, number> = {};
+      for (const e of document.querySelectorAll('[id]')) count[e.id] = (count[e.id] ?? 0) + 1;
+      const dupIds = Object.keys(count).filter((k) => (count[k] ?? 0) > 1);
+      const unnamed = [...document.querySelectorAll('input:not([type="hidden"]), select, textarea')]
+        .filter((el) => !(el.getAttribute('aria-label') || (el as HTMLInputElement).labels?.[0]?.textContent?.trim()))
+        .map((el) => el.outerHTML.slice(0, 80));
+      const skips: string[] = [];
+      let prev = 0;
+      for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        const level = Number(h.tagName[1]);
+        if (prev && level > prev + 1) skips.push(`h${prev}→h${level} ${h.textContent?.trim().slice(0, 30)}`);
+        prev = level;
+      }
+      return { dupIds, unnamed, skips };
+    });
+    expect(report).toEqual({ dupIds: [], unnamed: [], skips: [] });
+  });
+}
+
 test('a perfect chapter 1 quiz shows 100% on the progress page', async ({ page }) => {
   await page.goto('/quiz/m4-lab-safety');
   const answers: Record<string, string | string[]> = {

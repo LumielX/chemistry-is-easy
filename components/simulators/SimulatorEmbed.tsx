@@ -1,10 +1,11 @@
 'use client';
 
+import { SimHeadingLevel } from './heading';
 import { renderSimulator } from './loader';
 import { Icon } from '@/components/ui/Icon';
 
 /** The client boundary between a static lesson page and a simulator's own chunk. */
-export function SimulatorEmbed({ id }: { id: string }) {
+export function SimulatorEmbed({ id, headingLevel = 3 }: { id: string; headingLevel?: 2 | 3 }) {
   const sim = renderSimulator(id);
   if (!sim) {
     // Unreachable in a valid build (validateChapter rejects unknown ids); kept as a visible safety net.
@@ -15,5 +16,5 @@ export function SimulatorEmbed({ id }: { id: string }) {
       </p>
     );
   }
-  return sim;
+  return <SimHeadingLevel value={headingLevel}>{sim}</SimHeadingLevel>;
 }

@@ -35,7 +35,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ id: 
       <h1 className="mt-2 text-[1.8rem]">{sim.title}</h1>
       <p className="mt-1 max-w-[65ch] text-muted">{sim.subtitle}</p>
       <div className="mt-6">
-        <SimulatorEmbed id={sim.id} />
+        <SimulatorEmbed id={sim.id} headingLevel={2} />
       </div>
       <section className="mt-8 max-w-[70ch]" aria-labelledby="try">
         <h2 id="try" className="text-[1.2rem]">ลองทำดู</h2>

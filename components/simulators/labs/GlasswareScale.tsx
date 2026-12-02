@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 /**
  * Close-up of a graduated scale with liquid and a concave meniscus, drawn as SVG
  * (crisp at any size, no animation needed). Shows a window of the scale around
@@ -22,6 +24,8 @@ export interface GlasswareScaleProps {
 }
 
 export function GlasswareScale({ level, division, labelEvery, increasesDownward, windowDivisions = 12, unit, label }: GlasswareScaleProps) {
+  // url(#…) resolves to the first matching id in the document, so each scale needs its own.
+  const clipId = `${useId()}-tube`;
   const W = 270;
   const H = 320;
   const tubeX = 70;
@@ -47,12 +51,12 @@ export function GlasswareScale({ level, division, labelEvery, increasesDownward,
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="mx-auto block h-auto w-full max-w-[280px]">
       <defs>
-        <clipPath id="tube">
+        <clipPath id={clipId}>
           <rect x={tubeX} y={0} width={tubeW} height={H} />
         </clipPath>
       </defs>
       <rect x={tubeX} y={0} width={tubeW} height={H} fill="var(--surface)" stroke="var(--border-strong)" strokeWidth={2} />
-      <g clipPath="url(#tube)">
+      <g clipPath={`url(#${clipId})`}>
         <path d={`${meniscus} L ${tubeX + tubeW} ${H} L ${tubeX} ${H} Z`} fill="color-mix(in oklab, var(--secondary) 28%, var(--surface))" />
         <path d={meniscus} fill="none" stroke="var(--secondary)" strokeWidth={2} />
       </g>

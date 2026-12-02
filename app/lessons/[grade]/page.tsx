@@ -34,7 +34,7 @@ export default async function GradePage({ params }: { params: Promise<{ grade: s
         <ul className="mt-8 grid gap-3 md:grid-cols-2">
           {chapters.map((c) => (
             <li key={c.id}>
-              <ChapterCard chapter={c} />
+              <ChapterCard chapter={c} headingLevel={2} />
             </li>
           ))}
         </ul>
