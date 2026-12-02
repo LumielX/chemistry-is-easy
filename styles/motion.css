@@ -1,0 +1,31 @@
+/* motion.css — every animation lives here so reduced motion is honoured in one place.
+   Reduced when the OS asks (unless the user chose "full" in settings) or when the
+   user chose "reduce" in settings (data-motion on <html>, set before first paint). */
+
+@keyframes cie-fade-up {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.cie-enter { animation: cie-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.cie-press { transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease; }
+.cie-press:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) *,
+  :root:not([data-motion='full']) *::before,
+  :root:not([data-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

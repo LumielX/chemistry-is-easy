@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+@import '../styles/theme.generated.css';
+@import '../styles/motion.css';
+
+@source '../app';
+@source '../components';
+@source '../lib';
+@source '../content';
+
+/* Derived colours. Every mix here is the same formula tests/theme.test.ts checks
+   (soft = 12%/16% of the colour over surface; ink = 80% colour + 20% text). */
+:root {
+  --ok-soft: color-mix(in oklab, var(--ok) var(--soft-mix), var(--surface));
+  --bad-soft: color-mix(in oklab, var(--bad) var(--soft-mix), var(--surface));
+  --warn-soft: color-mix(in oklab, var(--warn) var(--soft-mix), var(--surface));
+  --info-soft: color-mix(in oklab, var(--secondary) var(--soft-mix), var(--surface));
+  --ok-ink: color-mix(in oklab, var(--ok) var(--ink-mix), var(--text));
+  --bad-ink: color-mix(in oklab, var(--bad) var(--ink-mix), var(--text));
+  --warn-ink: color-mix(in oklab, var(--warn) var(--ink-mix), var(--text));
+  --info-ink: color-mix(in oklab, var(--secondary) var(--ink-mix), var(--text));
+
+  /* Warm-tinted depth: offset + soft blur, never a zero-offset halo. */
+  --shadow-sm: 0 1px 2px rgb(40 24 30 / 0.06), 0 2px 6px rgb(40 24 30 / 0.05);
+  --shadow-md: 0 4px 10px rgb(40 24 30 / 0.07), 0 10px 24px rgb(40 24 30 / 0.06);
+
+  --header-h: 60px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --content-max: 1180px;
+  --prose-max: 70ch;
+  --prose-size: 1rem;
+  --prose-leading: 1.8;
+}
+:root[data-theme='dark'] {
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 6px 14px rgb(0 0 0 / 0.45), 0 12px 28px rgb(0 0 0 / 0.35);
+}
+:root[data-density='comfortable'] { --prose-size: 1.0625rem; --prose-leading: 1.85; }
+:root[data-density='large'] { --prose-size: 1.1875rem; --prose-leading: 1.9; }
+
+/* Tokens as Tailwind utilities (bg-surface, text-muted, border-line …). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-on-accent: var(--on-accent);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-ink: var(--ok-ink);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-ink: var(--bad-ink);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-info-soft: var(--info-soft);
+  --color-info-ink: var(--info-ink);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+
+  --font-sans: var(--font-thai), 'IBM Plex Sans Thai', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: calc(var(--header-h) + 72px);
+    -webkit-text-size-adjust: 100%;
+    accent-color: var(--accent);
+    caret-color: var(--accent);
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  img, svg, canvas, video { display: block; max-width: 100%; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: color-mix(in oklab, var(--primary) 26%, transparent); color: var(--text); }
+  ::placeholder { color: var(--text-muted); opacity: 1; }
+
+  * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+  *::-webkit-scrollbar-track { background: transparent; }
+}
+
+@layer components {
+  .cie-skip {
+    position: fixed; top: 8px; left: 8px; z-index: 200;
+    transform: translateY(-160%);
+    background: var(--primary); color: var(--on-accent);
+    padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 600;
+  }
+  .cie-skip:focus { transform: none; }
+
+  .cie-prose { font-size: var(--prose-size); line-height: var(--prose-leading); max-width: var(--prose-max); }
+  .cie-prose > * + * { margin-top: 1.1em; }
+
+  .cie-math-block { overflow-x: auto; overflow-y: hidden; padding: 4px 2px; }
+  .cie-math-block .katex-display { margin: 0; }
+  .katex { font-size: 1.05em; }
+
+  .cie-header {
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    -webkit-backdrop-filter: saturate(140%) blur(10px);
+  }
+
+  /* Native range input: keyboard and AT support come free; only the paint changes. */
+  .cie-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; touch-action: pan-y; }
+  .cie-range::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 99px;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 50%), var(--surface-2) var(--pct, 50%), var(--surface-2) 100%);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .cie-range::-moz-range-track { height: 6px; border-radius: 99px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+  .cie-range::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--accent); }
+  .cie-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px;
+    border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); box-shadow: var(--shadow-sm);
+  }
+  .cie-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); box-shadow: var(--shadow-sm); }
+  .cie-range:focus-visible { outline: none; }
+  .cie-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .cie-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+}
+
+@layer utilities {
+  .cie-container { width: 100%; max-width: var(--content-max); margin-inline: auto; padding-inline: clamp(16px, 4vw, 32px); }
+  .cie-num { font-variant-numeric: tabular-nums lining-nums; }
+}
