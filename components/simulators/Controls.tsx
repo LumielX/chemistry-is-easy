@@ -30,6 +30,30 @@ export function PresetPicker({ presets, active, onPick }: { presets: Preset[]; a
   );
 }
 
+/** A labelled set of options (native radios: arrow keys move between them). */
+export function ChoiceGroup<T extends string>({ legend, value, options, onChange }: { legend: string; value: T; options: readonly { id: T; label: string }[]; onChange: (v: T) => void }) {
+  const name = useId();
+  return (
+    <fieldset>
+      <legend className="mb-2 text-[0.85rem] font-semibold text-muted">{legend}</legend>
+      <div className="grid gap-1.5">
+        {options.map((o) => (
+          <label
+            key={o.id}
+            className={clsx(
+              'flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border px-3 text-[0.9rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent',
+              value === o.id ? 'border-transparent bg-accent-soft text-accent-ink' : 'border-line hover:border-line-strong',
+            )}
+          >
+            <input type="radio" name={name} checked={value === o.id} onChange={() => onChange(o.id)} className="h-4 w-4" />
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function ReadoutGrid({ readouts }: { readouts: Readout[] }) {
   return (
     <dl className="grid grid-cols-2 gap-2">

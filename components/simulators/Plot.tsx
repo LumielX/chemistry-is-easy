@@ -21,6 +21,8 @@ export interface PlotProps {
   series: PlotSeries[];
   /** Vertical reference lines, e.g. each half-life. */
   markers?: { x: number; label: string }[];
+  /** Fixed tick positions (e.g. one per element); default: round values from the domain. */
+  xTicks?: number[];
   formatX?: (v: number) => string;
   formatY?: (v: number) => string;
 }
@@ -33,14 +35,14 @@ const PH = H - M.top - M.bottom;
 const defaultFormat = (v: number) => Number(v.toPrecision(4)).toLocaleString('en-US');
 const TABLE_ROWS = 12;
 
-export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, markers = [], formatX = defaultFormat, formatY = defaultFormat }: PlotProps) {
+export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, markers = [], xTicks: fixedXTicks, formatX = defaultFormat, formatY = defaultFormat }: PlotProps) {
   if (series.length > MAX_SERIES) throw new Error(`Plot: at most ${MAX_SERIES} series (got ${series.length}); split into separate charts`);
   const id = useId();
   const [index, setIndex] = useState<number | null>(null);
 
   const x = linearScale(xDomain, [M.left, M.left + PW]);
   const y = linearScale(yDomain, [M.top + PH, M.top]);
-  const xTicks = niceTicks(xDomain[0], xDomain[1], 6);
+  const xTicks = fixedXTicks ?? niceTicks(xDomain[0], xDomain[1], 6);
   const yTicks = niceTicks(yDomain[0], yDomain[1], 5);
   /** The crosshair steps through the first series' x values (all series are read at that x). */
   const xs = useMemo(() => series[0]?.points.map((p) => p[0]) ?? [], [series]);
