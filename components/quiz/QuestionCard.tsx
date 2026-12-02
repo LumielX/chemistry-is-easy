@@ -22,6 +22,9 @@ const parseNum = (s: string): number | null => {
   return s.trim() === '' || !Number.isFinite(n) ? null : n;
 };
 
+/** Anchors are heading ids on the lesson page, or full paths when the quiz is on its own page. */
+export const anchorHref = (a: string) => (a.startsWith('/') ? a : `#${a}`);
+
 const INPUT = 'cie-num min-h-11 w-40 rounded-sm border border-line-strong bg-surface px-3';
 
 export function QuestionCard({
@@ -181,7 +184,7 @@ function Feedback({ q, graded, answer, onAnswer }: { q: PreparedQuestion; graded
         <Rich segments={q.rich.explanation} />
       </p>
       {q.anchor ? (
-        <a href={`#${q.anchor}`} className="mt-2 inline-block text-[0.92rem] font-medium text-accent-ink underline underline-offset-4">
+        <a href={anchorHref(q.anchor)} className="mt-2 inline-block text-[0.92rem] font-medium text-accent-ink underline underline-offset-4">
           กลับไปอ่านหัวข้อนี้
         </a>
       ) : null}

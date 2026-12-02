@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon';
 import type { PreparedQuestion } from '@/lib/content/rich-text';
 import { useProgress } from '@/lib/progress/store';
 import { gradeQuiz, resultMessage, type Answer, type QuizResult } from '@/lib/quiz-engine/grading';
-import { QuestionCard } from './QuestionCard';
+import { QuestionCard, anchorHref } from './QuestionCard';
 
 /** Runs a chapter quiz entirely in the browser and records the score locally. */
 export function QuizRunner({
@@ -65,7 +65,7 @@ export function QuizRunner({
                 {plan.map((p, i) => (
                   <li key={i}>
                     {p.anchor ? (
-                      <a href={`#${p.anchor}`} className="font-medium underline underline-offset-4">
+                      <a href={anchorHref(p.anchor)} className="font-medium underline underline-offset-4">
                         {headings[p.anchor] ?? p.topic}
                       </a>
                     ) : (
