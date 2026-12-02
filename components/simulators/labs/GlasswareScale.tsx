@@ -22,7 +22,7 @@ export interface GlasswareScaleProps {
 }
 
 export function GlasswareScale({ level, division, labelEvery, increasesDownward, windowDivisions = 12, unit, label }: GlasswareScaleProps) {
-  const W = 240;
+  const W = 270;
   const H = 320;
   const tubeX = 70;
   const tubeW = 110;
@@ -68,7 +68,7 @@ export function GlasswareScale({ level, division, labelEvery, increasesDownward,
       ))}
       {/* Eye level: read the bottom of the meniscus. */}
       <line x1={tubeX - 4} x2={W - 6} y1={levelY} y2={levelY} stroke="var(--primary)" strokeWidth={1.2} strokeDasharray="5 4" />
-      <text x={W - 6} y={levelY - 6} textAnchor="end" fontSize={11} fill="var(--primary)">
+      <text x={tubeX + tubeW + 6} y={levelY - 5} fontSize={11} fill="var(--primary)">
         ระดับสายตา
       </text>
       <text x={tubeX + tubeW / 2} y={H - 8} textAnchor="middle" fontSize={12} fill="var(--text-muted)">

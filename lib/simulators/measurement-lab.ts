@@ -1,0 +1,36 @@
+/** Pure helpers for the measurement-lab simulator (the sentences screen readers hear). */
+import { instrument as byId, type Instrument } from '@/lib/chemistry-engine/data/instruments';
+import { bestInstrumentFor, readInstrument } from '@/lib/chemistry-engine/measurement';
+
+const fmt = (n: number) => String(Number(n.toPrecision(6)));
+
+export function measurementSummary({ inst, level, checked }: { inst: Instrument; level: number; checked: { ok: boolean; typed: string } | null }): string {
+  const r = readInstrument(inst, level);
+  if (inst.kind === 'balance') {
+    const head = `${inst.nameTh} แสดงผลละเอียดถึง ${fmt(inst.division!)} g บันทึกทุกหลักที่หน้าจอแสดง`;
+    if (!checked) return head;
+    return `${head} ค่าที่ถูกคือ ${r.reading} g (เลขนัยสำคัญ ${r.sigFigs} ตัว) คุณพิมพ์ ${checked.typed} ${checked.ok ? 'ถูกต้อง' : 'ยังไม่ถูก'}`;
+  }
+  const head = `${inst.nameTh} มีขีดสเกลช่องละ ${fmt(inst.division!)} mL จึงประมาณค่าได้ถึง ${fmt(r.estimatedPlace)} mL โดยอ่านที่จุดต่ำสุดของส่วนโค้งในระดับสายตา`;
+  if (!checked) return head;
+  return (
+    `${head} ค่าที่อ่านได้คือ ${r.reading} mL (เลขนัยสำคัญ ${r.sigFigs} ตัว หลักสุดท้ายเป็นหลักที่ประมาณ)` +
+    `${r.tolerance !== null ? ` ค่าคลาดเคลื่อนที่ยอมรับของอุปกรณ์ Class A คือ ±${fmt(r.tolerance)} mL` : ''}` +
+    ` คุณพิมพ์ ${checked.typed} ${checked.ok ? 'ถูกต้อง' : 'ยังไม่ถูก'}`
+  );
+}
+
+export function selectionSummary(volume: number, use: 'delivery' | 'contain', chosenId: string): string {
+  const chosen = byId(chosenId);
+  const best = bestInstrumentFor(volume, use);
+  const task = `${use === 'delivery' ? 'ถ่ายของเหลว' : 'เตรียมสารละลายให้มีปริมาตร'} ${volume} mL`;
+  if (chosen.id === best.id) {
+    return `${chosen.nameTh} เหมาะที่สุดสำหรับงาน${task} เพราะค่าคลาดเคลื่อนที่ยอมรับน้อยที่สุด (±${fmt(best.toleranceClassA!)} mL)`;
+  }
+  const can =
+    chosen.fixedVolume !== undefined ? chosen.fixedVolume === volume && chosen.use === use : chosen.unit === 'mL' && chosen.capacity >= volume;
+  const why = !can
+    ? `${chosen.nameTh} ใช้กับงานนี้ไม่ได้`
+    : `${chosen.nameTh} ใช้ได้ แต่คลาดเคลื่อนได้ถึง ±${fmt(chosen.toleranceClassA!)} mL`;
+  return `${why} อุปกรณ์ที่เหมาะที่สุดสำหรับงาน${task} คือ ${best.nameTh} (±${fmt(best.toleranceClassA!)} mL)`;
+}

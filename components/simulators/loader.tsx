@@ -13,7 +13,9 @@ import { SimulatorSkeleton } from './SimulatorSkeleton';
  */
 const load = (importer: () => Promise<{ default: ComponentType }>) => dynamic(importer, { ssr: false, loading: () => <SimulatorSkeleton /> });
 
-const LOADERS: Record<LoadableSimulatorId, ComponentType> = {};
+const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
+  'measurement-lab': load(() => import('./labs/MeasurementLab')),
+};
 
 export function hasSimulator(id: string): boolean {
   return id in LOADERS;
@@ -25,5 +27,3 @@ export function renderSimulator(id: string): ReactElement | null {
   return C ? createElement(C) : null;
 }
 
-// `load` is used as entries are added (Task 14 onwards).
-void load;
