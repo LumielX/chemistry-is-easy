@@ -1,0 +1,8 @@
+/**
+ * Ids that have a component in components/simulators/loader.tsx. The loader's
+ * map is typed `Record<LoadableSimulatorId, …>`, so TypeScript fails the build if
+ * the two lists drift apart; tests check this list against the registry.
+ */
+export const LOADABLE_SIMULATOR_IDS = [] as const satisfies readonly string[];
+
+export type LoadableSimulatorId = (typeof LOADABLE_SIMULATOR_IDS)[number];

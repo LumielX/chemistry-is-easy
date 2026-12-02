@@ -1,0 +1,29 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import { createElement, type ComponentType, type ReactElement } from 'react';
+import type { LoadableSimulatorId } from '@/lib/simulators/loadable';
+import { SimulatorSkeleton } from './SimulatorSkeleton';
+
+/**
+ * Code-split map from simulator id to component: each simulator is its own
+ * chunk, fetched only on the page that shows it. `ssr: false` because a
+ * simulator is a canvas in an animation loop — nothing useful to prerender.
+ * Typed against LOADABLE_SIMULATOR_IDS so a missing or extra entry fails tsc.
+ */
+const load = (importer: () => Promise<{ default: ComponentType }>) => dynamic(importer, { ssr: false, loading: () => <SimulatorSkeleton /> });
+
+const LOADERS: Record<LoadableSimulatorId, ComponentType> = {};
+
+export function hasSimulator(id: string): boolean {
+  return id in LOADERS;
+}
+
+/** The simulator as an element (not a component value), so callers never pick a component during render. */
+export function renderSimulator(id: string): ReactElement | null {
+  const C = (LOADERS as Record<string, ComponentType>)[id];
+  return C ? createElement(C) : null;
+}
+
+// `load` is used as entries are added (Task 14 onwards).
+void load;
