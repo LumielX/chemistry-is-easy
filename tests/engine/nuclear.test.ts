@@ -49,3 +49,15 @@ describe('simulateDecay (random nuclei, seeded)', () => {
     expect(() => simulateDecay(1e7, 1, 0.01, 100, 1)).toThrow();
   });
 });
+
+describe('chapter 2 CHECKS (quiz answers recomputed by the engine)', async () => {
+  const { CHECKS } = await import('@/lib/chemistry-engine/checks');
+  it('remainingAmount, elapsedTime and the particle counts', () => {
+    expect(CHECKS.remainingAmount!({ n0: 80, t: 24, halfLife: 8 })).toBe(10);
+    expect(CHECKS.elapsedTime!({ n0: 100, n: 12.5, halfLife: 8 })).toBe(24);
+    expect(() => CHECKS.elapsedTime!({ n0: 100, n: 120, halfLife: 8 })).toThrow();
+    expect(CHECKS.neutronCount!({ A: 35, Z: 17 })).toBe(18);
+    expect(CHECKS.electronCount!({ Z: 17, charge: -1 })).toBe(18);
+    expect(CHECKS.halfLivesElapsed!({ t: 17100, halfLife: 5700 })).toBe(3);
+  });
+});

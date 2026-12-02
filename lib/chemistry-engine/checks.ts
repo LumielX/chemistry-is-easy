@@ -5,6 +5,7 @@
  */
 import { molarMass } from './formula/mass';
 import { parseFormula } from './formula/parse';
+import { elapsedTime, remainingAmount } from './nuclear';
 import { countSigFigs, roundToSigFigs } from './sigfig';
 import { convertUnit } from './units';
 
@@ -42,4 +43,18 @@ export const CHECKS: Record<string, CheckFn> = {
   roundSigFigs: (a) => Number(roundToSigFigs(str(a, 'value'), num(a, 'n')).replace(' × 10^', 'e')),
   /** `value` in unit `from` expressed in unit `to` (SI prefixes; L = dm³). */
   convertUnit: (a) => convertUnit(num(a, 'value'), str(a, 'from'), str(a, 'to')),
+  /** Amount left after time `t`: n0 × (1/2)^(t / halfLife). */
+  remainingAmount: (a) => remainingAmount(num(a, 'n0'), num(a, 't'), num(a, 'halfLife')),
+  /** Time for `n0` to fall to `n`. */
+  elapsedTime: (a) => {
+    const r = elapsedTime(num(a, 'n0'), num(a, 'n'), num(a, 'halfLife'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value;
+  },
+  /** Number of half-lives in time `t`. */
+  halfLivesElapsed: (a) => num(a, 't') / num(a, 'halfLife'),
+  /** Neutrons = mass number − atomic number. */
+  neutronCount: (a) => num(a, 'A') - num(a, 'Z'),
+  /** Electrons in an atom or ion = Z − charge. */
+  electronCount: (a) => num(a, 'Z') - num(a, 'charge'),
 };
