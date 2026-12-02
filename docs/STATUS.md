@@ -1,13 +1,13 @@
 # STATUS.md — สถานะงาน
 
-อัปเดตล่าสุด: 2026-12-01 · ขั้นปัจจุบัน: **M1 กำลังทำ** (แผน: `docs/superpowers/plans/2026-12-01-m1-core-and-chapter-1.md`)
+อัปเดตล่าสุด: 2026-12-02 · ขั้นปัจจุบัน: **M1 กำลังทำ** (แผน: `docs/superpowers/plans/2026-12-01-m1-core-and-chapter-1.md`)
 
 ## ขั้นงาน
 
 | ขั้น | สถานะ |
 | --- | --- |
 | M0 แผน | ✅ อนุมัติ 2026-12-01 |
-| M1 ระบบหลัก | 🔄 Task 1–6 เสร็จ · ถัดไป Task 7 |
+| M1 ระบบหลัก | 🔄 Task 1–12 เสร็จ · Task 13 (engine บทที่ 1) กำลังทำ |
 | M1b บทที่ 1 ครบ | ⏳ |
 | M2 บทที่ 2–14 | ⏳ |
 | M3 ตรวจภาพรวม + README | ⏳ |
@@ -69,10 +69,17 @@
 | 28 | polymerization | 13 | ⏳ |
 | 29 | treatment-plant | 14 | ⏳ |
 
-## ผลการวัด
+## ผลการวัด (build ล่าสุด 2026-12-02, ยังไม่มีเนื้อหาบท)
 
-(จะบันทึกเมื่อ build จริง)
+- เทสต์: 248 ผ่าน (vitest)
+- JS ที่หน้าโหลด (ไม่บีบอัด / gzip): หน้าแรก 581 / 181 KB · ตารางธาตุ 619 / 187 KB · หน้าอื่น ~575 / 178 KB
+- KaTeX/mhchem ใน client chunk: ไม่มี (ตรวจอัตโนมัติหลัง build)
 
 ## งานถัดไป
 
-M1 Task 7: quiz grading + Thai search (ดู ledger ใน .superpowers/sdd/ ถ้าเริ่ม session ใหม่)
+1. Task 13: อ่านค่าเครื่องมือ + กฎปัดเลข 5 (รอผลวิจัย docs/research/ch01.md)
+2. Task 14: เครื่องจำลอง measurement-lab
+3. Task 15: เนื้อหาบทที่ 1
+4. Task 16: Playwright, a11y, code review → หยุดให้เจ้าของงานดู
+
+ledger รายละเอียด: `.superpowers/sdd/2026-12-01-m1-core-and-chapter-1/progress.md`
