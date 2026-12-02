@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { combine, countSigFigs, parseMeasured, roundToSigFigs } from '@/lib/chemistry-engine/sigfig';
+import { combine, countSigFigs, parseMeasured, roundToSigFigs, type Combined } from '@/lib/chemistry-engine/sigfig';
+
+const done = (c: Combined) => {
+  if ('error' in c) throw new Error(c.error);
+  return c;
+};
 
 describe('parseMeasured', () => {
   it('reads decimal and scientific forms', () => {
@@ -72,8 +77,8 @@ describe('combine', () => {
     expect(combine('÷', '9.6', '3.21')).toMatchObject({ value: '3.0', rule: 'sig-figs' });
   });
   it('explains the rule in Thai', () => {
-    expect(combine('+', '12.11', '0.3').explanationTh).toMatch(/ทศนิยม/);
-    expect(combine('×', '2.0', '3.14159').explanationTh).toMatch(/เลขนัยสำคัญ/);
+    expect(done(combine('+', '12.11', '0.3')).explanationTh).toMatch(/ทศนิยม/);
+    expect(done(combine('×', '2.0', '3.14159')).explanationTh).toMatch(/เลขนัยสำคัญ/);
   });
   it('reports bad input instead of guessing', () => {
     expect(combine('+', 'x', '1')).toHaveProperty('error');
