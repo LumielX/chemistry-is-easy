@@ -1,0 +1,151 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { BlockRenderer } from '@/components/learning/BlockRenderer';
+import { FormulaCard } from '@/components/learning/FormulaCard';
+import { PracticeList } from '@/components/learning/PracticeList';
+import { ReviewSection } from '@/components/learning/ReviewSection';
+import { StageDone, StageNav } from '@/components/learning/StageNav';
+import { QuizRunner } from '@/components/quiz/QuizRunner';
+import { SimulatorEmbed } from '@/components/simulators/SimulatorEmbed';
+import { Badge } from '@/components/ui/Badge';
+import { ChemTile } from '@/components/ui/ChemTile';
+import { Icon } from '@/components/ui/Icon';
+import { assertContentValid } from '@/lib/content/assert';
+import { chapterHref, getAllChapters, getChapter, getChapterOutline, getNeighbours } from '@/lib/content/registry';
+import { preparePractice, prepareQuiz, type RichContext } from '@/lib/content/rich-text';
+import { DIFFICULTY_LABEL, GRADE_MAP, STRAND_MAP } from '@/lib/content/taxonomy';
+import type { Chapter } from '@/lib/content/types';
+import type { ChemEquation } from '@/lib/chemistry-engine/equation/types';
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  assertContentValid();
+  return getAllChapters().map((c) => ({ grade: c.grade, chapter: c.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ grade: string; chapter: string }> }): Promise<Metadata> {
+  const { grade, chapter } = await params;
+  const c = getChapter(grade, chapter);
+  return c ? { title: `บทที่ ${c.number} ${c.title}`, description: c.tagline } : {};
+}
+
+function richContext(c: Chapter): RichContext {
+  const equations = new Map<string, ChemEquation>();
+  for (const b of c.learn) if (b.kind === 'equation') equations.set(b.id, b.equation);
+  return { equations };
+}
+
+function Stage({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-[calc(var(--header-h)+64px)] border-t border-line py-12 first:border-t-0">
+      <h2 id={`${id}-title`} className="text-[1.6rem]">{title}</h2>
+      {intro ? <p className="mt-1 max-w-[65ch] text-muted">{intro}</p> : null}
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
+
+export default async function ChapterPage({ params }: { params: Promise<{ grade: string; chapter: string }> }) {
+  const { grade, chapter: slug } = await params;
+  const c = getChapter(grade, slug);
+  if (!c) notFound();
+
+  const ctx = richContext(c);
+  const strand = STRAND_MAP[c.strand];
+  const headings = Object.fromEntries(getChapterOutline(c).map((h) => [h.id, h.text]));
+  const { prev, next } = getNeighbours(c.id);
+
+  return (
+    <article data-accent={c.strand}>
+      <header className="border-b border-line bg-surface">
+        <div className="cie-container grid gap-6 py-10 md:grid-cols-[auto_1fr] md:items-start">
+          <ChemTile number={c.number} symbol={strand.tile} label={strand.label} strand={c.strand} size="lg" />
+          <div>
+            <nav aria-label="เส้นทาง" className="text-[0.9rem] text-muted">
+              <Link href="/lessons" className="hover:text-text">บทเรียน</Link> /{' '}
+              <Link href={`/lessons/${c.grade}`} className="hover:text-text">{GRADE_MAP[c.grade].short}</Link>
+            </nav>
+            <h1 className="mt-1 text-[clamp(1.7rem,4vw,2.4rem)]">
+              บทที่ {c.number} {c.title}
+            </h1>
+            <p className="mt-2 max-w-[65ch] text-[1.05rem] text-muted">{c.tagline}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Badge tone="accent">{strand.label}</Badge>
+              <Badge>{DIFFICULTY_LABEL[c.difficulty]}</Badge>
+              <Badge>ประมาณ {c.estimatedMinutes} นาที</Badge>
+            </div>
+            <section aria-labelledby="objectives" className="mt-5 max-w-[70ch]">
+              <h2 id="objectives" className="text-[1rem]">จุดประสงค์การเรียนรู้</h2>
+              <ul className="mt-1.5 grid gap-1">
+                {c.objectives.map((o) => (
+                  <li key={o} className="flex gap-2">
+                    <Icon name="check" size={18} className="mt-1 shrink-0 text-accent-ink" />
+                    <span>{o}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+      </header>
+
+      <StageNav chapterId={c.id} />
+
+      <div className="cie-container">
+        <Stage id="learn" title="เรียน">
+          <BlockRenderer blocks={c.learn} ctx={ctx} />
+          <StageDone chapterId={c.id} stage="learn" />
+        </Stage>
+
+        <Stage id="explore" title="สำรวจสูตร" intro="ทุกสูตรบอกความหมายและหน่วยของตัวแปรครบ">
+          <div className="grid gap-4 lg:grid-cols-2">
+            {c.formulas.map((f) => (
+              <FormulaCard key={f.id} formula={f} anchorId={`formula-${f.id}`} />
+            ))}
+          </div>
+          <StageDone chapterId={c.id} stage="explore" />
+        </Stage>
+
+        <Stage id="experiment" title="ทดลอง" intro="ปรับค่าแล้วดูผลทันที ทุกตัวเลขคำนวณจริง">
+          <div className="grid gap-8">
+            {c.simulators.map((id) => (
+              <SimulatorEmbed key={id} id={id} />
+            ))}
+          </div>
+          <StageDone chapterId={c.id} stage="experiment" />
+        </Stage>
+
+        <Stage id="practice" title="ฝึก" intro="ลองทำเองก่อน แล้วค่อยเปิดคำใบ้หรือเฉลยทีละขั้น">
+          <PracticeList problems={preparePractice(c.practice, ctx)} />
+          <StageDone chapterId={c.id} stage="practice" />
+        </Stage>
+
+        <Stage id="quiz" title="ทดสอบ" intro="ตรวจคำตอบอัตโนมัติ ส่วนข้ออธิบายให้เทียบกับคำตอบตัวอย่างและไม่นับคะแนน">
+          <QuizRunner chapterId={c.id} questions={prepareQuiz(c.quiz, ctx)} headings={headings} />
+        </Stage>
+
+        <Stage id="review" title="ทบทวน">
+          <ReviewSection chapter={c} ctx={ctx} />
+          <StageDone chapterId={c.id} stage="review" />
+        </Stage>
+
+        <nav aria-label="บทก่อนหน้าและบทถัดไป" className="grid gap-3 border-t border-line py-10 sm:grid-cols-2">
+          {prev ? (
+            <Link href={chapterHref(prev)} className="rounded-md border border-line bg-surface p-4 hover:border-line-strong">
+              <span className="text-[0.85rem] text-muted">บทก่อนหน้า</span>
+              <span className="block font-semibold">บทที่ {prev.number} {prev.title}</span>
+            </Link>
+          ) : <span />}
+          {next ? (
+            <Link href={chapterHref(next)} className="rounded-md border border-line bg-surface p-4 text-right hover:border-line-strong">
+              <span className="text-[0.85rem] text-muted">บทถัดไป</span>
+              <span className="block font-semibold">บทที่ {next.number} {next.title}</span>
+            </Link>
+          ) : null}
+        </nav>
+      </div>
+    </article>
+  );
+}

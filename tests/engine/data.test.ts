@@ -135,3 +135,19 @@ describe('element sources', () => {
     expect(ELEMENT_SOURCES.find((s) => s.fields.includes('atomicWeight'))?.url).toContain('ciaaw.org');
   });
 });
+
+import { GHS, SOURCES as GHS_SOURCES } from '@/lib/chemistry-engine/data/ghs';
+
+describe('GHS pictograms', () => {
+  it('has all nine codes with English and Thai names', () => {
+    expect(Object.keys(GHS).sort()).toEqual(['GHS01', 'GHS02', 'GHS03', 'GHS04', 'GHS05', 'GHS06', 'GHS07', 'GHS08', 'GHS09']);
+    for (const g of Object.values(GHS)) {
+      expect(g.pictogramEn.length).toBeGreaterThan(2);
+      expect(g.nameTh.length).toBeGreaterThan(1);
+    }
+    expect(GHS.GHS05.pictogramEn).toBe('Corrosion');
+  });
+  it('cites a dated source', () => {
+    expect(GHS_SOURCES[0]?.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});

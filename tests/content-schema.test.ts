@@ -148,3 +148,17 @@ describe('generated chapter ids', () => {
     expect(readFileSync('lib/content/generated/chapter-ids.ts', 'utf8')).toBe(buildChapterIdsSource(listChapterFiles('content/chemistry')));
   });
 });
+
+import { validateAll } from '@/lib/content/assert';
+
+describe('validateAll', () => {
+  it('collects errors from every chapter', () => {
+    const bad = structuredClone(validChapter());
+    bad.id = 'm4-98';
+    bad.number = 98;
+    bad.sources = [];
+    const errs = validateAll([validChapter(), bad], FIXTURE_CTX);
+    expect(errs.some((e) => e.startsWith('m4-98/'))).toBe(true);
+    expect(errs.some((e) => e.startsWith('m4-99/'))).toBe(false);
+  });
+});
