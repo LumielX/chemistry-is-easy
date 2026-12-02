@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { buildSearchIndex, searchEntries } from '@/lib/search/index';
+import { tokenizeThai } from '@/lib/search/tokenize';
+import { createRegistry } from '@/lib/content/registry';
+import { ELEMENTS } from '@/lib/chemistry-engine/data/elements';
+import { validChapter } from './fixtures/chapters';
+
+const registry = createRegistry([validChapter()]);
+const index = buildSearchIndex({
+  registry,
+  simulators: [{ id: 'sim-a', title: 'ห้องแล็บเสมือน', subtitle: 'อ่านค่าบิวเรตและเลขนัยสำคัญ', chapterId: 'm4-99', tags: ['บิวเรต'] }],
+  elements: ELEMENTS,
+});
+
+describe('tokenizeThai', () => {
+  it('splits Thai text into words and lower-cases Latin', () => {
+    const t = tokenizeThai('ความปลอดภัยในห้อง Lab');
+    expect(t).toContain('lab');
+    expect(t.join('')).toBe('ความปลอดภัยในห้องlab');
+  });
+  it('drops punctuation and spaces', () => {
+    expect(tokenizeThai('  ,  ')).toEqual([]);
+  });
+});
+
+describe('searchEntries', () => {
+  it('returns nothing for an empty query', () => {
+    expect(searchEntries(index, '   ')).toEqual([]);
+  });
+
+  it('finds Thai words inside compounds', () => {
+    expect(searchEntries(index, 'ไทเทรต').some((e) => e.title.includes('การไทเทรต'))).toBe(true);
+    expect(searchEntries(index, 'ปลอดภัย').some((e) => e.kind === 'chapter')).toBe(true);
+  });
+
+  it('finds an element by symbol, English or Thai name', () => {
+    expect(searchEntries(index, 'Fe')[0]).toMatchObject({ kind: 'element', title: expect.stringContaining('Fe') });
+    expect(searchEntries(index, 'iron').some((e) => e.id === 'element-Fe')).toBe(true);
+    expect(searchEntries(index, 'เหล็ก').some((e) => e.id === 'element-Fe')).toBe(true);
+  });
+
+  it('finds simulators, formulas and quizzes', () => {
+    expect(searchEntries(index, 'บิวเรต').some((e) => e.kind === 'simulator')).toBe(true);
+    expect(searchEntries(index, 'สูตรสมมุติ').some((e) => e.kind === 'formula')).toBe(true);
+    expect(searchEntries(index, 'แบบทดสอบ').some((e) => e.kind === 'quiz')).toBe(true);
+  });
+
+  it('requires every word of a multi-word query', () => {
+    expect(searchEntries(index, 'ไทเทรต iron')).toEqual([]);
+  });
+
+  it('ranks title matches above body matches', () => {
+    const r = searchEntries(index, 'บทนำ');
+    expect(r[0]?.kind).toBe('section');
+  });
+
+  it('gives every entry a site-relative href', () => {
+    for (const e of index) expect(e.href.startsWith('/')).toBe(true);
+  });
+});
