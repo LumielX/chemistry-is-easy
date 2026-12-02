@@ -5,6 +5,8 @@
  */
 import { molarMass } from './formula/mass';
 import { parseFormula } from './formula/parse';
+import { countSigFigs, roundToSigFigs } from './sigfig';
+import { convertUnit } from './units';
 
 export type CheckFn = (args: Record<string, number | string>) => number;
 
@@ -16,7 +18,28 @@ function formulaArg(args: Record<string, number | string>, key: string): Record<
   return r.value.counts;
 }
 
+const num = (args: Record<string, number | string>, key: string): number => {
+  const v = Number(args[key]);
+  if (!Number.isFinite(v)) throw new Error(`check arg "${key}" must be a number`);
+  return v;
+};
+const str = (args: Record<string, number | string>, key: string): string => {
+  const v = args[key];
+  if (typeof v !== 'string') throw new Error(`check arg "${key}" must be a string`);
+  return v;
+};
+
 export const CHECKS: Record<string, CheckFn> = {
   /** g/mol of `formula`. */
   molarMass: (a) => molarMass(formulaArg(a, 'formula')),
+  /** Number of significant figures in `value` (a string, so trailing zeros survive). */
+  sigfigCount: (a) => {
+    const r = countSigFigs(str(a, 'value'));
+    if ('error' in r) throw new Error(r.error);
+    return r.count;
+  },
+  /** `value` rounded to `n` significant figures (half up, DECISIONS D-012). */
+  roundSigFigs: (a) => Number(roundToSigFigs(str(a, 'value'), num(a, 'n')).replace(' × 10^', 'e')),
+  /** `value` in unit `from` expressed in unit `to` (SI prefixes; L = dm³). */
+  convertUnit: (a) => convertUnit(num(a, 'value'), str(a, 'from'), str(a, 'to')),
 };

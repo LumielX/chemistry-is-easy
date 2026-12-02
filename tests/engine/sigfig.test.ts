@@ -85,3 +85,14 @@ describe('combine', () => {
     expect(combine('÷', '1.0', '0')).toHaveProperty('error');
   });
 });
+
+describe('rounding a dropped 5 (DECISIONS D-012: round half up)', () => {
+  it('rounds an exact 5 up', () => {
+    expect(roundToSigFigs('2.45', 2)).toBe('2.5');
+    expect(roundToSigFigs('2.35', 2)).toBe('2.4');
+    expect(roundToSigFigs('0.125', 2)).toBe('0.13');
+  });
+  it('rounds away from zero for negative values', () => {
+    expect(roundToSigFigs('-2.45', 2)).toBe('-2.5');
+  });
+});

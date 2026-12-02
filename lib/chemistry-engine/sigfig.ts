@@ -157,3 +157,15 @@ export function combine(op: Op, a: string, b: string): Combined {
     explanationTh: `การ${op === '×' ? 'คูณ' : 'หาร'} ให้ผลลัพธ์มีจำนวนเลขนัยสำคัญเท่ากับค่าที่มีเลขนัยสำคัญน้อยที่สุด คือ ${n} ตัว`,
   };
 }
+
+/** Rounds to a fixed number of decimal places (exact, half-up) and keeps trailing zeros: (2.5, 2) → "2.50". */
+export function roundToDecimals(x: string | number, decimals: number): string {
+  const p = parseMeasured(String(x));
+  if (!p.ok) throw new Error(p.errorTh);
+  const r = roundAtPlace(p.coef, p.scale, -decimals);
+  // Rebuild as a fixed-point string from digits × 10^exponent.
+  const value = BigInt(r.digits) * pow10(Math.max(0, r.exponent - (r.digits.length - 1) + decimals));
+  const s = value.toString().padStart(decimals + 1, '0');
+  const sign = p.negative && value !== 0n ? '-' : '';
+  return decimals > 0 ? `${sign}${s.slice(0, -decimals)}.${s.slice(-decimals)}` : `${sign}${s}`;
+}
