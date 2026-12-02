@@ -3,7 +3,7 @@ import Link from 'next/link';
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-line bg-surface">
-      <div className="cie-container grid gap-8 py-10 text-[0.92rem] sm:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="cie-container grid gap-8 py-10 text-[0.92rem] sm:grid-cols-[1.4fr_1fr]">
         <div>
           <p className="font-semibold">Chemistry is Easy</p>
           <p className="mt-1 text-muted">เรียนเคมี ม.4–ม.6 ด้วยการลองปรับค่าและทดลองเอง</p>
@@ -14,12 +14,6 @@ export function SiteFooter() {
           <Link href="/simulator" className="text-muted hover:text-text">เครื่องจำลอง</Link>
           <Link href="/about" className="text-muted hover:text-text">เกี่ยวกับเว็บ</Link>
         </nav>
-        <div className="grid content-start gap-2">
-          <p className="text-muted">เว็บพี่น้อง</p>
-          <a href="https://physics-is-easy.vercel.app" className="font-medium text-accent-ink underline underline-offset-4" rel="noopener">
-            Physics is Easy
-          </a>
-        </div>
       </div>
       <div className="border-t border-line">
         <p className="cie-container py-4 text-[0.82rem] text-muted">

@@ -23,12 +23,6 @@ export default function AboutPage() {
           เว็บเรียนเคมีระดับ ม.4–ม.6 สำหรับนักเรียนและผู้สนใจ เน้นให้เข้าใจจากการได้ลองปรับค่าและทดลองเอง เครื่องจำลองทุกตัวคำนวณจากสมการหรือข้อมูลเคมีจริง
           ไม่ต้องสมัครสมาชิก ไม่มีระบบหลังบ้าน และความคืบหน้าเก็บไว้ในเบราว์เซอร์ของผู้ใช้เท่านั้น
         </p>
-        <p className="mt-3">
-          เป็นเว็บพี่น้องของ{' '}
-          <a href="https://physics-is-easy.vercel.app" className="text-accent-ink underline underline-offset-4" rel="noopener">
-            Physics is Easy
-          </a>
-        </p>
 
         <h2 className="mt-10 text-[1.3rem]">เนื้อหาและความถูกต้อง</h2>
         <p className="mt-2">
