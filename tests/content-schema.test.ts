@@ -92,6 +92,10 @@ describe('validateChapter', () => {
     it('rejects an unknown simulator', () => expectError(errorsAfter((c) => (c.simulators = ['ghost'])), /simulator/));
     it('rejects an unknown figure', () =>
       expectError(errorsAfter((c) => c.learn.push({ kind: 'figure', figure: { id: 'ghost' } })), /figure/));
+    it('rejects a heading id that collides with a page id (M2 Task 1)', () => {
+      expectError(errorsAfter((c) => c.learn.push({ kind: 'heading', id: 'quiz', text: 'หัวข้อ' })), /reserved/);
+      expectError(errorsAfter((c) => c.learn.push({ kind: 'heading', id: 'main', text: 'หัวข้อ' })), /reserved/);
+    });
     it('rejects duplicate ids', () => expectError(errorsAfter((c) => (q(c, 'q2').id = 'q1')), /duplicate id/));
   });
 

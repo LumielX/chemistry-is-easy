@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildReviewPlan, expectedText, gradeQuestion, gradeQuiz, type Answer } from '@/lib/quiz-engine/grading';
+import { buildReviewPlan, expectedText, gradeQuestion, gradeQuiz, keypadFor, type Answer } from '@/lib/quiz-engine/grading';
 import type { QuizQuestion } from '@/lib/content/types';
 import { validChapter } from './fixtures/chapters';
 
@@ -157,3 +157,14 @@ describe('typed numbers and significant figures (review M1)', () => {
     expect(gradeQuestion(q, { type: 'multi', indices: [first, first] }).score).toBe(once);
   });
 });
+
+describe('keypadFor (M2 Task 1)', () => {
+  it('uses the decimal keypad for plain numbers and the full keyboard when × 10^n may be needed', () => {
+    expect(keypadFor({ answer: 2.5 })).toBe('decimal');
+    expect(keypadFor({ answer: 2.0, sigFigs: 2 })).toBe('text'); // 1.5 × 10^3-style answers must be typeable
+    expect(keypadFor({ answer: 6.02e23 })).toBe('text');
+    expect(keypadFor({ answer: 1.0e-7 })).toBe('text');
+    expect(keypadFor({ answer: 0 })).toBe('decimal');
+  });
+});
+

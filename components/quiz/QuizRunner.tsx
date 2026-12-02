@@ -24,7 +24,7 @@ export function QuizRunner({
   const [result, setResult] = useState<QuizResult | null>(null);
   const [attempt, setAttempt] = useState(0);
   const recordQuiz = useProgress((s) => s.recordQuiz);
-  const resultRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLHeadingElement>(null);
   const scoredCount = useMemo(() => questions.filter((q) => q.type !== 'conceptual').length, [questions]);
 
   const submit = () => {
@@ -45,16 +45,22 @@ export function QuizRunner({
   return (
     <div className="grid gap-4">
       {result && msg ? (
-        <div
-          ref={resultRef}
-          tabIndex={-1}
-          role="status"
+        // Focus goes to the result heading (read once), not to a live region (which may be read twice).
+        <section
+          aria-labelledby="quiz-result-title"
           className={clsx('rounded-lg px-5 py-4', msg.tone === 'ok' ? 'bg-ok-soft' : msg.tone === 'warn' ? 'bg-warn-soft' : 'bg-bad-soft')}
         >
-          <p className={clsx('flex items-center gap-2 text-[1.15rem] font-semibold', msg.tone === 'ok' ? 'text-ok-ink' : msg.tone === 'warn' ? 'text-warn-ink' : 'text-bad-ink')}>
+          <h2
+            id="quiz-result-title"
+            ref={resultRef}
+            tabIndex={-1}
+            className={clsx('flex items-center gap-2 text-[1.15rem] font-semibold', msg.tone === 'ok' ? 'text-ok-ink' : msg.tone === 'warn' ? 'text-warn-ink' : 'text-bad-ink')}
+          >
             <Icon name={msg.tone === 'ok' ? 'check' : 'warning'} size={20} />
-            <span className="cie-num">{Math.round(result.percent)}%</span> · {msg.title}
-          </p>
+            <span>
+              ผลแบบทดสอบ <span className="cie-num">{Math.round(result.percent)}%</span> · {msg.title}
+            </span>
+          </h2>
           <p className="mt-1">
             ถูก {result.correctCount} จาก {scoredCount} ข้อที่นับคะแนน · {msg.detail}
           </p>
@@ -76,7 +82,7 @@ export function QuizRunner({
               </ul>
             </div>
           ) : null}
-        </div>
+        </section>
       ) : null}
 
       <div key={attempt} className="grid gap-4">

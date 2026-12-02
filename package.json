@@ -24,7 +24,8 @@
     "test:e2e": "playwright test",
     "postbuild": "node scripts/check-bundle.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "check:a11y": "node scripts/a11y-audit.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

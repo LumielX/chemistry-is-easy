@@ -96,8 +96,15 @@ test('a perfect chapter 1 quiz shows 100% on the progress page', async ({ page }
   await cards.nth(10).getByRole('textbox').nth(0).fill('2');
   await cards.nth(10).getByRole('textbox').nth(1).fill('2.0');
   await page.getByRole('button', { name: 'ส่งคำตอบและดูผล' }).click();
-  await expect(page.getByRole('status')).toContainText('100%');
+  await expect(page.getByRole('heading', { name: /ผลแบบทดสอบ/ })).toContainText('100%');
 
   await page.goto('/progress');
   await expect(page.getByText('คะแนนดีที่สุด 100%')).toBeVisible();
+});
+
+test('after submitting a quiz, focus moves to the result heading, not a live region (M2 Task 1)', async ({ page }) => {
+  await page.goto('/quiz/m4-lab-safety');
+  await page.getByRole('button', { name: 'ส่งคำตอบและดูผล' }).click();
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H2');
+  expect(await page.locator('[role="status"][tabindex]').count()).toBe(0);
 });

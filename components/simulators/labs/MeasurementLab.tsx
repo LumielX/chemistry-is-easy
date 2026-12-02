@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon';
 import { INSTRUMENTS, instrument, type Instrument } from '@/lib/chemistry-engine/data/instruments';
 import { ESTIMATE_LENIENCY_STEPS, checkReading, readInstrument } from '@/lib/chemistry-engine/measurement';
 import { combine, countSigFigs, type Op } from '@/lib/chemistry-engine/sigfig';
-import { measurementSummary, selectionSummary } from '@/lib/simulators/measurement-lab';
+import { SELECTION_TASKS, measurementSummary, selectionSummary } from '@/lib/simulators/measurement-lab';
 import { getSimulator } from '@/lib/simulators/registry';
 import type { Readout } from '@/lib/simulators/types';
 import { SimulatorShell } from '../SimulatorShell';
@@ -36,11 +36,7 @@ const RANGE: Record<string, [number, number]> = {
   'balance-toploading': [1, 500],
 };
 
-const TASKS: { id: string; volume: number; use: 'delivery' | 'contain'; label: string }[] = [
-  { id: 't25', volume: 25, use: 'delivery', label: 'ถ่ายสารละลาย 25.00 mL ลงขวดรูปกรวยเพื่อไทเทรต' },
-  { id: 't250', volume: 250, use: 'contain', label: 'เตรียมสารละลายให้มีปริมาตร 250.0 mL พอดี' },
-  { id: 't37', volume: 37.5, use: 'delivery', label: 'หยดสารละลายออกไป 37.5 mL โดยรู้ปริมาตรที่ใช้' },
-];
+const TASKS = SELECTION_TASKS;
 const GLASS = INSTRUMENTS.filter((i) => i.unit === 'mL');
 
 function Radio<T extends string>({ legend, value, options, onChange }: { legend: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {

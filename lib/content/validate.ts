@@ -63,6 +63,16 @@ function validateSource(s: Source, path: string, errors: string[]) {
   }
 }
 
+/**
+ * Ids the site already uses on the lesson page and layout (stage sections, review
+ * blocks, the skip-link target). A heading with one of these ids would break
+ * #anchors and the page's own landmarks.
+ */
+export const RESERVED_IDS: ReadonlySet<string> = new Set([
+  'main', 'mobile-nav', 'objectives', 'learn', 'explore', 'experiment', 'practice', 'quiz', 'review',
+  'importance', 'applications', 'fun-facts', 'further', 'sources', 'weak-topics',
+]);
+
 /** sigFigs must be a whole number ≥ 1, and must agree with a roundSigFigs check (which is what makes it a sig-fig question). */
 function validateSigFigs(t: { sigFigs?: number; check?: Check }, path: string, errors: string[]) {
   if (t.sigFigs !== undefined && !(Number.isInteger(t.sigFigs) && t.sigFigs >= 1)) errors.push(`${path}: sigFigs must be a whole number ≥ 1`);
@@ -200,6 +210,7 @@ export function validateChapter(c: Chapter, ctx: ValidationContext): string[] {
     if (b.kind === 'heading') {
       headings.add(b.id);
       ids.push(['heading', b.id]);
+      if (RESERVED_IDS.has(b.id)) errors.push(at(`learn: heading id "${b.id}" is reserved by the lesson page; choose another`));
     }
     if (b.kind === 'equation') {
       equations.add(b.id);

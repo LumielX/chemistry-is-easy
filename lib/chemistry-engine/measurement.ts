@@ -60,14 +60,20 @@ export function checkReading(inst: Instrument, trueValue: number, typed: string)
   };
 }
 
+/**
+ * Whether glassware can do a job at all: single-mark glassware only its nominal
+ * volume and its own use; graduated glassware anything up to its capacity
+ * (a cylinder can both contain and pour out a measured volume).
+ */
+export function canUseFor(i: Instrument, volume: number, use: 'delivery' | 'contain'): boolean {
+  if (i.unit !== 'mL' || i.toleranceClassA === null) return false;
+  if (i.fixedVolume !== undefined) return i.fixedVolume === volume && i.use === use;
+  return i.capacity >= volume && (i.use === use || i.kind === 'cylinder');
+}
+
 /** The most accurate (smallest Class A tolerance) glassware for a volume and a use. */
 export function bestInstrumentFor(volume: number, use: 'delivery' | 'contain'): Instrument {
-  const fits = INSTRUMENTS.filter(
-    (i) =>
-      i.unit === 'mL' &&
-      i.toleranceClassA !== null &&
-      (i.fixedVolume !== undefined ? i.fixedVolume === volume && i.use === use : i.capacity >= volume && (i.use === use || i.kind === 'cylinder')),
-  );
+  const fits = INSTRUMENTS.filter((i) => canUseFor(i, volume, use));
   if (!fits.length) throw new Error(`no instrument for ${volume} mL (${use})`);
   return fits.reduce((a, b) => (b.toleranceClassA! < a.toleranceClassA! ? b : a));
 }

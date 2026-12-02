@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CONSTANTS, SOURCES as CONSTANT_SOURCES } from '@/lib/chemistry-engine/data/constants';
 import { ELEMENTS, SOURCES as ELEMENT_SOURCES } from '@/lib/chemistry-engine/data/elements';
 import type { DataSource } from '@/lib/chemistry-engine/data/source';
+import { dataTable } from '@/lib/content/data-tables';
 
 export const metadata: Metadata = {
   title: 'ข้อมูลอ้างอิง',
@@ -46,7 +47,7 @@ export default function DataPage() {
       </p>
 
       <section aria-labelledby="constants" className="mt-10">
-        <h2 id="constants" className="text-[1.4rem]">ค่าคงตัว</h2>
+        <h2 id="constants" className="text-[1.4rem]">{dataTable('constants').title}</h2>
         <div className="mt-3 overflow-x-auto rounded-md border border-line" role="region" aria-label="ตารางค่าคงตัว" tabIndex={0}>
           <table className="w-full min-w-[36rem] text-[0.93rem]">
             <thead>
@@ -76,7 +77,7 @@ export default function DataPage() {
       </section>
 
       <section aria-labelledby="weights" className="mt-12">
-        <h2 id="weights" className="text-[1.4rem]">มวลอะตอมของธาตุ</h2>
+        <h2 id="weights" className="text-[1.4rem]">{dataTable('weights').title}</h2>
         <p className="mt-1 max-w-[65ch] text-muted">
           ค่ามาตรฐานแบบย่อของ IUPAC ปี 2024 ธาตุที่ไม่มีไอโซโทปเสถียรไม่มีมวลอะตอมมาตรฐาน ดูสมบัติอื่นได้ที่<Link href="/periodic-table" className="text-accent-ink underline underline-offset-4">ตารางธาตุ</Link>
         </p>

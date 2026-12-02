@@ -65,6 +65,16 @@ export function expectedText(t: NumericTarget): string {
   return t.sigFigs ? roundToSigFigs(t.answer, t.sigFigs) : String(t.answer);
 }
 
+/**
+ * Which on-screen keyboard a number box should ask for. The decimal keypad has
+ * no × or ^, so answers that may need scientific notation (recorded sig figs,
+ * very large or very small values) get the full keyboard.
+ */
+export function keypadFor(t: Pick<ProblemStep, 'answer' | 'sigFigs'>): 'decimal' | 'text' {
+  const a = Math.abs(t.answer);
+  return t.sigFigs !== undefined || a >= 1e6 || (a !== 0 && a < 1e-3) ? 'text' : 'decimal';
+}
+
 /** Thousands separators as Thai and English write them: "1,000" → "1000". Any other comma is left (and rejected). */
 const stripThousands = (s: string) => (/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(s.trim()) ? s.replace(/,/g, '') : s);
 

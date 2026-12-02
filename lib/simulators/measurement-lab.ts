@@ -1,6 +1,13 @@
 /** Pure helpers for the measurement-lab simulator (the sentences screen readers hear). */
 import { instrument as byId, type Instrument } from '@/lib/chemistry-engine/data/instruments';
-import { bestInstrumentFor, readInstrument } from '@/lib/chemistry-engine/measurement';
+import { bestInstrumentFor, canUseFor, readInstrument } from '@/lib/chemistry-engine/measurement';
+
+/** The jobs offered in "เลือกอุปกรณ์" mode. */
+export const SELECTION_TASKS: readonly { id: string; volume: number; use: 'delivery' | 'contain'; label: string }[] = [
+  { id: 't25', volume: 25, use: 'delivery', label: 'ถ่ายสารละลาย 25.00 mL ลงขวดรูปกรวยเพื่อไทเทรต' },
+  { id: 't250', volume: 250, use: 'contain', label: 'เตรียมสารละลายให้มีปริมาตร 250.0 mL พอดี' },
+  { id: 't37', volume: 37.5, use: 'delivery', label: 'หยดสารละลายออกไป 37.5 mL โดยรู้ปริมาตรที่ใช้' },
+];
 
 const fmt = (n: number) => String(Number(n.toPrecision(6)));
 
@@ -27,9 +34,7 @@ export function selectionSummary(volume: number, use: 'delivery' | 'contain', ch
   if (chosen.id === best.id) {
     return `${chosen.nameTh} เหมาะที่สุดสำหรับงาน${task} เพราะค่าคลาดเคลื่อนที่ยอมรับน้อยที่สุด (±${fmt(best.toleranceClassA!)} mL)`;
   }
-  const can =
-    chosen.fixedVolume !== undefined ? chosen.fixedVolume === volume && chosen.use === use : chosen.unit === 'mL' && chosen.capacity >= volume;
-  const why = !can
+  const why = !canUseFor(chosen, volume, use)
     ? `${chosen.nameTh} ใช้กับงานนี้ไม่ได้`
     : `${chosen.nameTh} ใช้ได้ แต่คลาดเคลื่อนได้ถึง ±${fmt(chosen.toleranceClassA!)} mL`;
   return `${why} อุปกรณ์ที่เหมาะที่สุดสำหรับงาน${task} คือ ${best.nameTh} (±${fmt(best.toleranceClassA!)} mL)`;

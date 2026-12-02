@@ -3,6 +3,7 @@ import { buildSearchIndex, searchEntries } from '@/lib/search/index';
 import { tokenizeThai } from '@/lib/search/tokenize';
 import { createRegistry } from '@/lib/content/registry';
 import { ELEMENTS } from '@/lib/chemistry-engine/data/elements';
+import { DATA_TABLES } from '@/lib/content/data-tables';
 import { validChapter } from './fixtures/chapters';
 
 const registry = createRegistry([validChapter()]);
@@ -10,6 +11,7 @@ const index = buildSearchIndex({
   registry,
   simulators: [{ id: 'sim-a', title: 'ห้องแล็บเสมือน', subtitle: 'อ่านค่าบิวเรตและเลขนัยสำคัญ', chapterId: 'm4-99', tags: ['บิวเรต'] }],
   elements: ELEMENTS,
+  dataTables: DATA_TABLES,
 });
 
 describe('tokenizeThai', () => {
@@ -56,5 +58,16 @@ describe('searchEntries', () => {
 
   it('gives every entry a site-relative href', () => {
     for (const e of index) expect(e.href.startsWith('/')).toBe(true);
+  });
+});
+
+describe('data tables in search (M2 Task 1, PLAN §3.8)', () => {
+  it('finds a reference table on /data by its Thai name', () => {
+    const hit = searchEntries(index, 'มวลอะตอม').find((e) => e.kind === 'data');
+    expect(hit?.href).toBe('/data#weights');
+  });
+
+  it('every searchable table points at a section id that exists on /data', () => {
+    expect(DATA_TABLES.map((t) => t.id).sort()).toEqual(['constants', 'weights']);
   });
 });

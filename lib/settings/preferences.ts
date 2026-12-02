@@ -24,18 +24,36 @@ const ALLOWED = {
   density: ['normal', 'comfortable', 'large'],
 } as const;
 
-/** Reads a stored JSON string; any bad or missing field falls back to its default. */
-export function parseSettings(raw: string | null): Settings {
-  let obj: Record<string, unknown> = {};
-  try {
-    const v: unknown = raw ? JSON.parse(raw) : {};
-    if (v && typeof v === 'object') obj = v as Record<string, unknown>;
-  } catch {
-    /* corrupt — use defaults */
-  }
+/** Bump when the stored shape changes, and teach migrateSettings the old shape (PLAN §3.7). */
+export const SETTINGS_VERSION = 1;
+
+/**
+ * Brings a stored value of any version to the current shape. Version 0 is the
+ * unversioned value saved before M2 (same fields). A version from the future
+ * (a newer site in another tab) falls back to defaults rather than guessing.
+ */
+export function migrateSettings(raw: unknown, fromVersion: number): Settings {
+  if (fromVersion > SETTINGS_VERSION || !raw || typeof raw !== 'object') return DEFAULT_SETTINGS;
+  const obj = raw as Record<string, unknown>;
   const pick = <K extends keyof Settings>(k: K): Settings[K] =>
     (ALLOWED[k] as readonly string[]).includes(obj[k] as string) ? (obj[k] as Settings[K]) : DEFAULT_SETTINGS[k];
   return { theme: pick('theme'), motion: pick('motion'), density: pick('density') };
+}
+
+/** Reads a stored JSON string; any bad or missing field falls back to its default. */
+export function parseSettings(raw: string | null): Settings {
+  let obj: unknown = {};
+  try {
+    obj = raw ? JSON.parse(raw) : {};
+  } catch {
+    /* corrupt — use defaults */
+  }
+  const version = obj && typeof obj === 'object' && typeof (obj as { v?: unknown }).v === 'number' ? (obj as { v: number }).v : 0;
+  return migrateSettings(obj, version);
+}
+
+export function serializeSettings(s: Settings): string {
+  return JSON.stringify({ v: SETTINGS_VERSION, ...s });
 }
 
 /**
@@ -76,7 +94,7 @@ export function resolveTheme(setting: ThemeSetting): 'light' | 'dark' {
 /** Writes settings to storage and applies them to <html> immediately. */
 export function writeSettings(next: Settings): void {
   try {
-    globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(next));
+    globalThis.localStorage?.setItem(SETTINGS_KEY, serializeSettings(next));
   } catch {
     /* private mode — applies for this page only */
   }

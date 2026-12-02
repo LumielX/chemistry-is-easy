@@ -22,7 +22,7 @@ const storage = new MemoryStorage();
 vi.stubGlobal('localStorage', storage);
 
 const { useProgress, migrateProgress, sanitizeProgress, PROGRESS_VERSION } = await import('@/lib/progress/store');
-const { parseSettings, DEFAULT_SETTINGS, buildBootstrapScript, SETTINGS_KEY } = await import('@/lib/settings/preferences');
+const { parseSettings, DEFAULT_SETTINGS, buildBootstrapScript, SETTINGS_KEY, SETTINGS_VERSION, migrateSettings, serializeSettings } = await import('@/lib/settings/preferences');
 
 const known = new Set(['m4-01', 'm4-02']);
 
@@ -158,5 +158,23 @@ describe('settings', () => {
     };
     new Function('document', 'window', 'localStorage', buildBootstrapScript())(fakeDoc, { matchMedia: () => ({ matches: false }) }, throwing);
     expect(attrs['data-theme']).toBe('light');
+  });
+});
+
+describe('settings versioning (M2 Task 1, PLAN §3.7)', () => {
+  it('stores settings with v and reads a stored value back', () => {
+    expect(SETTINGS_VERSION).toBe(1);
+    const raw = serializeSettings({ theme: 'dark', motion: 'reduce', density: 'large' });
+    expect(JSON.parse(raw)).toEqual({ v: 1, theme: 'dark', motion: 'reduce', density: 'large' });
+    expect(parseSettings(raw)).toEqual({ theme: 'dark', motion: 'reduce', density: 'large' });
+  });
+
+  it('migrates an unversioned value (saved before M2) without losing choices', () => {
+    expect(migrateSettings({ theme: 'dark' }, 0)).toEqual({ ...DEFAULT_SETTINGS, theme: 'dark' });
+    expect(parseSettings(JSON.stringify({ theme: 'light', density: 'comfortable' }))).toEqual({ ...DEFAULT_SETTINGS, theme: 'light', density: 'comfortable' });
+  });
+
+  it('falls back to defaults for a version from the future', () => {
+    expect(parseSettings(JSON.stringify({ v: 99, theme: 'dark' }))).toEqual(DEFAULT_SETTINGS);
   });
 });

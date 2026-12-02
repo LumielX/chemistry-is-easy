@@ -4,6 +4,7 @@
  */
 import type { Element } from '@/lib/chemistry-engine/data/elements';
 import type { Registry } from '@/lib/content/registry';
+import type { DataTableInfo } from '@/lib/content/data-tables';
 import type { Block } from '@/lib/content/types';
 import { normalizeText, tokenizeThai } from './tokenize';
 
@@ -34,6 +35,7 @@ export interface SearchInput {
   registry: Registry;
   simulators: SimulatorSearchInfo[];
   elements: readonly Element[];
+  dataTables: readonly DataTableInfo[];
 }
 
 /** Strips the inline markup so `**ตัวหนา**` and `$x$` index as plain words. */
@@ -70,7 +72,7 @@ function blockText(b: Block): string[] {
   }
 }
 
-export function buildSearchIndex({ registry, simulators, elements }: SearchInput): SearchEntry[] {
+export function buildSearchIndex({ registry, simulators, elements, dataTables }: SearchInput): SearchEntry[] {
   const out: SearchEntry[] = [];
   for (const c of registry.getAllChapters()) {
     const href = registry.chapterHref(c);
@@ -103,6 +105,10 @@ export function buildSearchIndex({ registry, simulators, elements }: SearchInput
   for (const e of elements) {
     const name = e.nameTh ? `${e.nameTh} (${e.nameEn})` : e.nameEn;
     out.push(entry(`element-${e.symbol}`, 'element', `${e.symbol} · ${name}`, `ธาตุลำดับที่ ${e.z}`, `/periodic-table#el-${e.symbol}`, [e.nameEn]));
+  }
+
+  for (const t of dataTables) {
+    out.push(entry(`data-${t.id}`, 'data', t.title, t.detail, `/data#${t.id}`, t.keywords));
   }
   return out;
 }

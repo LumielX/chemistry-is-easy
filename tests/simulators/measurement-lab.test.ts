@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { instrument } from '@/lib/chemistry-engine/data/instruments';
-import { measurementSummary, selectionSummary } from '@/lib/simulators/measurement-lab';
+import { INSTRUMENTS } from '@/lib/chemistry-engine/data/instruments';
+import { bestInstrumentFor, canUseFor } from '@/lib/chemistry-engine/measurement';
+import { SELECTION_TASKS, measurementSummary, selectionSummary } from '@/lib/simulators/measurement-lab';
 
 describe('measurementSummary', () => {
   it('states the instrument, graduation and how far to estimate before the reading is checked', () => {
@@ -31,5 +33,19 @@ describe('selectionSummary', () => {
     const s = selectionSummary(25, 'delivery', 'cylinder-100');
     expect(s).toMatch(/ปิเปตต์แบบปริมาตร 25 mL/);
     expect(s).toContain('±0.03');
+  });
+});
+
+describe('selectionSummary uses the engine rule (M2 Task 1)', () => {
+  it('agrees with bestInstrumentFor and canUseFor for every task and every piece of glassware', () => {
+    for (const t of SELECTION_TASKS) {
+      const best = bestInstrumentFor(t.volume, t.use);
+      for (const inst of INSTRUMENTS.filter((i) => i.unit === 'mL')) {
+        const s = selectionSummary(t.volume, t.use, inst.id);
+        if (inst.id === best.id) expect(s, `${t.id} ${inst.id}`).toContain('เหมาะที่สุด');
+        else if (canUseFor(inst, t.volume, t.use)) expect(s, `${t.id} ${inst.id}`).toContain('ใช้ได้ แต่');
+        else expect(s, `${t.id} ${inst.id}`).toContain('ใช้กับงานนี้ไม่ได้');
+      }
+    }
   });
 });

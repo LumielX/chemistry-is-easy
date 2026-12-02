@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { Rich } from '@/components/ui/RichText';
 import type { PreparedQuestion } from '@/lib/content/rich-text';
-import type { Answer, GradedQuestion, SelfRating } from '@/lib/quiz-engine/grading';
+import { keypadFor, type Answer, type GradedQuestion, type SelfRating } from '@/lib/quiz-engine/grading';
 
 const TYPE_LABEL: Record<PreparedQuestion['type'], string> = {
   mcq: 'เลือกตอบ',
@@ -82,7 +82,7 @@ export function QuestionCard({
           <label className="flex flex-wrap items-center gap-2">
             <span className="sr-only">คำตอบของข้อ {index + 1}</span>
             <input
-              inputMode="decimal"
+              inputMode={keypadFor(q)}
               disabled={locked}
               className={INPUT}
               defaultValue={answer?.type === 'numerical' ? answer.text : ''}
@@ -101,7 +101,7 @@ export function QuestionCard({
                 </span>
                 <span className="flex items-center gap-2">
                   <input
-                    inputMode="decimal"
+                    inputMode={keypadFor(s)}
                     disabled={locked}
                     className={INPUT}
                     defaultValue={texts[i] ?? ''}
