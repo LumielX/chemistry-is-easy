@@ -13,3 +13,6 @@ playwright-report/
 .DS_Store
 .impeccable/
 .claude/settings.local.json
+
+# Rewritten by next dev / next build (points at .next/dev/types or .next/types)
+next-env.d.ts
