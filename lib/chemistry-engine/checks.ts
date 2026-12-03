@@ -5,6 +5,10 @@
  */
 import { molarMass } from './formula/mass';
 import { parseFormula } from './formula/parse';
+import { enthalpyFromBonds, type BondCount } from './bond-energy';
+import { BOND_ENERGIES } from './data/bond-energies';
+import { bornHaberLatticeEnergy } from './data/born-haber';
+import { valenceElectronTotal } from './lewis';
 import { elapsedTime, remainingAmount } from './nuclear';
 import { countSigFigs, roundToSigFigs } from './sigfig';
 import { convertUnit } from './units';
@@ -57,4 +61,33 @@ export const CHECKS: Record<string, CheckFn> = {
   neutronCount: (a) => num(a, 'A') - num(a, 'Z'),
   /** Electrons in an atom or ion = Z − charge. */
   electronCount: (a) => num(a, 'Z') - num(a, 'charge'),
+  /** ΔH from the chapter 3 bond table: args "A-B:n,…" for bonds broken and formed. */
+  bondEnthalpy: (a) => {
+    const list = (key: string): BondCount[] =>
+      String(a[key] ?? '')
+        .split(',')
+        .filter((x) => x.trim())
+        .map((x) => {
+          const [bond, count] = x.split(':');
+          return { bond: bond!.trim(), count: Number(count) };
+        });
+    const r = enthalpyFromBonds(list('broken'), list('formed'), BOND_ENERGIES);
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.deltaH;
+  },
+  /** Lattice energy from the other Born–Haber steps (kJ/mol). */
+  bornHaberLatticeEnergy: (a) =>
+    bornHaberLatticeEnergy({
+      sublimation: num(a, 'sublimation'),
+      halfDissociation: num(a, 'halfDissociation'),
+      ionization: num(a, 'ionization'),
+      electronAffinity: num(a, 'electronAffinity'),
+      formation: num(a, 'formation'),
+    }),
+  /** Total valence electrons of a formula, ions included. */
+  valenceElectrons: (a) => {
+    const r = valenceElectronTotal(str(a, 'formula'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value;
+  },
 };

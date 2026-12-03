@@ -4,6 +4,7 @@
  * Shapes and polarity live with the molecule data (see data/molecules.ts).
  */
 import { ELEMENT_BY_SYMBOL } from './data/elements';
+import type { Molecule, ShapeKey } from './data/molecules';
 import { parseFormula } from './formula/parse';
 import { fail, okResult, type Result } from './result';
 
@@ -33,4 +34,55 @@ export function valenceElectronTotal(formula: string): Result<number> {
 /** Formal charge = valence electrons − lone-pair electrons − (bonding electrons ÷ 2). */
 export function formalCharge(a: { valence: number; loneElectrons: number; bondingElectrons: number }): number {
   return a.valence - a.loneElectrons - a.bondingElectrons / 2;
+}
+
+/** Formal charge of every atom in a structure (supplementary in this course, DECISIONS D-015). */
+export function formalCharges(m: Pick<Molecule, 'atoms' | 'bonds'>): number[] {
+  return m.atoms.map((a, i) => {
+    const bonding = m.bonds.filter((b) => b.a === i || b.b === i).reduce((n, b) => n + 2 * b.order, 0);
+    return formalCharge({ valence: valenceElectrons(a.symbol) ?? 0, loneElectrons: 2 * a.lonePairs, bondingElectrons: bonding });
+  });
+}
+
+/**
+ * VSEPR: electron groups and lone pairs on the central atom → shape
+ * (docs/research/ch03.md T7: rows from CK-12 9.14/9.15, angles as those pages and Averill 9.2 give them).
+ * A multiple bond counts as one group (Ball 9.7).
+ */
+export const SHAPES: Record<ShapeKey, { th: string; en: string; electronGeometryTh: string; idealAngle: string }> = {
+  linear: { th: 'เส้นตรง', en: 'linear', electronGeometryTh: 'เส้นตรง', idealAngle: '180°' },
+  'trigonal-planar': { th: 'สามเหลี่ยมแบนราบ', en: 'trigonal planar', electronGeometryTh: 'สามเหลี่ยมแบนราบ', idealAngle: '120°' },
+  bent: { th: 'มุมงอ', en: 'bent', electronGeometryTh: 'สามเหลี่ยมแบนราบหรือทรงสี่หน้า', idealAngle: 'น้อยกว่า 120° หรือ 109.5°' },
+  tetrahedral: { th: 'ทรงสี่หน้า', en: 'tetrahedral', electronGeometryTh: 'ทรงสี่หน้า', idealAngle: '109.5°' },
+  'trigonal-pyramidal': { th: 'พีระมิดฐานสามเหลี่ยม', en: 'trigonal pyramidal', electronGeometryTh: 'ทรงสี่หน้า', idealAngle: 'น้อยกว่า 109.5°' },
+  'trigonal-bipyramidal': { th: 'พีระมิดคู่ฐานสามเหลี่ยม', en: 'trigonal bipyramidal', electronGeometryTh: 'พีระมิดคู่ฐานสามเหลี่ยม', idealAngle: '90° และ 120°' },
+  seesaw: { th: 'ทรงกระดานหก', en: 'seesaw', electronGeometryTh: 'พีระมิดคู่ฐานสามเหลี่ยม', idealAngle: 'ไม่มีค่าอุดมคติในแหล่ง' },
+  't-shaped': { th: 'รูปตัวที', en: 'T-shaped', electronGeometryTh: 'พีระมิดคู่ฐานสามเหลี่ยม', idealAngle: 'ไม่มีค่าอุดมคติในแหล่ง' },
+  octahedral: { th: 'ทรงแปดหน้า', en: 'octahedral', electronGeometryTh: 'ทรงแปดหน้า', idealAngle: '90°' },
+  'square-pyramidal': { th: 'พีระมิดฐานสี่เหลี่ยม', en: 'square pyramidal', electronGeometryTh: 'ทรงแปดหน้า', idealAngle: 'น้อยกว่า 90°' },
+  'square-planar': { th: 'สี่เหลี่ยมแบนราบ', en: 'square planar', electronGeometryTh: 'ทรงแปดหน้า', idealAngle: '90°' },
+};
+
+/** [groups][lone pairs] → shape (T7 table). */
+const SHAPE_BY_DOMAINS: Record<number, ShapeKey[]> = {
+  2: ['linear'],
+  3: ['trigonal-planar', 'bent'],
+  4: ['tetrahedral', 'trigonal-pyramidal', 'bent'],
+  5: ['trigonal-bipyramidal', 'seesaw', 't-shaped', 'linear'],
+  6: ['octahedral', 'square-pyramidal', 'square-planar'],
+};
+
+export function vseprShape(stericNumber: number, lonePairs: number): ShapeKey | null {
+  return SHAPE_BY_DOMAINS[stericNumber]?.[lonePairs] ?? null;
+}
+
+/** Electron groups around atom 0: bonded atoms (any bond order counts once) plus lone pairs. */
+export function stericNumber(m: Pick<Molecule, 'atoms' | 'bonds'>): number {
+  return m.bonds.filter((b) => b.a === 0 || b.b === 0).length + m.atoms[0]!.lonePairs;
+}
+
+/** Shape around atom 0; any molecule of two atoms is linear (Ball 9.7). */
+export function moleculeShape(m: Pick<Molecule, 'atoms' | 'bonds'>): ShapeKey | null {
+  if (m.atoms.length === 2) return 'linear';
+  return vseprShape(stericNumber(m), m.atoms[0]!.lonePairs);
 }

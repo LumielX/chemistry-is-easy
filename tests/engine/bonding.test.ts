@@ -71,3 +71,15 @@ describe('enthalpyFromBonds (ΔH ≈ Σ broken − Σ formed, average bond energ
     expect(enthalpyFromBonds([{ bond: 'H-H', count: 1.5 }], [], table).ok).toBe(false);
   });
 });
+
+describe('chapter 3 CHECKS', async () => {
+  const { CHECKS } = await import('@/lib/chemistry-engine/checks');
+  it('bond enthalpy from the chapter table (H2 + Cl2 -> 2HCl: 436 + 242 - 2 x 431)', () => {
+    expect(CHECKS.bondEnthalpy!({ broken: 'H-H:1,Cl-Cl:1', formed: 'H-Cl:2' })).toBe(-184);
+    expect(() => CHECKS.bondEnthalpy!({ broken: 'Xe-F:1', formed: '' })).toThrow();
+  });
+  it('Born-Haber lattice energy and valence electron totals', () => {
+    expect(CHECKS.bornHaberLatticeEnergy!({ sublimation: 108, halfDissociation: 122, ionization: 496, electronAffinity: -349, formation: -411 })).toBe(788);
+    expect(CHECKS.valenceElectrons!({ formula: 'CO3^2-' })).toBe(24);
+  });
+});
