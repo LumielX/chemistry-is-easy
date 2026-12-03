@@ -215,7 +215,7 @@
 ## งานถัดไป
 
 1. **รอเจ้าของงานตรวจ M1b** (บทที่ 1 + ระบบหลัก) · ดูรูปใน `docs/screenshots/`
-2. push แล้ว: `main` อยู่ที่ https://github.com/LumielX/chemistry-is-easy (commit 424344c) · push ครั้งต่อไปต้องขออนุญาตใหม่
+2. push แล้ว: `main` อยู่ที่ https://github.com/LumielX/chemistry-is-easy (commit 042d030, 2026-12-03 หลังจบบทที่ 4) · push ครั้งต่อไปต้องขออนุญาตใหม่
 3. M2 ตามแผน `docs/superpowers/plans/2026-12-02-m2-chapters-2-14.md` (30 task) · **Task 1–10 เสร็จ** (เตรียม + บทที่ 2–4) · ถัดไป: วิจัยบทที่ 5 (สารละลาย) แล้วทำ Task 11
 
 ledger รายละเอียด: `.superpowers/sdd/2026-12-01-m1-core-and-chapter-1/progress.md`
