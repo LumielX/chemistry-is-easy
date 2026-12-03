@@ -19,6 +19,9 @@ const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
   'electron-config': load(() => import('./labs/ElectronConfig')),
   'emission-spectra': load(() => import('./labs/EmissionSpectra')),
   'half-life': load(() => import('./labs/HalfLife')),
+  'lewis-builder': load(() => import('./labs/LewisBuilder')),
+  'vsepr-shapes': load(() => import('./labs/VseprShapes')),
+  'bond-energy': load(() => import('./labs/BondEnergy')),
 };
 
 export function hasSimulator(id: string): boolean {

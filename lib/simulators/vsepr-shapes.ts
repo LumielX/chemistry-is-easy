@@ -2,8 +2,7 @@
  * Pure helpers for the vsepr-shapes simulator: turns ideal 3D electron-domain
  * directions (lib/chemistry-engine/polarity.ts) into a 2D drawing with the
  * textbook convention — plain line in the page, wedge towards the viewer,
- * dashes away from the viewer. Each steric number has a fixed, slightly
- * turned view so no two domains land on the same point.
+ * dashes away from the viewer.
  */
 import type { Molecule } from '@/lib/chemistry-engine/data/molecules';
 import { SHAPES, moleculeShape, stericNumber } from '@/lib/chemistry-engine/lewis';
@@ -43,42 +42,41 @@ export interface ProjectedDomain {
   lone: boolean;
 }
 
-const PLANE_LIMIT = 0.45;
-const rad = (d: number) => (d * Math.PI) / 180;
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (v: Vec3): Vec3 => {
-  const l = Math.hypot(...v);
-  return [v[0] / l, v[1] / l, v[2] / l];
+type Slot = [x: number, y: number, style: ProjectedDomain['style']];
+
+/**
+ * Textbook 2D layouts per (electron groups, lone pairs): where each bond and each
+ * lone pair is drawn, and whether a bond is in the page, a wedge or dashes.
+ * Projecting the 3D geometry from one fixed view always made some shape overlap
+ * (an SF₄ fluorine behind S, the four XeF₄ fluorines on one line), so each
+ * shape gets the view chemistry books use. The 3D directions stay the basis
+ * for polarity (lib/chemistry-engine/polarity.ts).
+ */
+const LAYOUT: Record<string, { lone: Slot[]; bonds: Slot[] }> = {
+  '2/0': { lone: [], bonds: [[-1, 0, 'plane'], [1, 0, 'plane']] },
+  '3/0': { lone: [], bonds: [[0, 1, 'plane'], [-0.87, -0.5, 'plane'], [0.87, -0.5, 'plane']] },
+  '3/1': { lone: [[0, 1, 'plane']], bonds: [[-0.87, -0.5, 'plane'], [0.87, -0.5, 'plane']] },
+  '4/0': { lone: [], bonds: [[0, 1, 'plane'], [-0.94, -0.34, 'plane'], [0.5, -0.62, 'wedge'], [0.9, -0.15, 'dash']] },
+  '4/1': { lone: [[0, 0.9, 'plane']], bonds: [[-0.94, -0.34, 'plane'], [0.94, -0.34, 'plane'], [0.2, -0.8, 'wedge']] },
+  '4/2': { lone: [[-0.5, 0.75, 'wedge'], [0.5, 0.75, 'dash']], bonds: [[-0.82, -0.55, 'plane'], [0.82, -0.55, 'plane']] },
+  '5/0': { lone: [], bonds: [[0, 1, 'plane'], [0, -1, 'plane'], [-1, 0, 'plane'], [0.62, -0.42, 'wedge'], [0.62, 0.42, 'dash']] },
+  '5/1': { lone: [[-0.9, 0, 'plane']], bonds: [[0, 1, 'plane'], [0, -1, 'plane'], [0.62, -0.42, 'wedge'], [0.62, 0.42, 'dash']] },
+  '5/2': { lone: [[0.62, -0.42, 'wedge'], [0.62, 0.42, 'dash']], bonds: [[0, 1, 'plane'], [0, -1, 'plane'], [-1, 0, 'plane']] },
+  '5/3': { lone: [[-0.9, 0, 'plane'], [0.62, -0.42, 'wedge'], [0.62, 0.42, 'dash']], bonds: [[0, 1, 'plane'], [0, -1, 'plane']] },
+  '6/0': { lone: [], bonds: [[0, 1, 'plane'], [0, -1, 'plane'], [-1, 0, 'plane'], [1, 0, 'plane'], [-0.5, -0.5, 'wedge'], [0.5, 0.5, 'dash']] },
+  '6/1': { lone: [[0, -0.9, 'plane']], bonds: [[0, 1, 'plane'], [-1, 0, 'plane'], [1, 0, 'plane'], [-0.5, -0.5, 'wedge'], [0.5, 0.5, 'dash']] },
+  '6/2': { lone: [[0, 0.9, 'plane'], [0, -0.9, 'plane']], bonds: [[-1, 0, 'plane'], [1, 0, 'plane'], [-0.5, -0.5, 'wedge'], [0.5, 0.5, 'dash']] },
 };
 
-/** Screen basis (right, up, toward viewer) for each steric number. */
-function basis(domains: readonly { v: Vec3 }[]): [Vec3, Vec3, Vec3] {
-  const n = domains.length;
-  if (n <= 3) return [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; // already in the xy plane
-  if (n === 4) {
-    // The plane through the first two domains becomes the page; the other two point out of it.
-    const [a, b] = [domains[0]!.v, domains[1]!.v];
-    return [norm(sub(a, b)), norm(add(a, b)), norm(cross(a, b))];
-  }
-  // 5 and 6: the z axis (axial bonds) points up the page.
-  return [[1, 0, 0], [0, 0, 1], [0, -1, 0]];
-}
-
-/** Turn about the vertical axis so domains that would overlap separate (and wedges read as wedges). */
-const TILT: Record<number, number> = { 4: 20, 5: 15, 6: 25 };
-
+/** Places each domain (lone pairs and bonds keep their order from domainDirections) on its textbook slot. */
 export function projectDomains(domains: readonly { v: Vec3; lone: boolean }[]): ProjectedDomain[] {
-  const [ex, ey, ez] = basis(domains);
-  const t = rad(TILT[domains.length] ?? 0);
+  const lp = domains.filter((d) => d.lone).length;
+  const layout = LAYOUT[`${domains.length}/${lp}`];
+  if (!layout) throw new Error(`no drawing for ${domains.length} groups with ${lp} lone pairs`);
+  let li = 0;
+  let bi = 0;
   return domains.map((d) => {
-    const x0 = dot(d.v, ex);
-    const z0 = dot(d.v, ez);
-    const x = x0 * Math.cos(t) - z0 * Math.sin(t);
-    const z = x0 * Math.sin(t) + z0 * Math.cos(t);
-    const style = Math.abs(z) < PLANE_LIMIT ? 'plane' : z > 0 ? 'wedge' : 'dash';
-    return { x, y: dot(d.v, ey), style, lone: d.lone };
+    const [x, y, style] = d.lone ? layout.lone[li++]! : layout.bonds[bi++]!;
+    return { x, y, style, lone: d.lone };
   });
 }
