@@ -9,7 +9,19 @@ import { enthalpyFromBonds, type BondCount } from './bond-energy';
 import { BOND_ENERGIES } from './data/bond-energies';
 import { bornHaberLatticeEnergy } from './data/born-haber';
 import { valenceElectronTotal } from './lewis';
+import { molecularFormula } from './empirical';
+import {
+  averageAtomicMass,
+  gasVolumeAtSTP,
+  massFromMoles,
+  molesFromGasVolume,
+  molesFromMass,
+  molesFromParticles,
+  particlesFromMoles,
+  percentByMass,
+} from './mole';
 import { elapsedTime, remainingAmount } from './nuclear';
+import type { Result } from './result';
 import { countSigFigs, roundToSigFigs } from './sigfig';
 import { convertUnit } from './units';
 
@@ -28,6 +40,11 @@ const num = (args: Record<string, number | string>, key: string): number => {
   if (!Number.isFinite(v)) throw new Error(`check arg "${key}" must be a number`);
   return v;
 };
+const unwrap = (r: Result<number>): number => {
+  if (!r.ok) throw new Error(r.reasonTh);
+  return r.value;
+};
+
 const str = (args: Record<string, number | string>, key: string): string => {
   const v = args[key];
   if (typeof v !== 'string') throw new Error(`check arg "${key}" must be a string`);
@@ -89,5 +106,31 @@ export const CHECKS: Record<string, CheckFn> = {
     const r = valenceElectronTotal(str(a, 'formula'));
     if (!r.ok) throw new Error(r.reasonTh);
     return r.value;
+  },
+  /** Chapter 4 (curriculum constants 6.02 × 10²³ and 22.4 dm³/mol at STP). */
+  particlesFromMoles: (a) => particlesFromMoles(num(a, 'mol')),
+  molesFromParticles: (a) => molesFromParticles(num(a, 'particles')),
+  gasVolumeAtSTP: (a) => gasVolumeAtSTP(num(a, 'mol')),
+  molesFromGasVolume: (a) => molesFromGasVolume(num(a, 'volume')),
+  molesFromMass: (a) => unwrap(molesFromMass(num(a, 'mass'), str(a, 'formula'))),
+  massFromMoles: (a) => unwrap(massFromMoles(num(a, 'mol'), str(a, 'formula'))),
+  percentByMass: (a) => unwrap(percentByMass(str(a, 'formula'), str(a, 'element'))),
+  /** args isotopes: "mass:abundance%,…", e.g. "35:75,37:25". */
+  averageAtomicMass: (a) =>
+    unwrap(
+      averageAtomicMass(
+        str(a, 'isotopes')
+          .split(',')
+          .map((x) => {
+            const [mass, abundance] = x.split(':');
+            return { mass: Number(mass), abundancePercent: Number(abundance) };
+          }),
+      ),
+    ),
+  /** n in (empirical formula)n. */
+  molecularFormulaN: (a) => {
+    const r = molecularFormula(str(a, 'empirical'), num(a, 'molarMass'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.n;
   },
 };
