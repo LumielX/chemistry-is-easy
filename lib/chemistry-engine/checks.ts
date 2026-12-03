@@ -9,6 +9,8 @@ import { enthalpyFromBonds, type BondCount } from './bond-energy';
 import { BOND_ENERGIES } from './data/bond-energies';
 import { bornHaberLatticeEnergy } from './data/born-haber';
 import { valenceElectronTotal } from './lewis';
+import { boilingPointElevation, freezingPointDepression } from './colligative';
+import { CONC_UNIT_TH, convertConcentration, dilution, massToPrepare, molality, type ConcUnit } from './concentration';
 import { molecularFormula } from './empirical';
 import {
   averageAtomicMass,
@@ -132,5 +134,61 @@ export const CHECKS: Record<string, CheckFn> = {
     const r = molecularFormula(str(a, 'empirical'), num(a, 'molarMass'));
     if (!r.ok) throw new Error(r.reasonTh);
     return r.value.n;
+  },
+  /** Chapter 5. c1V1 = c2V2: give any three of c1, v1, c2, v2; returns the missing one. */
+  dilution: (a) => {
+    const pick = (k: string) => (a[k] === undefined ? undefined : num(a, k));
+    const r = dilution({ c1: pick('c1'), v1: pick('v1'), c2: pick('c2'), v2: pick('v2') });
+    if (!r.ok) throw new Error(r.reasonTh);
+    const missing = (['c1', 'v1', 'c2', 'v2'] as const).find((k) => a[k] === undefined)!;
+    return r.value[missing];
+  },
+  /** Grams of solute for `volume` dm³ of a `conc` mol/dm³ solution. */
+  massToPrepare: (a) => unwrap(massToPrepare(num(a, 'conc'), num(a, 'volume'), str(a, 'formula'))),
+  /** mol/kg from the solute's mass (g) and formula and the solvent's mass (g). */
+  molality: (a) => {
+    const mol = unwrap(molesFromMass(num(a, 'mass'), str(a, 'formula')));
+    return unwrap(molality(mol, num(a, 'solventMass') / 1000));
+  },
+  /** args: value, from, to, and any of molarMass, solutionDensity, solventMolarMass, soluteDensity. */
+  convertConcentration: (a) => {
+    const opt = (k: string) => (a[k] === undefined ? undefined : num(a, k));
+    const unit = (k: string): ConcUnit => {
+      const u = str(a, k);
+      if (!(u in CONC_UNIT_TH)) throw new Error(`check arg "${k}": unknown concentration unit "${u}"`);
+      return u as ConcUnit;
+    };
+    return unwrap(
+      convertConcentration(num(a, 'value'), unit('from'), unit('to'), {
+        molarMass: opt('molarMass'),
+        solutionDensity: opt('solutionDensity'),
+        solventMolarMass: opt('solventMolarMass'),
+        soluteDensity: opt('soluteDensity'),
+      }),
+    );
+  },
+  /** ΔTb (°C) for a molecular solute: args solvent (id in data/solvents.ts), molality. */
+  boilingPointElevation: (a) => {
+    const r = boilingPointElevation(str(a, 'solvent'), num(a, 'molality'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.deltaT;
+  },
+  /** ΔTf (°C, positive) for a molecular solute. */
+  freezingPointDepression: (a) => {
+    const r = freezingPointDepression(str(a, 'solvent'), num(a, 'molality'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.deltaT;
+  },
+  /** Boiling point of the solution (°C). */
+  solutionBoilingPoint: (a) => {
+    const r = boilingPointElevation(str(a, 'solvent'), num(a, 'molality'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.newTemperature;
+  },
+  /** Freezing point of the solution (°C). */
+  solutionFreezingPoint: (a) => {
+    const r = freezingPointDepression(str(a, 'solvent'), num(a, 'molality'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.newTemperature;
   },
 };
