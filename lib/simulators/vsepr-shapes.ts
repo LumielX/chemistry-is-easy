@@ -5,7 +5,35 @@
  * dashes away from the viewer. Each steric number has a fixed, slightly
  * turned view so no two domains land on the same point.
  */
-import type { Vec3 } from '@/lib/chemistry-engine/polarity';
+import type { Molecule } from '@/lib/chemistry-engine/data/molecules';
+import { SHAPES, moleculeShape, stericNumber } from '@/lib/chemistry-engine/lewis';
+import { molecularDipole, type Vec3 } from '@/lib/chemistry-engine/polarity';
+
+/** Atoms bonded to the central atom (atom 0), in bond order. */
+export const outerAtoms = (m: Molecule) => m.bonds.filter((b) => b.a === 0 || b.b === 0).map((b) => m.atoms[b.a === 0 ? b.b : b.a]!.symbol);
+
+/** True when another atom besides atom 0 is also a centre (C₂H₂, C₂H₄): no single-centre polarity verdict. */
+export const hasTwoCentres = (m: Molecule) => m.atoms.length > 2 && m.bonds.some((b) => b.a !== 0 && b.b !== 0);
+
+/** Polarity from the bond dipoles on the ideal shape; null when the tool does not judge it. */
+export function polarityOf(m: Molecule): boolean | null {
+  if (hasTwoCentres(m)) return null;
+  const r = molecularDipole(m.atoms[0]!.symbol, outerAtoms(m), m.atoms.length === 2 ? 0 : m.atoms[0]!.lonePairs);
+  return r.ok ? r.value.polar : null;
+}
+
+export function vseprSummary(m: Molecule): string {
+  const shape = moleculeShape(m)!;
+  const s = SHAPES[shape];
+  const angle = m.angle ? `มุมพันธะ ${m.angle} ตาม ${m.source}` : `มุมอุดมคติ ${s.idealAngle}`;
+  const head =
+    m.atoms.length === 2
+      ? `${m.display} เป็นโมเลกุลสองอะตอม จึงมีรูปร่างเส้นตรง`
+      : `${m.display}: อะตอมกลางมีกลุ่มอิเล็กตรอน ${stericNumber(m)} กลุ่ม (พันธะ ${outerAtoms(m).length} คู่โดดเดี่ยว ${m.atoms[0]!.lonePairs}) รูปร่าง${s.th} ${angle}`;
+  const p = polarityOf(m);
+  const polar = p === null ? '' : p ? ' โมเลกุลมีขั้ว เพราะขั้วของพันธะไม่หักล้างกัน' : ' โมเลกุลไม่มีขั้ว เพราะขั้วของพันธะหักล้างกันหมด';
+  return head + polar;
+}
 
 export interface ProjectedDomain {
   x: number;
