@@ -22,6 +22,8 @@ const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
   'lewis-builder': load(() => import('./labs/LewisBuilder')),
   'vsepr-shapes': load(() => import('./labs/VseprShapes')),
   'bond-energy': load(() => import('./labs/BondEnergy')),
+  'mole-calculator': load(() => import('./labs/MoleCalculator')),
+  'empirical-formula': load(() => import('./labs/EmpiricalFormula')),
 };
 
 export function hasSimulator(id: string): boolean {
