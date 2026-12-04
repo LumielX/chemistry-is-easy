@@ -62,3 +62,15 @@ describe('limiting-reagent', () => {
     expect(s.ok && s.summary).toMatch(/H₂O/);
   });
 });
+
+describe('limiting-reagent wording for an exact mixture (M.4 review)', () => {
+  it('says the reactants react exactly, with nothing left', () => {
+    const s = limitingState({ equation: 'H2 + O2 -> H2O', inputs: [{ unit: 'mol', value: 2 }, { unit: 'mol', value: 1 }], productIndex: 0 });
+    expect(s.ok && s.summary).toMatch(/ทำปฏิกิริยาพอดี/);
+    expect(s.ok && s.summary).not.toMatch(/สารกำหนดปริมาณ \(หมดก่อน\)/);
+  });
+  it('never shows NaN when a product has no standard atomic weight', () => {
+    const s = limitingState({ equation: 'Tc + O2 -> TcO2', inputs: [{ unit: 'mol', value: 1 }, { unit: 'mol', value: 1 }], productIndex: 0 });
+    expect(s.ok ? s.summary : s.reasonTh).not.toMatch(/NaN/);
+  });
+});

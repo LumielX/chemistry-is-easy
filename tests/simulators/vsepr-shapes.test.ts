@@ -53,3 +53,28 @@ describe('projectDomains (3D ideal geometry → 2D drawing with wedges and dashe
     expect(p.filter((d) => d.lone)).toHaveLength(2);
   });
 });
+
+describe('electron-group arrangement and polarity verdicts (M.4 review)', () => {
+  it('derives the electron-group arrangement from the number of groups, not the shape', async () => {
+    const { molecule } = await import('@/lib/chemistry-engine/data/molecules');
+    const { electronGeometryTh } = await import('@/lib/chemistry-engine/lewis');
+    expect(electronGeometryTh(molecule('XeF2'))).toBe('พีระมิดคู่ฐานสามเหลี่ยม');
+    expect(electronGeometryTh(molecule('H2O'))).toBe('ทรงสี่หน้า');
+    expect(electronGeometryTh(molecule('SO2'))).toBe('สามเหลี่ยมแบนราบ');
+    expect(electronGeometryTh(molecule('CO2'))).toBe('เส้นตรง');
+    expect(electronGeometryTh(molecule('SF6'))).toBe('ทรงแปดหน้า');
+  });
+
+  it('does not judge ions or molecules whose bonds are all between one element, and says why', async () => {
+    const { molecule } = await import('@/lib/chemistry-engine/data/molecules');
+    const { polarityOf, vseprSummary } = await import('@/lib/simulators/vsepr-shapes');
+    for (const id of ['NH4+', 'H3O+', 'NO3-', 'CO3-2', 'SO4-2', 'O3']) {
+      expect(polarityOf(molecule(id)), id).toBeNull();
+      expect(vseprSummary(molecule(id)), id).not.toMatch(/โมเลกุลมีขั้ว|โมเลกุลไม่มีขั้ว/);
+    }
+    expect(vseprSummary(molecule('NH4+'))).toMatch(/ไอออน/);
+    expect(vseprSummary(molecule('O3'))).toMatch(/ธาตุเดียวกัน/);
+    expect(polarityOf(molecule('H2O'))).toBe(true);
+    expect(polarityOf(molecule('CO2'))).toBe(false);
+  });
+});

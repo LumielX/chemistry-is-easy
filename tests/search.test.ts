@@ -68,7 +68,13 @@ describe('data tables in search (M2 Task 1, PLAN §3.8)', () => {
   });
 
   it('every searchable table points at a section id that exists on /data', () => {
-    expect(DATA_TABLES.map((t) => t.id).sort()).toEqual(['constants', 'half-lives', 'radii', 'weights']);
+    expect(DATA_TABLES.map((t) => t.id).sort()).toEqual(['bond-energies', 'constants', 'gases-at-stp', 'half-lives', 'isotopic-composition', 'radii', 'solvents', 'weights']);
+  });
+
+  it('finds the chapter 3–5 tables, including Kb with its full name (PLAN §3.5)', () => {
+    expect(searchEntries(index, 'ค่าคงที่ของการเพิ่มขึ้นของจุดเดือด').some((e) => e.kind === 'data' && e.href === '/data#solvents')).toBe(true);
+    expect(searchEntries(index, 'พลังงานพันธะ').some((e) => e.kind === 'data' && e.href === '/data#bond-energies')).toBe(true);
+    expect(searchEntries(index, 'ไอโซโทป').some((e) => e.kind === 'data' && e.href === '/data#isotopic-composition')).toBe(true);
   });
 
   it('finds the chapter 2 tables', () => {

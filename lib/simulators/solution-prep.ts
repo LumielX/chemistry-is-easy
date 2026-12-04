@@ -8,10 +8,11 @@
 import { convertConcentration, dilution, type ConcContext, type ConcUnit, type DilutionValues } from '@/lib/chemistry-engine/concentration';
 import { liquid } from '@/lib/chemistry-engine/data/liquids';
 import { parseFormula } from '@/lib/chemistry-engine/formula/parse';
+import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
 import { molarMassOf } from '@/lib/chemistry-engine/mole';
 import type { Result } from '@/lib/chemistry-engine/result';
 
-const sub = (f: string) => f.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]!);
+const sub = prettyFormula;
 const fmt = (x: number, d = 3) => String(Number(x.toPrecision(d)));
 
 export interface PreparePlan {
@@ -40,7 +41,7 @@ export function prepareSteps(p: PreparePlan): string[] {
   const f = sub(p.formula);
   return [
     `ชั่ง ${f} ${p.mass.toFixed(2)} g`,
-    `ใส่ลงในขวดกำหนดปริมาตรขนาด ${fmt(p.volumeMl, 4)} mL ที่มีน้ำกลั่นอยู่ประมาณครึ่งขวด`,
+    `ใส่ลงในขวดกำหนดปริมาตรที่มีขีดบอกปริมาตร ${fmt(p.volumeMl, 4)} mL (ใช้ขวดที่มีขนาดตรงกับปริมาตรที่ต้องการ) ซึ่งมีน้ำกลั่นอยู่ประมาณครึ่งขวด`,
     'แกว่งจนละลายหมด',
     'ค่อย ๆ เติมน้ำกลั่นจนส่วนโค้งล่างของผิวของเหลวอยู่ที่ขีดบนคอขวด',
     'ปิดจุกแล้วกลับขวดไปมาหลายครั้งให้ผสมกันดี',
@@ -60,7 +61,7 @@ export const planDilution = (known: Partial<DilutionValues>): Result<DilutionVal
 export function dilutionSummary(d: DilutionValues): string {
   return (
     `ใช้สารละลายเข้มข้น ${fmt(d.c1)} mol/dm³ ปริมาตร ${fmt(d.v1)} mL (จำนวนโมลเท่าเดิม: ${fmt(d.c1)} × ${fmt(d.v1)} = ${fmt(d.c2)} × ${fmt(d.v2)}) ` +
-    `ใช้ปิเปตต์ถ่ายสารละลาย ${fmt(d.v1)} mL ลงในขวดกำหนดปริมาตรขนาด ${fmt(d.v2)} mL แล้วเติมน้ำกลั่นจนถึงขีด ได้สารละลาย ${fmt(d.c2)} mol/dm³`
+    `ใช้ปิเปตต์ถ่ายสารละลาย ${fmt(d.v1)} mL ลงในขวดกำหนดปริมาตรที่มีขีดบอกปริมาตร ${fmt(d.v2)} mL แล้วเติมน้ำกลั่นจนถึงขีด ได้สารละลาย ${fmt(d.c2)} mol/dm³`
   );
 }
 

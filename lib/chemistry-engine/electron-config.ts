@@ -4,6 +4,7 @@
  * the table wins and the result is marked as an exception, never computed.
  */
 import { ELEMENT_BY_SYMBOL, ELEMENTS } from './data/elements';
+import { USUAL_ION_CHARGE } from './periodic';
 
 export const AUFBAU_ORDER = ['1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p'] as const;
 type SubshellName = (typeof AUFBAU_ORDER)[number];
@@ -83,15 +84,13 @@ export function electronConfiguration(z: number): ConfigResult {
   return build(same ? filled : table, z, !same);
 }
 
-/** The usual ion charge of the main groups the chapter covers. */
-const GROUP_CHARGE: Record<number, number> = { 1: 1, 2: 2, 13: 3, 15: -3, 16: -2, 17: -1 };
 const SUBSHELL_RANK = 'spdf';
 
 export function ionConfiguration(z: number, charge: number): ConfigResult {
   const atom = electronConfiguration(z);
   if (!atom.ok) return atom;
   const el = ELEMENTS.find((x) => x.z === z)!;
-  const expected = el.group !== null ? GROUP_CHARGE[el.group] : undefined;
+  const expected = el.group !== null ? USUAL_ION_CHARGE[el.group] : undefined;
   if (z === 1 || expected === undefined) {
     return { ok: false, reasonTh: `เครื่องมือนี้แสดงไอออนของธาตุหมู่ 1, 2, 13, 15, 16 และ 17 เท่านั้น ${el.symbol} ไม่อยู่ในหมู่เหล่านี้` };
   }

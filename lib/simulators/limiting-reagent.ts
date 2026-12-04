@@ -106,16 +106,21 @@ export function limitingState(q: { equation: string; inputs: readonly AmountInpu
   });
   const pi = q.productIndex >= 0 && q.productIndex < products.length ? q.productIndex : 0;
   const target = products[pi]!;
-  const percent = q.actualMass !== undefined ? percentYield(q.actualMass, theoreticalMass[pi]!) : undefined;
+  const massKnown = Number.isFinite(theoreticalMass[pi]!);
+  const percent = q.actualMass !== undefined && massKnown ? percentYield(q.actualMass, theoreticalMass[pi]!) : undefined;
   const fmt = (x: number) => String(Number(x.toPrecision(4)));
   const lim = reactants[result.limitingIndex]!;
   const left = reactants
-    .map((s, i) => (i === result.limitingIndex ? null : `${prettySpecies(s.formula)} เหลือ ${fmt(result.excessMol[i]!)} mol`))
+    .map((s, i) => (result.excessMol[i]! > 0 ? `${prettySpecies(s.formula)} เหลือ ${fmt(result.excessMol[i]!)} mol` : null))
     .filter(Boolean)
     .join(', ');
-  let summary =
-    `${prettySpecies(lim.formula)} เป็นสารกำหนดปริมาณ (หมดก่อน) · เกิด ${prettySpecies(target.formula)} ${fmt(result.productMol[pi]!)} mol ` +
-    `= ${fmt(theoreticalMass[pi]!)} g (ผลได้ทางทฤษฎี)${left ? ` · ${left}` : ''}`;
+  const head = result.exact
+    ? 'สารตั้งต้นทุกตัวมีอัตราส่วนพอดีกับสมการ จึงทำปฏิกิริยาพอดี หมดพร้อมกัน ไม่มีสารเหลือ'
+    : `${prettySpecies(lim.formula)} เป็นสารกำหนดปริมาณ (หมดก่อน)`;
+  const made = massKnown
+    ? `เกิด ${prettySpecies(target.formula)} ${fmt(result.productMol[pi]!)} mol = ${fmt(theoreticalMass[pi]!)} g (ผลได้ทางทฤษฎี)`
+    : `เกิด ${prettySpecies(target.formula)} ${fmt(result.productMol[pi]!)} mol (หามวลไม่ได้ เพราะมีธาตุที่ไม่มีมวลอะตอมมาตรฐาน)`;
+  let summary = `${head} · ${made}${left ? ` · ${left}` : ''}`;
   if (percent) summary += percent.ok ? ` · ผลได้ร้อยละ ${percent.value.toFixed(1)}%` : ` · ${percent.reasonTh}`;
   return { ok: true, reactants, products, molIn, result, theoreticalMass, ...(percent ? { percent } : {}), summary };
 }

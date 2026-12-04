@@ -53,6 +53,10 @@ describe('mole-calculator', () => {
     expect(formatSci(18.015)).toBe('18.0');
     expect(formatSci(1)).toBe('1.00');
     expect(formatSci(1200)).toBe('1200');
+    // rounding can push a number into the next power of ten (M.4 review)
+    expect(formatSci(999.6)).toBe('1000');
+    expect(formatSci(99999.7)).toBe('1.00 × 10⁵');
+    expect(formatSci(0.0099996)).toBe('0.0100');
   });
 
   it('reads amounts typed as 3.01e23, 3.01 × 10^23 or 3.01x10^23', () => {

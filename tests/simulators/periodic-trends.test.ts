@@ -47,8 +47,9 @@ describe('trendSummary', () => {
 
 describe('ionicAlongGroup (ionic radius beside atomic radius, D-014)', () => {
   it('gives the group ion radii by period, from the Shannon table only', () => {
-    expect(ionicAlongGroup(1)).toEqual({ label: 'รัศมีไอออน (ประจุ 1+)', points: [[2, 76], [3, 102], [4, 138], [5, 152], [6, 167]] });
-    expect(ionicAlongGroup(17)).toEqual({ label: 'รัศมีไอออน (ประจุ 1−)', points: [[1, 133], [2, 181], [3, 196], [4, 220]] });
+    // One point per element down the group; NaN where the table has no ion, so readouts never borrow a neighbour's value.
+    expect(ionicAlongGroup(1)).toEqual({ label: 'รัศมีไอออน (ประจุ 1+)', points: [[1, NaN], [2, 76], [3, 102], [4, 138], [5, 152], [6, 167], [7, NaN]] });
+    expect(ionicAlongGroup(17)).toEqual({ label: 'รัศมีไอออน (ประจุ 1−)', points: [[1, 133], [2, 181], [3, 196], [4, 220], [5, NaN], [6, NaN]] });
     expect(ionicAlongGroup(15)?.note).toMatch(/N³⁻.*4/);
   });
   it('returns null for groups whose ions the tool does not cover', () => {
@@ -57,3 +58,16 @@ describe('ionicAlongGroup (ionic radius beside atomic radius, D-014)', () => {
   });
 });
 
+describe('crosshair readout on the ionic series (M.4 review)', () => {
+  it('shows no value at elements without an ion instead of the nearest one', async () => {
+    const { valuesAt } = await import('@/lib/simulators/plot');
+    const g1 = ionicAlongGroup(1)!;
+    const at = (x: number) => valuesAt([{ id: 'ionic', label: g1.label, points: g1.points }], x)[0]!.y;
+    expect(at(1)).toBeNaN(); // H: no H⁺ radius in the table (was 76, Li⁺)
+    expect(at(7)).toBeNaN(); // Fr (was 167, Cs⁺)
+    expect(at(2)).toBe(76);
+    const g16 = ionicAlongGroup(16)!;
+    const lower = g16.points.filter((p) => p[0] >= 4).map((p) => p[1]);
+    expect(lower.every((v) => Number.isNaN(v))).toBe(true); // Se, Te, Po, Lv (was 184, S²⁻)
+  });
+});

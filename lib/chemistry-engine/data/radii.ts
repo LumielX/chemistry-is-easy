@@ -34,9 +34,9 @@ const COVALENT_RADII_PM: Readonly<Record<number, number>> = {
 
 /** Elements deliberately left out, with the reason shown to the learner (D-014). */
 export const RADIUS_NOT_SHOWN: Readonly<Record<number, string>> = {
-  25: 'ต้นฉบับ (Cordero 2008) แยกค่าตามสถานะสปินของอิเล็กตรอน จึงไม่แสดงค่าเดียว',
-  26: 'ต้นฉบับ (Cordero 2008) แยกค่าตามสถานะสปินของอิเล็กตรอน จึงไม่แสดงค่าเดียว',
-  27: 'ต้นฉบับ (Cordero 2008) แยกค่าตามสถานะสปินของอิเล็กตรอน จึงไม่แสดงค่าเดียว',
+  25: 'ตาราง Cordero (2008) ที่ Wikipedia แสดงแยกค่าตามสถานะสปินของอิเล็กตรอน จึงไม่แสดงค่าเดียว',
+  26: 'ตาราง Cordero (2008) ที่ Wikipedia แสดงแยกค่าตามสถานะสปินของอิเล็กตรอน จึงไม่แสดงค่าเดียว',
+  27: 'ตาราง Cordero (2008) ที่ Wikipedia แสดงแยกค่าตามสถานะสปินของอิเล็กตรอน จึงไม่แสดงค่าเดียว',
 };
 
 export function atomicRadiusPm(z: number): number | null {

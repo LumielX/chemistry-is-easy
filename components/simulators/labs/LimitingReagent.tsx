@@ -80,8 +80,12 @@ export default function LimitingReagent() {
   if (s.ok) {
     const lim = s.reactants[s.result.limitingIndex]!;
     readouts = [
-      { label: 'สารกำหนดปริมาณ', value: prettySpecies(lim.formula), highlight: true },
-      { label: `ผลได้ทางทฤษฎีของ ${prettySpecies(s.products[pi]!.formula)}`, value: fmt(s.theoreticalMass[pi]!), unit: 'g' },
+      { label: 'สารกำหนดปริมาณ', value: s.result.exact ? 'ไม่มี (พอดีกัน)' : prettySpecies(lim.formula), highlight: true },
+      {
+        label: `ผลได้ทางทฤษฎีของ ${prettySpecies(s.products[pi]!.formula)}`,
+        value: Number.isFinite(s.theoreticalMass[pi]!) ? fmt(s.theoreticalMass[pi]!) : '–',
+        unit: Number.isFinite(s.theoreticalMass[pi]!) ? 'g' : undefined,
+      },
       { label: 'จำนวนโมลที่เกิด', value: fmt(s.result.productMol[pi]!), unit: 'mol' },
       ...(s.percent ? [{ label: 'ผลได้ร้อยละ', value: s.percent.ok ? s.percent.value.toFixed(1) : 'เป็นไปไม่ได้', unit: s.percent.ok ? '%' : undefined }] : []),
     ];

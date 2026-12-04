@@ -8,24 +8,35 @@ import { fail, okResult, type Result } from './result';
 export interface LimitingResult {
   /** Index into reactants of the one that runs out first (the first one on a tie). */
   limitingIndex: number;
+  /** True when every reactant runs out together (a stoichiometric mixture): nothing is left over. */
+  exact: boolean;
   /** How many times the equation "runs": mol of limiting reagent ÷ its coefficient. */
   extent: number;
   /** mol of each product formed. */
   productMol: number[];
-  /** mol of each reactant left over (0 for the limiting one). */
+  /** mol of each reactant left over (0 for the limiting one, and for amounts within rounding noise). */
   excessMol: number[];
 }
+
+/** Relative tolerance below which two amounts count as equal (floating-point noise from 1.12 ÷ 22.4 and the like). */
+export const TIE_TOLERANCE = 1e-9;
 
 export function limitingReagent(eq: { reactants: readonly Species[]; products: readonly Species[] }, amountsMol: readonly number[]): LimitingResult {
   const coef = (s: Species) => s.coef ?? 1;
   const ratios = eq.reactants.map((s, i) => amountsMol[i]! / coef(s));
   const extent = Math.min(...ratios);
   const limitingIndex = ratios.indexOf(extent);
+  const close = (a: number, b: number) => Math.abs(a - b) <= TIE_TOLERANCE * Math.max(Math.abs(a), Math.abs(b));
+  const exact = ratios.every((r) => close(r, extent));
   return {
     limitingIndex,
+    exact,
     extent,
     productMol: eq.products.map((s) => coef(s) * extent),
-    excessMol: eq.reactants.map((s, i) => (i === limitingIndex ? 0 : amountsMol[i]! - coef(s) * extent)),
+    excessMol: eq.reactants.map((s, i) => {
+      if (i === limitingIndex || close(ratios[i]!, extent)) return 0;
+      return amountsMol[i]! - coef(s) * extent;
+    }),
   };
 }
 

@@ -69,6 +69,9 @@ export function parseEquation(input: string): ParsedEquation {
   // "=" means a double bond inside a formula, so it is not accepted as an arrow.
   for (let i = 0; i < input.length; i++) {
     if (input[i] === '=' && !(input.slice(i - 1, i + 2) === '<=>')) {
+      // "CH2=CH2": = directly between atoms is a double bond in a structural formula.
+      if (/[A-Za-z0-9)]/.test(input[i - 1] ?? '') && /[A-Z(]/.test(input[i + 1] ?? ''))
+        return fail('ไม่รับสูตรโครงสร้าง (เช่น CH2=CH2) ให้เขียนเป็นสูตรโมเลกุล เช่น C2H4', i);
       return fail('ใช้เครื่องหมาย = แทนลูกศรไม่ได้ เพราะในสูตรเคมี = หมายถึงพันธะคู่ ให้ใช้ -> หรือ → (หรือ <=> สำหรับปฏิกิริยาที่ผันกลับได้)', i);
     }
   }

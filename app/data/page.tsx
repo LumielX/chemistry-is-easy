@@ -7,10 +7,15 @@ import { dataTable } from '@/lib/content/data-tables';
 import { IONIC_RADII, SOURCES as IONIC_SOURCES } from '@/lib/chemistry-engine/data/ionic-radii';
 import { HALF_LIFE_UNIT_TH, ISOTOPES, SOURCES as ISOTOPE_SOURCES } from '@/lib/chemistry-engine/data/isotopes';
 import { RADIUS_NOT_SHOWN, SOURCES as RADII_SOURCES } from '@/lib/chemistry-engine/data/radii';
+import { BOND_TABLE, SOURCES as BOND_SOURCES } from '@/lib/chemistry-engine/data/bond-energies';
+import { GASES_AT_STP, SOURCES as GAS_SOURCES } from '@/lib/chemistry-engine/data/gases-at-stp';
+import { ISOTOPIC_COMPOSITION, SOURCES as COMPOSITION_SOURCES } from '@/lib/chemistry-engine/data/isotopic-abundance';
+import { SOLVENTS, SOURCES as SOLVENT_SOURCES } from '@/lib/chemistry-engine/data/solvents';
+import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
 
 export const metadata: Metadata = {
   title: 'ข้อมูลอ้างอิง',
-  description: 'ค่าคงตัวทางเคมี (CODATA 2022 และค่าที่ใช้ในหลักสูตร) และมวลอะตอมของธาตุ (IUPAC CIAAW 2024) พร้อมแหล่งอ้างอิง',
+  description: 'ค่าคงตัวทางเคมี มวลอะตอม รัศมี ครึ่งชีวิต พลังงานพันธะ ปริมาณไอโซโทป สารที่เป็นแก๊สที่ STP และค่าคงที่ของตัวทำละลาย พร้อมแหล่งอ้างอิง',
 };
 
 /** 6.02214076e23 → 6.02214076 × 10²³ with a real superscript. */
@@ -46,7 +51,7 @@ export default function DataPage() {
     <div className="cie-container py-10">
       <h1 className="text-[2rem]">ข้อมูลอ้างอิง</h1>
       <p className="mt-2 max-w-[65ch] text-muted">
-        ค่าที่เว็บนี้ใช้คำนวณทั้งหมด พร้อมแหล่งที่มา ตารางศักย์ไฟฟ้ามาตรฐาน ค่า K<sub>a</sub>/K<sub>b</sub> และค่าคงที่ของตัวทำละลายจะเพิ่มพร้อมบทที่ใช้
+        ค่าที่เว็บนี้ใช้คำนวณทั้งหมด พร้อมแหล่งที่มา ตารางศักย์ไฟฟ้ามาตรฐานและค่าคงที่การแตกตัวของกรดและเบสจะเพิ่มพร้อมบทที่ใช้
       </p>
 
       <section aria-labelledby="constants" className="mt-10">
@@ -112,7 +117,7 @@ export default function DataPage() {
       <section aria-labelledby="radii" className="mt-12">
         <h2 id="radii" className="text-[1.4rem]">{dataTable('radii').title}</h2>
         <p className="mt-1 max-w-[65ch] text-muted">
-          รัศมีโคเวเลนต์พันธะเดี่ยว หน่วย pm เฉพาะธาตุที่แหล่งมีค่า ส่วน Mn, Fe และ Co ไม่แสดงค่าเพราะต้นฉบับแยกตามสถานะสปิน รัศมีไอออนเป็นแบบ effective ที่เลขโคออร์ดิเนชัน 6 ยกเว้นที่ระบุ
+          รัศมีโคเวเลนต์พันธะเดี่ยว หน่วย pm เฉพาะธาตุที่แหล่งมีค่า ส่วน Mn, Fe และ Co ไม่แสดงค่าเพราะตาราง Cordero (2008) ที่ Wikipedia แสดงแยกค่าตามสถานะสปิน รัศมีไอออนเป็นแบบ effective ที่เลขโคออร์ดิเนชัน 6 ยกเว้นที่ระบุ
         </p>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <div className="max-h-[28rem] overflow-auto rounded-md border border-line" role="region" aria-label="ตารางรัศมีโคเวเลนต์" tabIndex={0}>
@@ -187,6 +192,119 @@ export default function DataPage() {
           </table>
         </div>
         <Sources list={ISOTOPE_SOURCES} />
+      </section>
+
+      <section aria-labelledby="bond-energies" className="mt-12">
+        <h2 id="bond-energies" className="text-[1.4rem]">{dataTable('bond-energies').title}</h2>
+        <p className="mt-1 max-w-[65ch] text-muted">ค่าเฉลี่ยจากหลายสารในสถานะแก๊ส การคำนวณพลังงานของปฏิกิริยาจากตารางนี้จึงได้ค่าประมาณ</p>
+        <div className="mt-3 max-h-[28rem] overflow-auto rounded-md border border-line" role="region" aria-label="ตารางพลังงานพันธะ" tabIndex={0}>
+          <table className="w-full min-w-[24rem] text-[0.93rem]">
+            <thead className="sticky top-0 bg-surface-2">
+              <tr className="border-b border-line text-left">
+                <th scope="col" className="px-3 py-2">พันธะ</th>
+                <th scope="col" className="px-3 py-2">พลังงานพันธะ (kJ/mol)</th>
+                <th scope="col" className="px-3 py-2">ความยาวพันธะ (pm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(BOND_TABLE).map(([bond, v]) => (
+                <tr key={bond} className="border-b border-line last:border-0">
+                  <th scope="row" className="px-3 py-1.5 text-left font-semibold">{bond === 'O=C=O' ? 'C=O (ใน CO₂)' : bond.replace('#', '≡').replace('-', '–')}</th>
+                  <td className="cie-num px-3 py-1.5">{v.energy}</td>
+                  <td className="cie-num px-3 py-1.5">{v.length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Sources list={BOND_SOURCES} />
+      </section>
+
+      <section aria-labelledby="isotopic-composition" className="mt-12">
+        <h2 id="isotopic-composition" className="text-[1.4rem]">{dataTable('isotopic-composition').title}</h2>
+        <div className="mt-3 overflow-x-auto rounded-md border border-line" role="region" aria-label="ตารางปริมาณไอโซโทป" tabIndex={0}>
+          <table className="w-full min-w-[28rem] text-[0.93rem]">
+            <thead>
+              <tr className="border-b border-line bg-surface-2 text-left">
+                <th scope="col" className="px-3 py-2">ไอโซโทป</th>
+                <th scope="col" className="px-3 py-2">มวลอะตอมสัมพัทธ์</th>
+                <th scope="col" className="px-3 py-2">ปริมาณในธรรมชาติ (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(ISOTOPIC_COMPOSITION).flatMap(([symbol, list]) =>
+                list.map((i) => (
+                  <tr key={`${symbol}-${i.massNumber}`} className="border-b border-line last:border-0">
+                    <th scope="row" className="px-3 py-1.5 text-left font-semibold">{symbol}-{i.massNumber}</th>
+                    <td className="cie-num px-3 py-1.5">{i.mass}</td>
+                    <td className="cie-num px-3 py-1.5">{Number((i.fraction * 100).toFixed(2))}</td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+        </div>
+        <Sources list={COMPOSITION_SOURCES} />
+      </section>
+
+      <section aria-labelledby="gases-at-stp" className="mt-12">
+        <h2 id="gases-at-stp" className="text-[1.4rem]">{dataTable('gases-at-stp').title}</h2>
+        <p className="mt-1 max-w-[65ch] text-muted">สารเหล่านี้เป็นแก๊สที่ 0 °C และ 1 atm จึงใช้ปริมาตร 22.4 dm³/mol ได้ สารประกอบเป็นแก๊สเพราะจุดเดือดต่ำกว่า 0 °C ส่วนธาตุเป็นโมเลกุลอะตอมคู่หรือแก๊สมีตระกูล</p>
+        <div className="mt-3 overflow-x-auto rounded-md border border-line" role="region" aria-label="ตารางสารที่เป็นแก๊สที่ STP" tabIndex={0}>
+          <table className="w-full min-w-[24rem] text-[0.93rem]">
+            <thead>
+              <tr className="border-b border-line bg-surface-2 text-left">
+                <th scope="col" className="px-3 py-2">สาร</th>
+                <th scope="col" className="px-3 py-2">สูตร</th>
+                <th scope="col" className="px-3 py-2">จุดเดือดที่ 1 atm (°C)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {GASES_AT_STP.map((g) => (
+                <tr key={g.formula} className="border-b border-line last:border-0">
+                  <th scope="row" className="px-3 py-1.5 text-left font-medium">{g.nameTh}</th>
+                  <td className="cie-num px-3 py-1.5">{prettyFormula(g.formula)}</td>
+                  <td className="cie-num px-3 py-1.5">
+                    {g.boilingPointC === null ? <span className="text-muted">—</span> : `${String(g.boilingPointC).replace('-', '−')}${g.sublimes ? ' (ระเหิด)' : ''}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Sources list={GAS_SOURCES} />
+      </section>
+
+      <section aria-labelledby="solvents" className="mt-12">
+        <h2 id="solvents" className="text-[1.4rem]">{dataTable('solvents').title}</h2>
+        <p className="mt-1 max-w-[65ch] text-muted">
+          Kb ในตารางนี้คือค่าคงที่ของการเพิ่มขึ้นของจุดเดือด ไม่ใช่ค่าคงที่การแตกตัวของเบส หน่วย °C·kg/mol แหล่งเขียน Kf เป็นค่าลบ ที่นี่เขียนเป็นค่าบวก
+        </p>
+        <div className="mt-3 overflow-x-auto rounded-md border border-line" role="region" aria-label="ตารางค่าคงที่ของตัวทำละลาย" tabIndex={0}>
+          <table className="w-full min-w-[40rem] text-[0.93rem]">
+            <thead>
+              <tr className="border-b border-line bg-surface-2 text-left">
+                <th scope="col" className="px-3 py-2">ตัวทำละลาย</th>
+                <th scope="col" className="px-3 py-2">จุดเยือกแข็ง (°C)</th>
+                <th scope="col" className="px-3 py-2">Kf ค่าคงที่ของการลดลงของจุดเยือกแข็ง</th>
+                <th scope="col" className="px-3 py-2">จุดเดือด (°C)</th>
+                <th scope="col" className="px-3 py-2">Kb ค่าคงที่ของการเพิ่มขึ้นของจุดเดือด</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SOLVENTS.map((v) => (
+                <tr key={v.id} className="border-b border-line last:border-0">
+                  <th scope="row" className="px-3 py-1.5 text-left font-medium">{v.nameTh}</th>
+                  <td className="cie-num px-3 py-1.5">{v.printed.freezingPoint}</td>
+                  <td className="cie-num px-3 py-1.5">{v.printed.kf}</td>
+                  <td className="cie-num px-3 py-1.5">{v.printed.boilingPoint}</td>
+                  <td className="cie-num px-3 py-1.5">{v.printed.kb}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Sources list={SOLVENT_SOURCES} />
       </section>
     </div>
   );

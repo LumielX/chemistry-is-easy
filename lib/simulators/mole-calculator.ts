@@ -7,6 +7,7 @@ import { ELEMENT_BY_SYMBOL } from '@/lib/chemistry-engine/data/elements';
 import { GAS_BY_FORMULA } from '@/lib/chemistry-engine/data/gases-at-stp';
 import { ISOTOPIC_COMPOSITION, isotopeShares } from '@/lib/chemistry-engine/data/isotopic-abundance';
 import { parseFormula } from '@/lib/chemistry-engine/formula/parse';
+import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
 import {
   averageAtomicMass,
   gasVolumeAtSTP,
@@ -68,10 +69,12 @@ const SUP: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '�
 /** Three significant figures (trailing zeros kept); whole numbers for 1 000–99 999; a × 10ⁿ outside 0.01–99 999. */
 export function formatSci(x: number): string {
   if (x === 0) return '0';
-  const e = Math.floor(Math.log10(Math.abs(x)));
+  // Round first: 999.6 becomes 1000, so the exponent must come from the rounded value.
+  const r = Number(x.toPrecision(3));
+  const e = Math.floor(Math.log10(Math.abs(r)));
   if (e >= 3 && e <= 4) return String(Math.round(x));
-  if (e >= -2 && e < 3) return x.toPrecision(3);
-  const [m, exp] = x.toExponential(2).split('e');
+  if (e >= -2 && e < 3) return r.toPrecision(3);
+  const [m, exp] = r.toExponential(2).split('e');
   return `${m} × 10${String(Number(exp)).replace(/./g, (c) => SUP[c] ?? c)}`;
 }
 
@@ -89,7 +92,7 @@ export function parseAmount(text: string): number {
   return Number(m[2] === undefined ? m[1] : `${m[1]}e${m[2]}`);
 }
 
-const sub = (f: string) => f.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]!);
+const sub = prettyFormula;
 
 /** Molar mass to 3 decimals, as the atomic weights give it. */
 export const formatMolarMass = (m: number) => m.toFixed(3);

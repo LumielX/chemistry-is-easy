@@ -12,6 +12,7 @@ export interface Constant {
 
 const CODATA = 'NIST CODATA 2022';
 const IPST = 'IPST chemistry curriculum guide (2560)';
+const STP_PAGE = 'Standard temperature and pressure (Wikipedia)';
 
 export const SOURCES: DataSource[] = [
   {
@@ -27,6 +28,13 @@ export const SOURCES: DataSource[] = [
     url: 'https://www.scimath.org/e-books/8417/flippingbook/41/',
     accessed: '2026-12-01',
     fields: ['N_A_CURRICULUM', 'MOLAR_VOLUME_STP', 'KW_25C'],
+  },
+  {
+    title: STP_PAGE,
+    publisher: 'Wikipedia (CC BY-SA 4.0), "273.15 K (0 °C)"; docs/research/ch04.md T5',
+    url: 'https://en.wikipedia.org/wiki/Standard_temperature_and_pressure',
+    accessed: '2026-12-03',
+    fields: ['ZERO_CELSIUS_IN_K'],
   },
 ];
 
@@ -47,6 +55,12 @@ export const CONSTANTS = {
     unit: 'อนุภาค/mol',
     nameTh: 'เลขอาโวกาโดร (ค่าที่ใช้ในหลักสูตร)',
     source: IPST,
+  },
+  ZERO_CELSIUS_IN_K: {
+    value: 273.15,
+    unit: 'K',
+    nameTh: '0 °C ในหน่วยเคลวิน (ศูนย์สัมบูรณ์ 0 K = −273.15 °C)',
+    source: STP_PAGE,
   },
   MOLAR_VOLUME_STP: {
     value: 22.4,

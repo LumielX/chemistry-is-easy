@@ -51,7 +51,7 @@ export function colligativeSummary(s: ColligativeState): string {
   const m = s.molality.toFixed(3);
   const text =
     `${su.nameTh} ${s.soluteMass} g ใน${sv.nameTh} ${s.solventMass} g มีความเข้มข้น ${m} mol/kg · ` +
-    `${KB_LABEL} ของ${sv.nameTh} = ${sv.kb} °C·kg/mol จุดเดือดเพิ่มขึ้น ${s.bp.value.deltaT.toFixed(3)} °C จาก ${temp(sv.boilingPoint)} เป็น ${temp(s.bp.value.newTemperature)} °C · ` +
-    `${KF_LABEL} = ${sv.kf} °C·kg/mol จุดเยือกแข็งลดลง ${s.fp.value.deltaT.toFixed(3)} °C จาก ${temp(sv.freezingPoint)} เป็น ${temp(s.fp.value.newTemperature)} °C`;
+    `${KB_LABEL} ของ${sv.nameTh} = ${sv.printed.kb} °C·kg/mol จุดเดือดเพิ่มขึ้น ${s.bp.value.deltaT.toFixed(3)} °C จาก ${temp(sv.boilingPoint)} เป็น ${temp(s.bp.value.newTemperature)} °C · ` +
+    `${KF_LABEL} = ${sv.printed.kf} °C·kg/mol จุดเยือกแข็งลดลง ${s.fp.value.deltaT.toFixed(3)} °C จาก ${temp(sv.freezingPoint)} เป็น ${temp(s.fp.value.newTemperature)} °C`;
   return s.bp.value.warnTh ? `${text} · ${s.bp.value.warnTh}` : text;
 }

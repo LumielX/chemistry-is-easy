@@ -20,6 +20,10 @@ describe('solvent constants (docs/research/ch05.md T5, CK-12 16.13 only; D-017)'
       phenol: [40.9, 7.4, 181.8, 3.6],
     };
     expect(SOLVENTS.map((s) => s.id).sort()).toEqual(Object.keys(expected).sort());
+    // printed strings keep CK-12's trailing zeros and agree with the numbers
+    for (const s of SOLVENTS) for (const k of ['freezingPoint', 'kf', 'boilingPoint', 'kb'] as const) expect(Number(s.printed[k]), `${s.id} ${k}`).toBe(s[k]);
+    expect(solvent('acetic-acid').printed.kf).toBe('3.90');
+    expect(solvent('water').printed.boilingPoint).toBe('100.00');
     for (const [id, [fp, kf, bp, kb]] of Object.entries(expected)) {
       const s = solvent(id);
       expect([s.freezingPoint, s.kf, s.boilingPoint, s.kb], id).toEqual([fp, kf, bp, kb]);
@@ -98,5 +102,21 @@ describe('chapter 5 CHECKS (colligative)', () => {
     expect(CHECKS.solutionBoilingPoint!({ solvent: 'water', molality: 0.5 })).toBeCloseTo(100.256, 12);
     expect(CHECKS.solutionFreezingPoint!({ solvent: 'water', molality: 0.5 })).toBeCloseTo(-0.93, 12);
     expect(() => CHECKS.boilingPointElevation!({ solvent: 'benzene', molality: 1 })).toThrow();
+  });
+});
+
+describe('impossible temperatures (M.4 review)', () => {
+  it('refuses a freezing point below absolute zero and says why', async () => {
+    const { CONSTANTS } = await import('@/lib/chemistry-engine/data/constants');
+    expect(CONSTANTS.ZERO_CELSIUS_IN_K.value).toBe(273.15);
+    // water, m = 806 mol/kg → 0 − 1.86 × 806 = −1499 °C
+    const r = freezingPointDepression('water', 806);
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.reasonTh).toMatch(/ศูนย์สัมบูรณ์/);
+    // camphor, m = 20 → 178.8 − 39.7 × 20 = −615 °C
+    expect(freezingPointDepression('camphor', 20).ok).toBe(false);
+    // still fine: water m = 12.9 (antifreeze example) gives −24 °C, with the dilute warning
+    const ok = freezingPointDepression('water', 12.9);
+    expect(ok.ok && ok.value.warnTh).toMatch(/เจือจาง/);
   });
 });

@@ -12,6 +12,9 @@ export function elementGridPosition(z: number): { row: number; col: number } {
   return { row: e.period, col: e.group };
 }
 
+/** The usual ion charge of the main groups the course covers (chapters 2–3). */
+export const USUAL_ION_CHARGE: Readonly<Record<number, number>> = { 1: 1, 2: 2, 13: 3, 15: -3, 16: -2, 17: -1 };
+
 export type TrendKey = 'atomicRadius' | 'electronegativity' | 'ionizationEnergy' | 'electronAffinity';
 
 export interface TrendInfo {

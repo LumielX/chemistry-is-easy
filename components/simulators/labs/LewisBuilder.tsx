@@ -112,7 +112,7 @@ export default function LewisBuilder() {
     { label: 'เวเลนซ์อิเล็กตรอนทั้งหมด', value: String(need) },
     { label: 'วางไปแล้ว', value: String(used), highlight: used === need },
     { label: 'ยังเหลือ', value: String(need - used), hint: need - used < 0 ? 'วางเกินแล้ว' : undefined },
-    { label: `รอบ ${atomLabel(ai)}`, value: `${electronsAround(s, ai)} อิเล็กตรอน`, hint: s.atoms[ai]!.symbol === 'H' ? 'H ต้องการ 2' : 'ส่วนใหญ่ต้องการ 8 (กฎออกเตต)' },
+    { label: `รอบ ${atomLabel(ai)}`, value: `${electronsAround(s, ai)} อิเล็กตรอน`, hint: s.atoms[ai]!.symbol === 'H' ? 'H ต้องการ 2' : ['Be', 'B'].includes(s.atoms[ai]!.symbol) ? 'ข้อยกเว้น: Be มี 4 และ B มี 6 ได้' : 'ส่วนใหญ่ต้องการ 8 (กฎออกเตต)' },
   ];
 
   return (

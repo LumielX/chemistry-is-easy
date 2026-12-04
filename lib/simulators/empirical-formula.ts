@@ -8,8 +8,10 @@ import { empiricalFormula, molecularFormula, type ElementAmount, type EmpiricalR
 import { formulaCounts, molarMassOf, percentByMass } from '@/lib/chemistry-engine/mole';
 import type { Result } from '@/lib/chemistry-engine/result';
 
-/** Plain digits → Unicode subscripts, for formulas drawn outside KaTeX. */
-export const sub = (formula: string) => formula.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]!);
+import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
+
+/** Formula display text (shared formatter). */
+export const sub = prettyFormula;
 
 export interface Example {
   id: string;

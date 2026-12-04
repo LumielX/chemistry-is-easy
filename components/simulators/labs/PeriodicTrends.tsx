@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Slider } from '@/components/ui/Slider';
 import { TREND_INFO, type TrendKey } from '@/lib/chemistry-engine/periodic';
@@ -39,7 +40,7 @@ export default function PeriodicTrends() {
   const symbolAt = (x: number) => line.elements[x - 1]?.symbol ?? String(x);
   const ions = prop === 'atomicRadius' && along.kind === 'group' ? ionicAlongGroup(along.n) : null;
   const values = line.points.map((p) => p[1]);
-  const allValues = [...values, ...(ions?.points.map((p) => p[1]) ?? [])];
+  const allValues = [...values, ...(ions?.points.map((p) => p[1]).filter(Number.isFinite) ?? [])];
   const hi = line.points.length ? line.points[values.indexOf(Math.max(...values))]! : null;
   const lo = line.points.length ? line.points[values.indexOf(Math.min(...values))]! : null;
   const unit = info.unit || undefined;
@@ -110,6 +111,12 @@ export default function PeriodicTrends() {
         />
       ) : null}
       {ions?.note ? <p className="text-[0.88rem] text-muted">{ions.note}</p> : null}
+      <p className="text-[0.88rem] text-muted">
+        ดูค่าเดียวกันเป็นแผนที่สีบนตารางธาตุทั้งตารางได้ที่{' '}
+        <Link href="/periodic-table" className="text-accent-ink underline underline-offset-4">
+          ตารางธาตุ
+        </Link>
+      </p>
       {line.points.length ? null : (
         <p className="rounded-sm border border-dashed border-line-strong bg-surface-2 px-4 py-6 text-muted">{summary}</p>
       )}

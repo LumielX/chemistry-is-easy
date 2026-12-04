@@ -177,6 +177,14 @@ describe('parseEquation', () => {
     expect(p.error.messageTh).toMatch(/พันธะคู่/);
   });
 
+  it('explains that a structural formula is not accepted when = sits between atoms (M.4 review)', () => {
+    const p = parseEquation('CH2=CH2 + H2 -> C2H6');
+    expect(p.ok).toBe(false);
+    if (p.ok) return;
+    expect(p.error.index).toBe(3);
+    expect(p.error.messageTh).toMatch(/สูตรโครงสร้าง/);
+  });
+
   it('reports a missing arrow, an empty side and a bad formula with its position', () => {
     expect(parseEquation('H2 + O2 H2O').ok).toBe(false);
     expect(parseEquation('-> H2O').ok).toBe(false);

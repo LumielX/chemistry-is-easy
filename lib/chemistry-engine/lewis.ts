@@ -81,6 +81,21 @@ export function stericNumber(m: Pick<Molecule, 'atoms' | 'bonds'>): number {
   return m.bonds.filter((b) => b.a === 0 || b.b === 0).length + m.atoms[0]!.lonePairs;
 }
 
+/** Arrangement of the electron groups around atom 0, from the number of groups (same T7 table rows). */
+const ELECTRON_GEOMETRY_BY_GROUPS: Record<number, string> = {
+  2: 'เส้นตรง',
+  3: 'สามเหลี่ยมแบนราบ',
+  4: 'ทรงสี่หน้า',
+  5: 'พีระมิดคู่ฐานสามเหลี่ยม',
+  6: 'ทรงแปดหน้า',
+};
+
+/** Electron-group arrangement (Thai) around the central atom; null for a molecule of two atoms. */
+export function electronGeometryTh(m: Pick<Molecule, 'atoms' | 'bonds'>): string | null {
+  if (m.atoms.length === 2) return null;
+  return ELECTRON_GEOMETRY_BY_GROUPS[stericNumber(m)] ?? null;
+}
+
 /** Shape around atom 0; any molecule of two atoms is linear (Ball 9.7). */
 export function moleculeShape(m: Pick<Molecule, 'atoms' | 'bonds'>): ShapeKey | null {
   if (m.atoms.length === 2) return 'linear';

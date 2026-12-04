@@ -6,18 +6,10 @@ import { balanceEquation, type AtomRow } from '@/lib/chemistry-engine/equation/b
 import { parseEquation } from '@/lib/chemistry-engine/equation/parse';
 import type { Species } from '@/lib/chemistry-engine/equation/types';
 import { parseFormula } from '@/lib/chemistry-engine/formula/parse';
+import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
 
-const SUB = '₀₁₂₃₄₅₆₇₈₉';
-const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' };
-
-/** "SO4^2-" → "SO₄²⁻", "NH4+" → "NH₄⁺"; the number after a hydrate dot stays full size. */
-export function prettySpecies(formula: string): string {
-  // With ^ the charge is everything after it ("Fe^3+"); without ^ only a final sign is the charge ("NH4+" = NH₄ with 1+).
-  const m = formula.includes('^') ? /^(.*)\^(\d*[+-])$/.exec(formula)! : /^(.*?)([+-])?$/.exec(formula)!;
-  const body = m[1]!.replace(/(·)(\d+)/g, '$1\u0000$2').replace(/(?<!\u0000)(\d+)/g, (d) => [...d].map((c) => SUB[Number(c)]).join('')).replace(/\u0000/g, '');
-  const charge = m[2] ? [...m[2]].map((c) => SUP[c] ?? c).join('') : '';
-  return body + charge;
-}
+/** Formula display text; the shared formatter handles hydrates and charges. */
+export const prettySpecies = prettyFormula;
 
 export const prettySide = (list: readonly Species[]) => list.map((s) => `${(s.coef ?? 1) === 1 ? '' : s.coef}${prettySpecies(s.formula)}${s.state ? `(${s.state})` : ''}`).join(' + ');
 

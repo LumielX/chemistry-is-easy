@@ -5,6 +5,7 @@
  * dashes away from the viewer.
  */
 import type { Molecule } from '@/lib/chemistry-engine/data/molecules';
+import { parseFormula } from '@/lib/chemistry-engine/formula/parse';
 import { SHAPES, moleculeShape, stericNumber } from '@/lib/chemistry-engine/lewis';
 import { molecularDipole, type Vec3 } from '@/lib/chemistry-engine/polarity';
 
@@ -14,9 +15,28 @@ export const outerAtoms = (m: Molecule) => m.bonds.filter((b) => b.a === 0 || b.
 /** True when another atom besides atom 0 is also a centre (C₂H₂, C₂H₄): no single-centre polarity verdict. */
 export const hasTwoCentres = (m: Molecule) => m.atoms.length > 2 && m.bonds.some((b) => b.a !== 0 && b.b !== 0);
 
+/**
+ * Why the tool gives no polarity verdict, or null when it does give one.
+ * The verdict comes from electronegativity differences on the ideal shape, so it
+ * cannot judge ions (charged species are not "polar molecules"), molecules whose
+ * bonds are all between one element (O₃: no ΔEN, yet the sources do not call it
+ * non-polar), or molecules with two central atoms.
+ */
+export function polarityNotJudged(m: Molecule): { shortTh: string; textTh: string } | null {
+  const f = parseFormula(m.parse);
+  if (f.ok && f.value.charge !== 0) return { shortTh: 'เป็นไอออน', textTh: `${m.display} เป็นไอออน จึงไม่บอกสภาพขั้วแบบโมเลกุล` };
+  if (hasTwoCentres(m)) return { shortTh: 'มีอะตอมกลางสองอะตอม', textTh: `${m.display} มีอะตอมกลางสองอะตอม เครื่องนี้จึงไม่ประเมินสภาพขั้ว` };
+  if (m.atoms.length > 2 && m.atoms.every((a) => a.symbol === m.atoms[0]!.symbol))
+    return {
+      shortTh: 'พันธะเป็นธาตุเดียวกัน',
+      textTh: `พันธะทุกพันธะใน ${m.display} เป็นธาตุเดียวกัน เครื่องนี้ประเมินสภาพขั้วจากผลต่างอิเล็กโทรเนกาติวิตีจึงไม่ประเมินโมเลกุลนี้`,
+    };
+  return null;
+}
+
 /** Polarity from the bond dipoles on the ideal shape; null when the tool does not judge it. */
 export function polarityOf(m: Molecule): boolean | null {
-  if (hasTwoCentres(m)) return null;
+  if (polarityNotJudged(m)) return null;
   const r = molecularDipole(m.atoms[0]!.symbol, outerAtoms(m), m.atoms.length === 2 ? 0 : m.atoms[0]!.lonePairs);
   return r.ok ? r.value.polar : null;
 }
@@ -29,8 +49,9 @@ export function vseprSummary(m: Molecule): string {
     m.atoms.length === 2
       ? `${m.display} เป็นโมเลกุลสองอะตอม จึงมีรูปร่างเส้นตรง`
       : `${m.display}: อะตอมกลางมีกลุ่มอิเล็กตรอน ${stericNumber(m)} กลุ่ม (พันธะ ${outerAtoms(m).length} คู่โดดเดี่ยว ${m.atoms[0]!.lonePairs}) รูปร่าง${s.th} ${angle}`;
+  const skip = polarityNotJudged(m);
   const p = polarityOf(m);
-  const polar = p === null ? '' : p ? ' โมเลกุลมีขั้ว เพราะขั้วของพันธะไม่หักล้างกัน' : ' โมเลกุลไม่มีขั้ว เพราะขั้วของพันธะหักล้างกันหมด';
+  const polar = skip && !hasTwoCentres(m) ? ` · ${skip.textTh}` : p === null ? '' : p ? ' โมเลกุลมีขั้ว เพราะขั้วของพันธะไม่หักล้างกัน' : ' โมเลกุลไม่มีขั้ว เพราะขั้วของพันธะหักล้างกันหมด';
   return head + polar;
 }
 

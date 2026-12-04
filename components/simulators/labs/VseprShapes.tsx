@@ -2,11 +2,11 @@
 
 import { useId, useState } from 'react';
 import { MOLECULES, molecule, type Molecule } from '@/lib/chemistry-engine/data/molecules';
-import { SHAPES, moleculeShape, stericNumber } from '@/lib/chemistry-engine/lewis';
+import { SHAPES, electronGeometryTh, moleculeShape, stericNumber } from '@/lib/chemistry-engine/lewis';
 import { domainDirections } from '@/lib/chemistry-engine/polarity';
 import { getSimulator } from '@/lib/simulators/registry';
 import type { Preset, Readout } from '@/lib/simulators/types';
-import { outerAtoms, polarityOf, projectDomains, vseprSummary } from '@/lib/simulators/vsepr-shapes';
+import { outerAtoms, polarityNotJudged, polarityOf, projectDomains, vseprSummary } from '@/lib/simulators/vsepr-shapes';
 import { SimulatorShell } from '../SimulatorShell';
 
 const PRESETS: Preset[] = ['CO2', 'BF3', 'CH4', 'NH3', 'H2O', 'PCl5', 'SF6'].map((id) => ({ id, label: molecule(id).display, values: {} }));
@@ -116,8 +116,8 @@ export default function VseprShapes() {
     { label: 'มุมพันธะ', value: m.angle ?? shape.idealAngle, hint: m.angle ? `ตาม ${m.source}` : 'มุมอุดมคติ' },
     { label: 'กลุ่มอิเล็กตรอนรอบอะตอมกลาง', value: two ? '—' : String(stericNumber(m)), hint: two ? 'โมเลกุลสองอะตอมเป็นเส้นตรงเสมอ' : 'พันธะคู่หรือพันธะสามนับเป็น 1 กลุ่ม' },
     { label: 'คู่โดดเดี่ยวบนอะตอมกลาง', value: two ? '—' : String(m.atoms[0]!.lonePairs) },
-    { label: 'การจัดกลุ่มอิเล็กตรอน', value: two ? '—' : shape.electronGeometryTh },
-    { label: 'สภาพขั้ว', value: polar === null ? 'ไม่ประเมิน' : polar ? 'มีขั้ว' : 'ไม่มีขั้ว', hint: polar === null ? 'มีอะตอมกลางสองอะตอม' : 'จากผลรวมขั้วของพันธะบนรูปร่าง' },
+    { label: 'การจัดกลุ่มอิเล็กตรอน', value: electronGeometryTh(m) ?? '—' },
+    { label: 'สภาพขั้ว', value: polar === null ? 'ไม่ประเมิน' : polar ? 'มีขั้ว' : 'ไม่มีขั้ว', hint: polar === null ? (polarityNotJudged(m)?.shortTh ?? 'ไม่ประเมิน') : 'จากผลรวมขั้วของพันธะบนรูปร่าง' },
   ];
 
   return (

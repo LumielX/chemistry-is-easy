@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
 import type { ReactNode } from 'react';
 import {
   ISOTOPE_ELEMENTS,
@@ -36,7 +37,7 @@ const SCENARIOS: Scenario[] = [
   { id: 'o2-volume', formula: 'O2', from: 'volume', amount: '11.2' },
   { id: 'nacl-particles', formula: 'NaCl', from: 'particles', amount: '3.01 × 10^23' },
 ];
-const sub = (f: string) => f.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]!);
+const sub = prettyFormula;
 const PRESETS: Preset[] = SCENARIOS.map((s) => ({ id: s.id, label: `${sub(s.formula)} ${s.amount.replace(' × 10^23', '×10²³')} ${QUANTITY_LABEL[s.from].unit}`, values: {} }));
 const INPUT = 'cie-num min-h-11 w-full min-w-0 rounded-sm border border-line-strong bg-surface px-3';
 const QUANTITIES: Quantity[] = ['mass', 'mol', 'particles', 'volume'];

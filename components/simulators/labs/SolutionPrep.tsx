@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { CONC_UNIT_TH, type ConcUnit } from '@/lib/chemistry-engine/concentration';
+import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
 import { liquid } from '@/lib/chemistry-engine/data/liquids';
 import { convertForLab, dilutionSummary, planDilution, preparePlan, prepareSteps, prepareSummary } from '@/lib/simulators/solution-prep';
 import { getSimulator } from '@/lib/simulators/registry';
@@ -13,7 +14,7 @@ type Mode = 'prepare' | 'dilute' | 'convert';
 type DilKey = 'c1' | 'v1' | 'c2' | 'v2';
 
 const INPUT = 'cie-num min-h-11 w-full min-w-0 rounded-sm border border-line-strong bg-surface px-3';
-const sub = (f: string) => f.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]!);
+const sub = prettyFormula;
 const fmt = (x: number, d = 4) => String(Number(x.toPrecision(d)));
 const UNITS = Object.keys(CONC_UNIT_TH) as ConcUnit[];
 

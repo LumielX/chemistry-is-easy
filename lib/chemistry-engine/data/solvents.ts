@@ -29,14 +29,16 @@ export interface Solvent {
   boilingPoint: number;
   /** Molal boiling-point elevation constant (°C·kg/mol). */
   kb: number;
+  /** The four values as CK-12 prints them (trailing zeros kept for significant figures), Kf without its minus sign. */
+  printed: { freezingPoint: string; kf: string; boilingPoint: string; kb: string };
 }
 
 export const SOLVENTS: readonly Solvent[] = [
-  { id: 'water', nameTh: 'น้ำ', nameEn: 'water', freezingPoint: 0, kf: 1.86, boilingPoint: 100, kb: 0.512 },
-  { id: 'acetic-acid', nameTh: 'กรดแอซีติก', nameEn: 'acetic acid', freezingPoint: 16.6, kf: 3.9, boilingPoint: 117.9, kb: 3.07 },
-  { id: 'camphor', nameTh: 'การบูร', nameEn: 'camphor', freezingPoint: 178.8, kf: 39.7, boilingPoint: 207.4, kb: 5.61 },
-  { id: 'naphthalene', nameTh: 'แนฟทาลีน', nameEn: 'naphthalene', freezingPoint: 80.2, kf: 6.94, boilingPoint: 217.7, kb: 5.8 },
-  { id: 'phenol', nameTh: 'ฟีนอล', nameEn: 'phenol', freezingPoint: 40.9, kf: 7.4, boilingPoint: 181.8, kb: 3.6 },
+  { id: 'water', nameTh: 'น้ำ', nameEn: 'water', freezingPoint: 0, kf: 1.86, boilingPoint: 100, kb: 0.512, printed: { freezingPoint: '0.00', kf: '1.86', boilingPoint: '100.00', kb: '0.512' } },
+  { id: 'acetic-acid', nameTh: 'กรดแอซีติก', nameEn: 'acetic acid', freezingPoint: 16.6, kf: 3.9, boilingPoint: 117.9, kb: 3.07, printed: { freezingPoint: '16.6', kf: '3.90', boilingPoint: '117.9', kb: '3.07' } },
+  { id: 'camphor', nameTh: 'การบูร', nameEn: 'camphor', freezingPoint: 178.8, kf: 39.7, boilingPoint: 207.4, kb: 5.61, printed: { freezingPoint: '178.8', kf: '39.7', boilingPoint: '207.4', kb: '5.61' } },
+  { id: 'naphthalene', nameTh: 'แนฟทาลีน', nameEn: 'naphthalene', freezingPoint: 80.2, kf: 6.94, boilingPoint: 217.7, kb: 5.8, printed: { freezingPoint: '80.2', kf: '6.94', boilingPoint: '217.7', kb: '5.80' } },
+  { id: 'phenol', nameTh: 'ฟีนอล', nameEn: 'phenol', freezingPoint: 40.9, kf: 7.4, boilingPoint: 181.8, kb: 3.6, printed: { freezingPoint: '40.9', kf: '7.40', boilingPoint: '181.8', kb: '3.60' } },
 ];
 
 export const SOLVENT_BY_ID: ReadonlyMap<string, Solvent> = new Map(SOLVENTS.map((s) => [s.id, s]));

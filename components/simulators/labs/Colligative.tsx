@@ -81,7 +81,7 @@ export default function Colligative() {
     { label: 'โมแลลิตี (m)', value: Number.isFinite(s.molality) ? s.molality.toFixed(3) : '–', unit: 'mol/kg', hint: s.molality > 1 ? 'เกิน 1 mol/kg: ผลอาจคลาดจากค่าจริง' : undefined },
     { label: 'จุดเดือดของสารละลาย', value: bp ? temp(bp.newTemperature) : '–', unit: '°C', highlight: !!bp, hint: bp ? `เพิ่มขึ้น ${bp.deltaT.toFixed(3)} °C` : undefined },
     { label: 'จุดเยือกแข็งของสารละลาย', value: fp ? temp(fp.newTemperature) : '–', unit: '°C', highlight: !!fp, hint: fp ? `ลดลง ${fp.deltaT.toFixed(3)} °C` : undefined },
-    { label: `${KB_LABEL} / ${KF_LABEL}`, value: `${sv.kb} / ${sv.kf}`, unit: '°C·kg/mol' },
+    { label: `${KB_LABEL} / ${KF_LABEL}`, value: `${sv.printed.kb} / ${sv.printed.kf}`, unit: '°C·kg/mol' },
   ];
 
   return (
@@ -131,9 +131,9 @@ export default function Colligative() {
         </svg>
       </div>
       <p className="text-center text-[0.85rem] text-muted">เส้นประ = ตัวทำละลายบริสุทธิ์ · เส้นทึบ = สารละลาย</p>
-      {!s.bp.ok && (
+      {(!s.bp.ok || !s.fp.ok) && (
         <p role="status" className="rounded-sm border border-line-strong bg-surface-2 px-3 py-2 text-[0.92rem]">
-          {s.bp.reasonTh}
+          {!s.bp.ok ? s.bp.reasonTh : !s.fp.ok ? s.fp.reasonTh : ''}
         </p>
       )}
     </SimulatorShell>

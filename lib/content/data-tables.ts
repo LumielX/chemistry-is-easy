@@ -39,6 +39,30 @@ export const DATA_TABLES: readonly DataTableInfo[] = [
     detail: 'ครึ่งชีวิตและแบบการสลายตัวจาก LNHB/DDEP',
     keywords: ['ครึ่งชีวิต', 'ไอโซโทปกัมมันตรังสี', 'half-life', 'คาร์บอน-14', 'ไอโอดีน-131'],
   },
+  {
+    id: 'bond-energies',
+    title: 'พลังงานพันธะและความยาวพันธะเฉลี่ย',
+    detail: 'ค่าเฉลี่ยในสถานะแก๊ส หน่วย kJ/mol และ pm (Moore, Zhou & Garand, LibreTexts)',
+    keywords: ['พลังงานพันธะ', 'ความยาวพันธะ', 'bond energy', 'bond enthalpy', 'bond length'],
+  },
+  {
+    id: 'isotopic-composition',
+    title: 'ปริมาณไอโซโทปในธรรมชาติ',
+    detail: 'มวลและปริมาณร้อยละของไอโซโทปเสถียรของ B, C, Ne, Mg, Cl, Cu (NIST)',
+    keywords: ['ไอโซโทป', 'มวลอะตอมเฉลี่ย', 'isotopic abundance', 'คลอรีน-35'],
+  },
+  {
+    id: 'gases-at-stp',
+    title: 'สารที่เป็นแก๊สที่ STP',
+    detail: 'สารที่ใช้ 22.4 dm³/mol ได้ (0 °C, 1 atm) และจุดเดือดจาก PubChem (HSDB)',
+    keywords: ['แก๊ส', 'STP', 'จุดเดือด', 'ปริมาตรต่อโมล'],
+  },
+  {
+    id: 'solvents',
+    title: 'ค่าคงที่ของตัวทำละลาย',
+    detail: 'Kb ค่าคงที่ของการเพิ่มขึ้นของจุดเดือด และ Kf ค่าคงที่ของการลดลงของจุดเยือกแข็ง (CK-12)',
+    keywords: ['Kb', 'Kf', 'ค่าคงที่ของการเพิ่มขึ้นของจุดเดือด', 'ค่าคงที่ของการลดลงของจุดเยือกแข็ง', 'จุดเดือด', 'จุดเยือกแข็ง', 'สมบัติคอลลิเกทีฟ'],
+  },
 ];
 
 export const dataTable = (id: string): DataTableInfo => {

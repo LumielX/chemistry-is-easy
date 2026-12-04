@@ -5,7 +5,7 @@
  */
 import { ELEMENTS, type Element } from '@/lib/chemistry-engine/data/elements';
 import { IONIC_RADII } from '@/lib/chemistry-engine/data/ionic-radii';
-import { TREND_INFO, excludedFromTrend, type TrendKey } from '@/lib/chemistry-engine/periodic';
+import { TREND_INFO, USUAL_ION_CHARGE, excludedFromTrend, type TrendKey } from '@/lib/chemistry-engine/periodic';
 
 export type Along = { kind: 'period'; n: number } | { kind: 'group'; n: number };
 
@@ -14,7 +14,7 @@ export interface TrendLine {
   elements: Element[];
   /** [position on the line (1 = first element), value] for elements that have a value. */
   points: [number, number][];
-  /** Symbols of elements the source gives no value for. */
+  /** Symbols of elements the site's data have no value for (the research covered Z ≤ 38 plus I, Cs, Ba for radii). */
   missing: string[];
   /** Symbols left out of this trend on purpose (TrendInfo.excludeGroups). */
   excluded: string[];
@@ -39,7 +39,6 @@ export function trendAlong(key: TrendKey, along: Along): TrendLine {
 
 const fmt = (v: number) => String(Number(v.toPrecision(4)));
 
-const GROUP_CHARGE: Record<number, number> = { 1: 1, 2: 2, 13: 3, 15: -3, 16: -2, 17: -1 };
 const SUP: Record<string, string> = { '1': '', '2': '²', '3': '³' };
 
 /**
@@ -48,7 +47,7 @@ const SUP: Record<string, string> = { '1': '', '2': '²', '3': '³' };
  * group has none.
  */
 export function ionicAlongGroup(group: number): { label: string; points: [number, number][]; note?: string } | null {
-  const charge = GROUP_CHARGE[group];
+  const charge = USUAL_ION_CHARGE[group];
   if (charge === undefined) return null;
   // x matches trendAlong(…, { kind: 'group' }): the element's position down the group.
   const line = trendAlong('atomicRadius', { kind: 'group', n: group }).elements.map((e) => e.symbol);
@@ -60,7 +59,8 @@ export function ionicAlongGroup(group: number): { label: string; points: [number
   const odd = ions.filter((r) => r.cn !== 6);
   return {
     label: `รัศมีไอออน (ประจุ ${Math.abs(charge)}${sign})`,
-    points: ions.map((r) => [r.position, r.pm]),
+    // A point for every element down the group (NaN where the table has no ion), so a readout never shows a neighbour's value.
+    points: line.map((_, i): [number, number] => [i + 1, ions.find((r) => r.position === i + 1)?.pm ?? Number.NaN]),
     ...(odd.length
       ? { note: odd.map((r) => `${r.symbol}${SUP[String(Math.abs(charge))]}${charge > 0 ? '⁺' : '⁻'} ใช้ค่าที่เลขโคออร์ดิเนชัน ${r.cn} (ตารางไม่มีค่าที่ 6)`).join(' · ') }
       : {}),

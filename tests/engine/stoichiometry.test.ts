@@ -52,3 +52,22 @@ describe('chapter 6 CHECKS', () => {
     expect(() => CHECKS.percentYield!({ actual: 12, theoretical: 10 })).toThrow();
   });
 });
+
+describe('limitingReagent with an exact (stoichiometric) mixture (M.4 review)', () => {
+  it('reports that both run out together and leaves nothing over', () => {
+    const r = limitingReagent(eq('2H2 + O2 -> 2H2O'), [2, 1]);
+    expect(r.exact).toBe(true);
+    expect(r.excessMol).toEqual([0, 0]);
+  });
+  it('treats rounding noise as an exact mixture (gas volumes, solutions)', () => {
+    // 1.12 dm³ N2 + 3.36 dm³ H2 at STP; 0.1 × 25 mL NaOH + 0.25 × 10 mL HCl
+    const a = limitingReagent(eq('N2 + 3H2 -> 2NH3'), [1.12 / 22.4, 3.36 / 22.4]);
+    expect(a.exact).toBe(true);
+    expect(a.excessMol.every((x) => x === 0)).toBe(true);
+    const b = limitingReagent(eq('NaOH + HCl -> NaCl + H2O'), [0.1 * 0.025, 0.25 * 0.01]);
+    expect(b.exact).toBe(true);
+  });
+  it('is not exact when one reactant is clearly left over', () => {
+    expect(limitingReagent(eq('2H2 + O2 -> 2H2O'), [2, 2]).exact).toBe(false);
+  });
+});

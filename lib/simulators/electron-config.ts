@@ -1,6 +1,7 @@
 /** Pure helpers for the electron-config simulator (PLAN §7.1 #3). */
 import { ELEMENTS } from '@/lib/chemistry-engine/data/elements';
 import { electronConfiguration, ionConfiguration, type Subshell } from '@/lib/chemistry-engine/electron-config';
+import { USUAL_ION_CHARGE } from '@/lib/chemistry-engine/periodic';
 
 const BOXES = { s: 1, p: 3, d: 5, f: 7 } as const;
 
@@ -18,8 +19,6 @@ const ionLabel = (symbol: string, charge: number) => {
   return `${symbol}${mag}${charge > 0 ? '⁺' : '⁻'}`;
 };
 
-/** Usual ion charge for the groups the tool shows. */
-const GROUP_CHARGE: Record<number, number> = { 1: 1, 2: 2, 13: 3, 15: -3, 16: -2, 17: -1 };
 
 export type ConfigView =
   | {
@@ -41,7 +40,7 @@ export function configView(z: number, asIon: boolean): ConfigView {
   let r = electronConfiguration(z);
   let title = el?.symbol ?? '';
   if (r.ok && asIon && el) {
-    const charge = el.group !== null ? GROUP_CHARGE[el.group] : undefined;
+    const charge = el.group !== null ? USUAL_ION_CHARGE[el.group] : undefined;
     r = ionConfiguration(z, charge ?? 99);
     if (r.ok) title = ionLabel(el.symbol, charge!);
   }
