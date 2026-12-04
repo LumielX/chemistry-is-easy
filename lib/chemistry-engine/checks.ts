@@ -12,11 +12,14 @@ import { valenceElectronTotal } from './lewis';
 import { boilingPointElevation, freezingPointDepression } from './colligative';
 import { CONC_UNIT_TH, convertConcentration, dilution, massToPrepare, molality, type ConcUnit } from './concentration';
 import { molecularFormula } from './empirical';
+import { balanceEquation } from './equation/balance';
+import { parseEquation } from './equation/parse';
 import {
   averageAtomicMass,
   gasVolumeAtSTP,
   massFromMoles,
   molesFromGasVolume,
+  molarMassOf,
   molesFromMass,
   molesFromParticles,
   particlesFromMoles,
@@ -24,6 +27,7 @@ import {
 } from './mole';
 import { elapsedTime, remainingAmount } from './nuclear';
 import type { Result } from './result';
+import { limitingReagent, percentYield } from './stoichiometry';
 import { countSigFigs, roundToSigFigs } from './sigfig';
 import { convertUnit } from './units';
 
@@ -191,4 +195,39 @@ export const CHECKS: Record<string, CheckFn> = {
     if (!r.ok) throw new Error(r.reasonTh);
     return r.value.newTemperature;
   },
+  /** Chapter 6. Smallest whole-number coefficient of species `index` (reactants first) in `equation`. */
+  balanceCoefficient: (a) => balanced(str(a, 'equation')).coefficients[num(a, 'index')]!,
+  /** Index of the limiting reactant, from reactant masses "g1,g2,…". */
+  limitingReagentIndex: (a) => limitingFromMasses(a).result.limitingIndex,
+  /** Grams of product `product` (index among products) the limiting reactant can make. */
+  theoreticalYieldMass: (a) => {
+    const { eq, result } = limitingFromMasses(a);
+    const i = num(a, 'product');
+    return result.productMol[i]! * unwrap(molarMassOf(eq.products[i]!.formula));
+  },
+  percentYield: (a) => unwrap(percentYield(num(a, 'actual'), num(a, 'theoretical'))),
 };
+
+/** Parses and balances an equation for a check; throws with the reason if it cannot. */
+function balanced(text: string) {
+  const p = parseEquation(text);
+  if (!p.ok) throw new Error(`check equation: ${p.error.messageTh}`);
+  const r = balanceEquation(p.reactants, p.products);
+  if (!r.ok) throw new Error(`check equation: ${r.reasonTh}`);
+  const n = p.reactants.length;
+  return {
+    coefficients: r.coefficients,
+    eq: {
+      reactants: p.reactants.map((s, i) => ({ ...s, coef: r.coefficients[i] })),
+      products: p.products.map((s, i) => ({ ...s, coef: r.coefficients[n + i] })),
+    },
+  };
+}
+
+function limitingFromMasses(a: Record<string, number | string>) {
+  const { eq } = balanced(str(a, 'equation'));
+  const masses = str(a, 'masses').split(',').map(Number);
+  if (masses.length !== eq.reactants.length || masses.some((m) => !(m > 0))) throw new Error('check arg "masses": one positive mass per reactant');
+  const mol = eq.reactants.map((s, i) => unwrap(molesFromMass(masses[i]!, s.formula)));
+  return { eq, result: limitingReagent(eq, mol) };
+}

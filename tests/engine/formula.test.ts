@@ -146,3 +146,66 @@ describe('parseFormula — trailing charge convention (mhchem style)', () => {
     expect(err('Cu2+').index).toBe(2);
   });
 });
+
+/** More cases for PLAN §8.3 (at least 80 in total): counts and charge worked out by hand. */
+describe('parseFormula — table of valid formulas', () => {
+  it.each([
+    ['NaCl', { Na: 1, Cl: 1 }, 0],
+    ['H2SO4', { H: 2, S: 1, O: 4 }, 0],
+    ['Ca(OH)2', { Ca: 1, O: 2, H: 2 }, 0],
+    ['Al2(SO4)3', { Al: 2, S: 3, O: 12 }, 0],
+    ['Ca3(PO4)2', { Ca: 3, P: 2, O: 8 }, 0],
+    ['(NH4)2SO4', { N: 2, H: 8, S: 1, O: 4 }, 0],
+    ['Mg(NO3)2', { Mg: 1, N: 2, O: 6 }, 0],
+    ['K4[Fe(CN)6]', { K: 4, Fe: 1, C: 6, N: 6 }, 0],
+    ['[Cu(NH3)4]^2+', { Cu: 1, N: 4, H: 12 }, 2],
+    ['C6H12O6', { C: 6, H: 12, O: 6 }, 0],
+    ['CH3COOH', { C: 2, H: 4, O: 2 }, 0],
+    ['C2H5OH', { C: 2, H: 6, O: 1 }, 0],
+    ['CuSO4*5H2O', { Cu: 1, S: 1, O: 9, H: 10 }, 0],
+    ['Na2CO3·10H2O', { Na: 2, C: 1, O: 13, H: 20 }, 0],
+    ['PO4^3-', { P: 1, O: 4 }, -3],
+    ['Cr2O7^2-', { Cr: 2, O: 7 }, -2],
+    ['MnO4^-', { Mn: 1, O: 4 }, -1],
+    ['NO3-', { N: 1, O: 3 }, -1],
+    ['H3O+', { H: 3, O: 1 }, 1],
+    ['Fe^2+', { Fe: 1 }, 2],
+    ['O^2-', { O: 1 }, -2],
+    ['SO₄²⁻', { S: 1, O: 4 }, -2],
+    ['H₂O', { H: 2, O: 1 }, 0],
+    ['Uue', null, 0],
+  ] as const)('%s', (input, counts, charge) => {
+    if (counts === null) {
+      expect(parseFormula(input).ok).toBe(false);
+      return;
+    }
+    const v = ok(input);
+    expect(v.counts).toEqual(counts);
+    expect(v.charge).toBe(charge);
+  });
+});
+
+describe('parseFormula — table of rejected inputs', () => {
+  it.each([
+    ['', 0],
+    ['h2o', 0],
+    ['H2O)', 3],
+    ['(H2O', 0],
+    ['Ca(OH2', 2],
+    ['H0', 1],
+    ['Xx', 0],
+    ['2H2O', 0],
+    ['H2O^', 3],
+    ['Fe^0+', 3],
+    ['H2O·', 3],
+    ['Na[Cl', 2],
+    ['C6H12O6!', 7],
+    ['SO42-', 3],
+    ['Q', 0],
+    ['CH2=CH2', -1],
+  ] as const)('%s fails at index %i', (input, index) => {
+    const r = parseFormula(input);
+    expect(r.ok, input).toBe(false);
+    if (!r.ok && index >= 0) expect(r.error.index, input).toBe(index);
+  });
+});
