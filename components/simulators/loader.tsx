@@ -40,6 +40,7 @@ const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
   'galvanic-cell': load(() => import('./labs/GalvanicCell')),
   'redox-balancer': load(() => import('./labs/RedoxBalancer')),
   'electrolysis': load(() => import('./labs/Electrolysis')),
+  'iupac-namer': load(() => import('./labs/IupacNamer')),
 };
 
 export function hasSimulator(id: string): boolean {

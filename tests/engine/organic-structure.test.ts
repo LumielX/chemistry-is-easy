@@ -90,4 +90,33 @@ describe('principal chain, numbering, and isomer note', () => {
         for (let j = i + 1; j < k.atoms.length; j++) expect(Math.hypot(k.atoms[i]!.x - k.atoms[j]!.x, k.atoms[i]!.y - k.atoms[j]!.y)).toBeGreaterThan(0.4);
     }
   });
+
+  it('bonds at each atom are spread out: 120° for two or three bonds, 180° through a triple bond', () => {
+    const cases = [
+      S({ chainLength: 2, group: 'ester', groupPartnerLength: 2 }),
+      S({ chainLength: 4, substituents: [{ kind: 'methyl', position: 2 }] }),
+      S({ chainLength: 4, multipleBond: { position: 2, order: 3 } }),
+      S({ chainLength: 5, group: 'ketone', groupPosition: 3, substituents: [{ kind: 'chloro', position: 2 }] }),
+      S({ chainLength: 3, group: 'ether', groupPosition: 2, groupPartnerLength: 2 }),
+    ];
+    for (const s of cases) {
+      const k = skeletalPoints(s, name(s).principalChain);
+      k.atoms.forEach((a, i) => {
+        const bonds = k.bonds.filter((b) => b.a === i || b.b === i);
+        const dirs = bonds.map((b) => {
+          const o = k.atoms[b.a === i ? b.b : b.a]!;
+          return (Math.atan2(o.y - a.y, o.x - a.x) * 180) / Math.PI;
+        });
+        const triple = bonds.some((b) => b.order === 3);
+        for (let x = 0; x < dirs.length; x++)
+          for (let y = x + 1; y < dirs.length; y++) {
+            const d = Math.abs(dirs[x]! - dirs[y]!) % 360;
+            const gap = Math.min(d, 360 - d);
+            if (triple) expect(gap).toBeCloseTo(180, 5);
+            else if (dirs.length <= 3) expect(gap).toBeGreaterThan(119);
+            else expect(gap).toBeGreaterThan(89);
+          }
+      });
+    }
+  });
 });

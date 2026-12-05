@@ -82,32 +82,78 @@ export interface Skeletal {
   bonds: { a: number; b: number; order: 1 | 2 | 3 }[];
 }
 
-/** Zigzag main chain, then every other atom placed in the free direction that is farthest from the atoms already drawn. */
+const DEG = Math.PI / 180;
+const angleGap = (a: number, b: number) => {
+  const d = Math.abs(a - b) % 360;
+  return Math.min(d, 360 - d);
+};
+
+/**
+ * Zigzag main chain (straight through a triple bond, as sp carbons are linear), then the other
+ * atoms outward from the chain. At each atom the new bonds take the directions (in 30° steps)
+ * that spread all its bonds most evenly: two bonds 120° apart (a bent chain, also through O),
+ * three bonds 120° apart, four 90° apart. Ties go to the directions farthest from atoms already drawn.
+ */
 export function skeletalPoints(s: OrganicStructure, principalChain: number[]): Skeletal {
   const mol = buildMolecule(s);
   const pos = new Map<number, { x: number; y: number }>();
-  const H = Math.sqrt(3) / 2;
-  principalChain.forEach((c, i) => pos.set(c, { x: i * H, y: i % 2 === 0 ? 0 : 0.5 }));
-  const angles = Array.from({ length: 12 }, (_, k) => (k * Math.PI) / 6);
+  const tripleAt = (i: number) => neighbours(mol, i).some(({ order }) => order === 3);
+  // Main chain: start at −30° and turn ±60° alternately, except straight on through an sp carbon.
+  let dir = -30;
+  let turn = 60;
+  principalChain.forEach((c, i) => {
+    if (i === 0) {
+      pos.set(c, { x: 0, y: 0 });
+      return;
+    }
+    const prev = principalChain[i - 1]!;
+    if (i > 1 && !tripleAt(prev)) {
+      dir += turn;
+      turn = -turn;
+    }
+    const p = pos.get(prev)!;
+    pos.set(c, { x: p.x + Math.cos(dir * DEG), y: p.y + Math.sin(dir * DEG) });
+  });
+
+  const angleTo = (from: { x: number; y: number }, to: { x: number; y: number }) => Math.atan2(to.y - from.y, to.x - from.x) / DEG;
   const queue = [...principalChain];
   while (queue.length) {
     const u = queue.shift()!;
     const pu = pos.get(u)!;
-    for (const { j } of neighbours(mol, u)) {
-      if (pos.has(j)) continue;
-      let best = { x: pu.x, y: pu.y - 1 };
-      let bestScore = -Infinity;
-      for (const t of angles) {
-        const cand = { x: pu.x + Math.cos(t), y: pu.y + Math.sin(t) };
-        const score = Math.min(...[...pos.values()].map((p) => Math.hypot(p.x - cand.x, p.y - cand.y)));
-        if (score > bestScore + 1e-9) {
-          bestScore = score;
-          best = cand;
+    const nb = neighbours(mol, u);
+    const fresh = nb.filter(({ j }) => !pos.has(j)).map(({ j }) => j);
+    if (!fresh.length) continue;
+    const fixed = nb.filter(({ j }) => pos.has(j)).map(({ j }) => angleTo(pu, pos.get(j)!));
+    const total = fixed.length + fresh.length;
+    const steps = Array.from({ length: 12 }, (_, k) => k * 30);
+    // Every choice of distinct directions for the new bonds (at most 4 new bonds, 12 directions).
+    let best: number[] = [];
+    let bestKey = [-Infinity, -Infinity];
+    const choose = (from: number, picked: number[]) => {
+      if (picked.length === fresh.length) {
+        const all = [...fixed, ...picked];
+        let minGap = 360;
+        for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) minGap = Math.min(minGap, angleGap(all[a]!, all[b]!));
+        // Two bonds look best bent at 120°, not straight (a straight line is kept for triple bonds only).
+        const spread = total === 2 && !tripleAt(u) ? -Math.abs(minGap - 120) : minGap;
+        let room = Infinity;
+        for (const t of picked) {
+          const cand = { x: pu.x + Math.cos(t * DEG), y: pu.y + Math.sin(t * DEG) };
+          for (const [k, p] of pos) if (k !== u) room = Math.min(room, Math.hypot(p.x - cand.x, p.y - cand.y));
         }
+        if (spread > bestKey[0]! + 1e-9 || (Math.abs(spread - bestKey[0]!) < 1e-9 && room > bestKey[1]! + 1e-9)) {
+          bestKey = [spread, room];
+          best = [...picked];
+        }
+        return;
       }
-      pos.set(j, best);
+      for (let k = from; k < steps.length; k++) choose(k + 1, [...picked, steps[k]!]);
+    };
+    choose(0, []);
+    fresh.forEach((j, k) => {
+      pos.set(j, { x: pu.x + Math.cos(best[k]! * DEG), y: pu.y + Math.sin(best[k]! * DEG) });
       queue.push(j);
-    }
+    });
   }
   const atoms: SkeletalAtom[] = mol.atoms.map((a, i) => {
     const p = pos.get(i)!;
