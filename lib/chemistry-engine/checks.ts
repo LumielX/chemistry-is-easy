@@ -28,6 +28,8 @@ import {
 } from './mole';
 import { elapsedTime, remainingAmount } from './nuclear';
 import { averageRate } from './rate';
+import { combineK, reactionQuotient, solveEquilibrium } from './equilibrium';
+import type { ChemEquation } from './equation/types';
 import type { Result } from './result';
 import { limitingReagent, percentYield } from './stoichiometry';
 import { countSigFigs, roundToSigFigs } from './sigfig';
@@ -227,7 +229,47 @@ export const CHECKS: Record<string, CheckFn> = {
   /** |c2 − c1| ÷ (t2 − t1) ÷ coefficient (coefficient defaults to 1). */
   averageRate: (a) =>
     unwrap(averageRate(num(a, 'c1'), num(a, 'c2'), num(a, 't1'), num(a, 't2'), a.coefficient === undefined ? 1 : num(a, 'coefficient'))),
+  /** K (or Q) from equilibrium concentrations: equation "H2(g) + I2(g) <=> 2HI(g)", conc "H2=0.1,I2=0.2,HI=0.4". */
+  equilibriumConstant: (a) => reactionQuotient(equationArg(a, 'equation'), concArg(a, 'conc')),
+  /** Equilibrium concentration of `species` from K and initial concentrations ("H2=1,I2=1"; missing = 0). */
+  equilibriumConcentration: (a) => {
+    const r = solveEquilibrium(equationArg(a, 'equation'), num(a, 'K'), concArg(a, 'initial'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    const v = r.conc[str(a, 'species')];
+    if (v === undefined) throw new Error(`check arg "species": ${str(a, 'species')} is not in the K expression`);
+    return v;
+  },
+  /** K of an overall reaction: steps "K:factor:reversed(0|1)" separated by commas, e.g. "4:2:0,2:1:1". */
+  combineK: (a) =>
+    combineK(
+      str(a, 'steps')
+        .split(',')
+        .map((t) => {
+          const [K, factor, rev] = t.split(':').map(Number);
+          if (![K, factor, rev].every(Number.isFinite)) throw new Error(`check arg "steps": bad step "${t}"`);
+          return { K: K!, factor: factor!, reversed: rev === 1 };
+        }),
+    ),
 };
+
+function equationArg(a: Record<string, number | string>, key: string): ChemEquation {
+  const r = parseEquation(str(a, key));
+  if (!r.ok) throw new Error(`check arg "${key}": ${r.error.messageTh}`);
+  return { kind: 'chemical', reactants: r.reactants, products: r.products, arrow: r.arrow };
+}
+
+function concArg(a: Record<string, number | string>, key: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  const text = str(a, key).trim();
+  if (!text) return out;
+  for (const part of text.split(',')) {
+    const [k, v] = part.split('=');
+    const n = Number(v);
+    if (!k || !Number.isFinite(n)) throw new Error(`check arg "${key}": bad entry "${part}"`);
+    out[k.trim()] = n;
+  }
+  return out;
+}
 
 function gasKey(a: Record<string, number | string>, key: string): GasKey {
   const u = str(a, key);
