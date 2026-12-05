@@ -30,7 +30,9 @@ function halfNotation(h: HalfCell, role: 'anode' | 'cathode'): string {
   const ox = h.oxidized.map((x) => `${prettyFormula(x.formula)}(${x.state})`).join(', ');
   const red = h.reduced.filter((x) => x.formula !== h.electrode).map((x) => `${prettyFormula(x.formula)}(${x.state})`).join(', ');
   const electrode = `${prettyFormula(h.electrode)}(s)`;
-  const parts = red ? [electrode, red, ox] : [electrode, ox];
+  // Species in the same phase (both in solution, e.g. Fe²⁺ and Fe³⁺) are separated by a comma, not a line.
+  const samePhase = red && [...h.oxidized, ...h.reduced.filter((x) => x.formula !== h.electrode)].every((x) => x.state === 'aq');
+  const parts = !red ? [electrode, ox] : samePhase ? [electrode, role === 'anode' ? `${red}, ${ox}` : `${ox}, ${red}`] : [electrode, red, ox];
   return role === 'anode' ? parts.join(' | ') : [...parts].reverse().join(' | ');
 }
 

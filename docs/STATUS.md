@@ -407,7 +407,7 @@ reviewer ตรวจ M2 Task 1–14 (62a88d2..417e876) เป็น 5 รอบ
 ## งานถัดไป
 
 1. **รอเจ้าของงานตรวจ M1b** (บทที่ 1 + ระบบหลัก) · ดูรูปใน `docs/screenshots/`
-2. push แล้ว: `main` อยู่ที่ https://github.com/LumielX/chemistry-is-easy (commit 883b937, 2026-12-05 หลังบทที่ 9) · commit ของบทที่ 10 ยังไม่ได้ push · push ครั้งต่อไปต้องขออนุญาตใหม่
+2. push แล้ว: `main` อยู่ที่ https://github.com/LumielX/chemistry-is-easy (commit 0208700, 2026-12-05 หลังบทที่ 10) · push ครั้งต่อไปต้องขออนุญาตใหม่
 3. M2 ตามแผน `docs/superpowers/plans/2026-12-02-m2-chapters-2-14.md` (30 task) · **Task 1–22 เสร็จ** (เตรียม + บทที่ 2–10) และจุดตรวจ ม.4 แก้ครบ · ถัดไป: วิจัยบทที่ 11 (เคมีไฟฟ้า) แล้วทำ Task 23 · จุดตรวจถัดไปหลังบทที่ 11
 
 ledger รายละเอียด: `.superpowers/sdd/2026-12-01-m1-core-and-chapter-1/progress.md`
