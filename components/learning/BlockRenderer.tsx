@@ -123,7 +123,8 @@ export function BlockRenderer({ blocks, ctx }: { blocks: Block[]; ctx: RichConte
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[b.left, b.right].map((side, j) => (
                     <div key={j} className="rounded-md border border-line bg-surface p-4">
-                      <h4 className="font-semibold">{side.title}</h4>
+                      {/* Without a block title the side titles sit directly under the section's h2. */}
+                      {b.title ? <h4 className="font-semibold">{side.title}</h4> : <h3 className="text-[1rem] font-semibold">{side.title}</h3>}
                       <ul className="mt-2 grid list-disc gap-1 pl-5">{side.items.map((it, k) => <li key={k}>{r(it)}</li>)}</ul>
                     </div>
                   ))}
