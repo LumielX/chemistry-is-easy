@@ -28,6 +28,8 @@ import {
 } from './mole';
 import { elapsedTime, remainingAmount } from './nuclear';
 import { averageRate } from './rate';
+import { oxidationStates } from './oxidation';
+import { cellPotential } from './cell';
 import { solvePH, type AcidBaseKind, type AcidBaseSpecies } from './acid-base';
 import { combineK, reactionQuotient, solveEquilibrium } from './equilibrium';
 import type { ChemEquation } from './equation/types';
@@ -265,6 +267,20 @@ export const CHECKS: Record<string, CheckFn> = {
   equivalenceVolume: (a) => (num(a, 'ca') * num(a, 'va')) / num(a, 'ct'),
   /** Unknown concentration from a titration: ct × vt ÷ va (1 : 1, or × ratio = mol analyte per mol titrant). */
   unknownConcentration: (a) => ((num(a, 'ct') * num(a, 'vt')) / num(a, 'va')) * (a.ratio === undefined ? 1 : num(a, 'ratio')),
+  /** Oxidation number of `element` in `formula` (the first entry when an element sits in two ions). */
+  oxidationState: (a) => {
+    const r = oxidationStates(str(a, 'formula'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    const x = r.value.find((s) => s.symbol === str(a, 'element'));
+    if (!x) throw new Error(`check arg "element": ${str(a, 'element')} not in ${str(a, 'formula')}`);
+    return x.state;
+  },
+  /** E°cell = E°(cathode) − E°(anode), half-cell ids from data/reduction-potentials.ts. */
+  cellPotential: (a) => {
+    const r = cellPotential(str(a, 'cathode'), str(a, 'anode'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.eCell;
+  },
 };
 
 function phOf(a: Record<string, number | string>) {
