@@ -27,6 +27,7 @@ import {
   percentByMass,
 } from './mole';
 import { elapsedTime, remainingAmount } from './nuclear';
+import { averageRate } from './rate';
 import type { Result } from './result';
 import { limitingReagent, percentYield } from './stoichiometry';
 import { countSigFigs, roundToSigFigs } from './sigfig';
@@ -223,6 +224,9 @@ export const CHECKS: Record<string, CheckFn> = {
   partialPressure: (a) => partialPressures(num(a, 'total'), str(a, 'moles').split(',').map(Number))[num(a, 'index')]!,
   /** rate₁ / rate₂ = √(M₂ / M₁). */
   grahamRatio: (a) => grahamRateRatio(num(a, 'm1'), num(a, 'm2')),
+  /** |c2 − c1| ÷ (t2 − t1) ÷ coefficient (coefficient defaults to 1). */
+  averageRate: (a) =>
+    unwrap(averageRate(num(a, 'c1'), num(a, 'c2'), num(a, 't1'), num(a, 't2'), a.coefficient === undefined ? 1 : num(a, 'coefficient'))),
 };
 
 function gasKey(a: Record<string, number | string>, key: string): GasKey {
