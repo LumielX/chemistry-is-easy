@@ -32,6 +32,8 @@ const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
   'graham-diffusion': load(() => import('./labs/GrahamDiffusion')),
   'collision-model': load(() => import('./labs/CollisionModel')),
   'rate-graph': load(() => import('./labs/RateGraph')),
+  'le-chatelier': load(() => import('./labs/LeChatelier')),
+  'ice-table': load(() => import('./labs/IceTable')),
 };
 
 export function hasSimulator(id: string): boolean {
