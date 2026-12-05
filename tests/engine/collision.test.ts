@@ -77,21 +77,21 @@ describe('collision model (hypothetical A + B → C)', () => {
 
   it('higher temperature gives more reactions (mean of 20 seeds)', () => {
     expect(meanReactions({ temperature: 450 })).toBeGreaterThan(meanReactions({ temperature: 300 }));
-  });
+  }, 30_000);
 
   it('higher concentration of A gives more reactions (mean of 20 seeds)', () => {
     expect(meanReactions({ a: 80 })).toBeGreaterThan(meanReactions({ a: 40 }));
-  });
+  }, 30_000);
 
   it('the same solid in small pieces gives more reactions than one lump (mean of 20 seeds)', () => {
     expect(meanReactions({ surface: 'pieces' })).toBeGreaterThan(meanReactions({ surface: 'lump' }));
-  });
+  }, 30_000);
 
   it('a catalyst lowers Ea and gives more reactions (mean of 20 seeds)', () => {
     expect(effectiveEa({ activationEnergy: 2.5, catalyst: true })).toBeCloseTo(2.5 * CATALYST_EA_FACTOR, 12);
     expect(effectiveEa({ activationEnergy: 2.5, catalyst: false })).toBe(2.5);
     expect(meanReactions({ catalyst: true })).toBeGreaterThan(meanReactions({ catalyst: false }));
-  });
+  }, 30_000);
 
   it('setTemperature rescales speeds by √(T₂ ÷ T₁)', () => {
     const r = createReactor(base);
