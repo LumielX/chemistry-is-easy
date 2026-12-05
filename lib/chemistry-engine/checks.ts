@@ -12,6 +12,7 @@ import { valenceElectronTotal } from './lewis';
 import { boilingPointElevation, freezingPointDepression } from './colligative';
 import { CONC_UNIT_TH, convertConcentration, dilution, massToPrepare, molality, type ConcUnit } from './concentration';
 import { molecularFormula } from './empirical';
+import { combinedGasLaw, grahamRateRatio, partialPressures, solveIdealGas, type GasKey } from './gas';
 import { balanceEquation } from './equation/balance';
 import { parseEquation } from './equation/parse';
 import {
@@ -206,7 +207,29 @@ export const CHECKS: Record<string, CheckFn> = {
     return result.productMol[i]! * unwrap(molarMassOf(eq.products[i]!.formula));
   },
   percentYield: (a) => unwrap(percentYield(num(a, 'actual'), num(a, 'theoretical'))),
+  /** Chapter 7. PV = nRT (atm, dm³, mol, K): give three of P, V, n, T and `unknown`. */
+  idealGas: (a) => {
+    const u = gasKey(a, 'unknown');
+    const known = Object.fromEntries((['P', 'V', 'n', 'T'] as const).filter((k) => k !== u && a[k] !== undefined).map((k) => [k, num(a, k)]));
+    return unwrap(solveIdealGas(known, u));
+  },
+  /** P₁V₁/(n₁T₁) = P₂V₂/(n₂T₂): P1 V1 n1 T1 and three of P2 V2 n2 T2. */
+  combinedGas: (a) => {
+    const u = gasKey(a, 'unknown');
+    const s2 = Object.fromEntries((['P', 'V', 'n', 'T'] as const).filter((k) => k !== u && a[`${k}2`] !== undefined).map((k) => [k, num(a, `${k}2`)]));
+    return unwrap(combinedGasLaw({ P: num(a, 'P1'), V: num(a, 'V1'), n: num(a, 'n1'), T: num(a, 'T1') }, s2, u));
+  },
+  /** Partial pressure of gas `index` from the total and moles "n1,n2,…". */
+  partialPressure: (a) => partialPressures(num(a, 'total'), str(a, 'moles').split(',').map(Number))[num(a, 'index')]!,
+  /** rate₁ / rate₂ = √(M₂ / M₁). */
+  grahamRatio: (a) => grahamRateRatio(num(a, 'm1'), num(a, 'm2')),
 };
+
+function gasKey(a: Record<string, number | string>, key: string): GasKey {
+  const u = str(a, key);
+  if (!['P', 'V', 'n', 'T'].includes(u)) throw new Error(`check arg "${key}" must be P, V, n or T`);
+  return u as GasKey;
+}
 
 /** Parses and balances an equation for a check; throws with the reason if it cannot. */
 function balanced(text: string) {

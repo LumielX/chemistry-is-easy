@@ -13,6 +13,7 @@ export interface Constant {
 const CODATA = 'NIST CODATA 2022';
 const IPST = 'IPST chemistry curriculum guide (2560)';
 const STP_PAGE = 'Standard temperature and pressure (Wikipedia)';
+const BIPM_SI = 'The International System of Units (SI), 9th edition (BIPM)';
 
 export const SOURCES: DataSource[] = [
   {
@@ -36,6 +37,13 @@ export const SOURCES: DataSource[] = [
     accessed: '2026-12-03',
     fields: ['ZERO_CELSIUS_IN_K'],
   },
+  {
+    title: BIPM_SI,
+    publisher: 'Bureau International des Poids et Mesures (BIPM), CC BY 4.0: 10th CGPM (1954) Resolution 4, 1 standard atmosphere = 101 325 N/m²; docs/research/ch04.md T5',
+    url: 'https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf',
+    accessed: '2026-12-03',
+    fields: ['ATM_IN_PA'],
+  },
 ];
 
 /**
@@ -55,6 +63,13 @@ export const CONSTANTS = {
     unit: 'อนุภาค/mol',
     nameTh: 'เลขอาโวกาโดร (ค่าที่ใช้ในหลักสูตร)',
     source: IPST,
+  },
+  ATM_IN_PA: {
+    value: 101325,
+    unit: 'Pa',
+    nameTh: 'ความดัน 1 บรรยากาศมาตรฐาน (atm)',
+    source: BIPM_SI,
+    exact: true,
   },
   ZERO_CELSIUS_IN_K: {
     value: 273.15,
