@@ -34,6 +34,9 @@ const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
   'rate-graph': load(() => import('./labs/RateGraph')),
   'le-chatelier': load(() => import('./labs/LeChatelier')),
   'ice-table': load(() => import('./labs/IceTable')),
+  'ph-indicator': load(() => import('./labs/PhIndicator')),
+  'titration': load(() => import('./labs/Titration')),
+  'buffer': load(() => import('./labs/Buffer')),
 };
 
 export function hasSimulator(id: string): boolean {

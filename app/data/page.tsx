@@ -11,6 +11,8 @@ import { BOND_TABLE, SOURCES as BOND_SOURCES } from '@/lib/chemistry-engine/data
 import { GASES_AT_STP, SOURCES as GAS_SOURCES } from '@/lib/chemistry-engine/data/gases-at-stp';
 import { ISOTOPIC_COMPOSITION, SOURCES as COMPOSITION_SOURCES } from '@/lib/chemistry-engine/data/isotopic-abundance';
 import { SOLVENTS, SOURCES as SOLVENT_SOURCES } from '@/lib/chemistry-engine/data/solvents';
+import { ACID_CONSTANT_SOURCES, WEAK_ELECTROLYTES } from '@/lib/chemistry-engine/data/acid-constants';
+import { INDICATORS, INDICATOR_SOURCE } from '@/lib/chemistry-engine/data/indicators';
 import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
 
 export const metadata: Metadata = {
@@ -305,6 +307,61 @@ export default function DataPage() {
           </table>
         </div>
         <Sources list={SOLVENT_SOURCES} />
+      </section>
+
+      <section aria-labelledby="acid-base-constants" className="mt-12">
+        <h2 id="acid-base-constants" className="text-[1.4rem]">{dataTable('acid-base-constants').title}</h2>
+        <p className="mt-1 max-w-[65ch] text-muted">ที่ 25 °C ค่าตามที่แหล่งพิมพ์ กรดหลายโปรตอนแสดงเฉพาะขั้นที่ 1</p>
+        <div className="mt-3 overflow-x-auto rounded-md border border-line" role="region" aria-label="ตาราง Ka และ Kb" tabIndex={0}>
+          <table className="w-full min-w-[30rem] text-[0.93rem]">
+            <thead>
+              <tr className="border-b border-line bg-surface-2 text-left">
+                <th scope="col" className="px-3 py-2">สาร</th>
+                <th scope="col" className="px-3 py-2">สูตร</th>
+                <th scope="col" className="px-3 py-2">ชนิด</th>
+                <th scope="col" className="px-3 py-2">Ka หรือ Kb</th>
+              </tr>
+            </thead>
+            <tbody>
+              {WEAK_ELECTROLYTES.map((w) => (
+                <tr key={w.id} className="border-b border-line last:border-0">
+                  <th scope="row" className="px-3 py-1.5 text-left font-medium">{w.nameTh}</th>
+                  <td className="px-3 py-1.5">{prettyFormula(w.formula)}</td>
+                  <td className="px-3 py-1.5">{w.kind === 'weak-acid' ? 'กรดอ่อน (Ka)' : 'เบสอ่อน (Kb)'}</td>
+                  <td className="cie-num px-3 py-1.5">{w.K.toExponential().replace(/e([+-]?)(\d+)/, (_m, sign: string, d: string) => ` × 10${sign === '-' ? '⁻' : ''}${d.replace(/\d/g, (x) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(x)]!)}`)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Sources list={[ACID_CONSTANT_SOURCES.ka, ACID_CONSTANT_SOURCES.kb]} />
+      </section>
+
+      <section aria-labelledby="indicators" className="mt-12">
+        <h2 id="indicators" className="text-[1.4rem]">{dataTable('indicators').title}</h2>
+        <div className="mt-3 overflow-x-auto rounded-md border border-line" role="region" aria-label="ตารางอินดิเคเตอร์" tabIndex={0}>
+          <table className="w-full min-w-[30rem] text-[0.93rem]">
+            <thead>
+              <tr className="border-b border-line bg-surface-2 text-left">
+                <th scope="col" className="px-3 py-2">อินดิเคเตอร์</th>
+                <th scope="col" className="px-3 py-2">ช่วง pH ที่เปลี่ยนสี</th>
+                <th scope="col" className="px-3 py-2">สีในกรด</th>
+                <th scope="col" className="px-3 py-2">สีในเบส</th>
+              </tr>
+            </thead>
+            <tbody>
+              {INDICATORS.map((i) => (
+                <tr key={i.id} className="border-b border-line last:border-0">
+                  <th scope="row" className="px-3 py-1.5 text-left font-medium">{i.nameTh}</th>
+                  <td className="cie-num px-3 py-1.5">{i.low.toFixed(1)}–{i.high.toFixed(1)}</td>
+                  <td className="px-3 py-1.5">{i.acidColorTh}</td>
+                  <td className="px-3 py-1.5">{i.baseColorTh}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Sources list={[INDICATOR_SOURCE]} />
       </section>
     </div>
   );
