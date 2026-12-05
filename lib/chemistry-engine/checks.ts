@@ -28,6 +28,7 @@ import {
 } from './mole';
 import { elapsedTime, remainingAmount } from './nuclear';
 import { averageRate } from './rate';
+import { solvePH, type AcidBaseKind, type AcidBaseSpecies } from './acid-base';
 import { combineK, reactionQuotient, solveEquilibrium } from './equilibrium';
 import type { ChemEquation } from './equation/types';
 import type { Result } from './result';
@@ -250,7 +251,30 @@ export const CHECKS: Record<string, CheckFn> = {
           return { K: K!, factor: factor!, reversed: rev === 1 };
         }),
     ),
+  /** pH of one species: kind strong-acid | strong-base | weak-acid | weak-base, c, K (weak only). */
+  pH: (a) => phOf(a).pH,
+  /** pOH = 14 − pH (Kw = 1.0e-14). */
+  pOH: (a) => -Math.log10(phOf(a).oh),
+  /** Percent ionization of one species. */
+  percentIonization: (a) => {
+    const v = phOf(a).percentIonization;
+    if (v === undefined) throw new Error('percentIonization needs one species with c > 0');
+    return v;
+  },
+  /** cm³ of titrant: ca × va ÷ ct (1 : 1). */
+  equivalenceVolume: (a) => (num(a, 'ca') * num(a, 'va')) / num(a, 'ct'),
+  /** Unknown concentration from a titration: ct × vt ÷ va (1 : 1, or × ratio = mol analyte per mol titrant). */
+  unknownConcentration: (a) => ((num(a, 'ct') * num(a, 'vt')) / num(a, 'va')) * (a.ratio === undefined ? 1 : num(a, 'ratio')),
 };
+
+function phOf(a: Record<string, number | string>) {
+  const kind = str(a, 'kind');
+  if (!['strong-acid', 'strong-base', 'weak-acid', 'weak-base'].includes(kind)) throw new Error(`check arg "kind": ${kind}`);
+  const s: AcidBaseSpecies = { kind: kind as AcidBaseKind, c: num(a, 'c'), ...(a.K === undefined ? {} : { K: num(a, 'K') }) };
+  const r = solvePH([s]);
+  if (!r.ok) throw new Error(r.reasonTh);
+  return r.value;
+}
 
 function equationArg(a: Record<string, number | string>, key: string): ChemEquation {
   const r = parseEquation(str(a, key));
