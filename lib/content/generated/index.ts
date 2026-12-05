@@ -6,5 +6,6 @@ import { chapter as c2 } from '@/content/chemistry/m4/03-chemical-bonding';
 import { chapter as c3 } from '@/content/chemistry/m4/04-mole-and-formulas';
 import { chapter as c4 } from '@/content/chemistry/m4/05-solutions';
 import { chapter as c5 } from '@/content/chemistry/m4/06-stoichiometry';
+import { chapter as c6 } from '@/content/chemistry/m5/07-gases';
 
-export const allChapters: Chapter[] = [c0, c1, c2, c3, c4, c5];
+export const allChapters: Chapter[] = [c0, c1, c2, c3, c4, c5, c6];
