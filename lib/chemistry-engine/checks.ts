@@ -30,6 +30,7 @@ import { elapsedTime, remainingAmount } from './nuclear';
 import { averageRate } from './rate';
 import { oxidationStates } from './oxidation';
 import { cellPotential } from './cell';
+import { molecularFormula as organicFormula, parseStructureSpec, validateStructure } from './organic/structure';
 import { solvePH, type AcidBaseKind, type AcidBaseSpecies } from './acid-base';
 import { combineK, reactionQuotient, solveEquilibrium } from './equilibrium';
 import type { ChemEquation } from './equation/types';
@@ -280,6 +281,14 @@ export const CHECKS: Record<string, CheckFn> = {
     const r = cellPotential(str(a, 'cathode'), str(a, 'anode'));
     if (!r.ok) throw new Error(r.reasonTh);
     return r.value.eCell;
+  },
+  /** Molar mass of an organic structure written as a spec (organic/structure.ts parseStructureSpec), e.g. "C2 COO-2". */
+  organicMolarMass: (a) => {
+    const s = parseStructureSpec(str(a, 'structure'));
+    if (!s.ok) throw new Error(s.reasonTh);
+    const v = validateStructure(s.value);
+    if (!v.ok) throw new Error(v.reasonTh);
+    return molarMass(formulaArg({ f: organicFormula(v.value) }, 'f'));
   },
 };
 
