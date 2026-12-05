@@ -117,5 +117,7 @@ describe('CHECKS for chapter 13', () => {
     expect(CHECKS.polymerMolarMass!({ monomers: 'hexanedioic-acid+hexane-1,6-diamine', n: 100 })).toBeCloseTo(100 * M('C12H22N2O2'), 6);
     expect(CHECKS.repeatUnitCount!({ monomers: 'ethene', mass: 28053 })).toBeCloseTo(28053 / M('C2H4'), 6);
     expect(() => CHECKS.polymerMolarMass!({ monomers: 'ethene+propene', n: 10 })).toThrow();
+    expect(CHECKS.byproductCount!({ monomers: 'hexanedioic-acid+hexane-1,6-diamine', n: 100 })).toBe(200);
+    expect(CHECKS.byproductCount!({ monomers: 'ethene', n: 100 })).toBe(0);
   });
 });

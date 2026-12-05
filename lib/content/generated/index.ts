@@ -12,5 +12,6 @@ import { chapter as c8 } from '@/content/chemistry/m5/09-chemical-equilibrium';
 import { chapter as c9 } from '@/content/chemistry/m5/10-acids-and-bases';
 import { chapter as c10 } from '@/content/chemistry/m5/11-electrochemistry';
 import { chapter as c11 } from '@/content/chemistry/m6/12-organic-chemistry';
+import { chapter as c12 } from '@/content/chemistry/m6/13-polymers';
 
-export const allChapters: Chapter[] = [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11];
+export const allChapters: Chapter[] = [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12];

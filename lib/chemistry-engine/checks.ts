@@ -289,6 +289,12 @@ export const CHECKS: Record<string, CheckFn> = {
     if (!r.ok) throw new Error(r.reasonTh);
     return r.value.molarMass;
   },
+  /** Small molecules lost for n repeat units, counted per repeat unit (D-028). args: monomers, n. */
+  byproductCount: (a) => {
+    const r = polymerize(str(a, 'monomers').split('+'), num(a, 'n'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.byproductCount;
+  },
   /** Number of repeat units in a chain of molar mass `mass` (g/mol). args: monomers, mass. */
   repeatUnitCount: (a) => {
     const r = polymerize(str(a, 'monomers').split('+'), 2);
