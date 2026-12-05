@@ -3,9 +3,12 @@ import { GAS_LAWS, applyChange, gasCurve, gasSummary, initialGas, type GasLawId 
 import { R_ATM } from '@/lib/chemistry-engine/gas';
 
 describe('gas-laws simulator', () => {
-  it('starts at 1 mol, 1 atm, 273 K (D-020: K = °C + 273) with V from PV = nRT', () => {
+  it('starts at 1 mol, 1 atm, 273 K (D-021: K = °C + 273) with V from PV = nRT', async () => {
     const s = initialGas();
     expect(s.T).toBe(273);
+    const { CONSTANTS } = await import('@/lib/chemistry-engine/data/constants');
+    const { CELSIUS_OFFSET } = await import('@/lib/simulators/gas-laws');
+    expect(CELSIUS_OFFSET).toBe(CONSTANTS.CELSIUS_OFFSET_COURSE.value);
     expect(s.V).toBeCloseTo(R_ATM * 273, 12);
   });
 

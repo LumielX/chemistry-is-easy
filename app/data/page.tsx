@@ -73,7 +73,7 @@ export default function DataPage() {
                   <td className="cie-num px-3 py-2"><Sci v={c.value} /></td>
                   <td className="px-3 py-2">{c.unit}</td>
                   <td className="px-3 py-2 text-muted">
-                    {'exact' in c && c.exact ? 'ค่าแน่นอนตามนิยาม SI' : 'ค่าที่หลักสูตรใช้'}
+                    {'exact' in c && c.exact ? 'ค่าแน่นอนตามนิยาม' : key === 'CELSIUS_OFFSET_COURSE' ? 'ค่าที่เว็บนี้ใช้' : 'ค่าที่หลักสูตรใช้'}
                     {'note' in c && c.note ? ` · ${c.note}` : ''}
                   </td>
                 </tr>

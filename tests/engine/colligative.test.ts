@@ -109,10 +109,12 @@ describe('impossible temperatures (M.4 review)', () => {
   it('refuses a freezing point below absolute zero and says why', async () => {
     const { CONSTANTS } = await import('@/lib/chemistry-engine/data/constants');
     expect(CONSTANTS.ZERO_CELSIUS_IN_K.value).toBe(273.15);
+    // every chapter converts with K = °C + 273 (D-021), so absolute zero is written −273 °C
+    expect(CONSTANTS.CELSIUS_OFFSET_COURSE.value).toBe(273);
     // water, m = 806 mol/kg → 0 − 1.86 × 806 = −1499 °C
     const r = freezingPointDepression('water', 806);
     expect(r.ok).toBe(false);
-    expect(!r.ok && r.reasonTh).toMatch(/ศูนย์สัมบูรณ์/);
+    expect(!r.ok && r.reasonTh).toMatch(/ศูนย์สัมบูรณ์ \(−273 °C\)/);
     // camphor, m = 20 → 178.8 − 39.7 × 20 = −615 °C
     expect(freezingPointDepression('camphor', 20).ok).toBe(false);
     // still fine: water m = 12.9 (antifreeze example) gives −24 °C, with the dilute warning

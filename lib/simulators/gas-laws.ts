@@ -3,6 +3,7 @@
  * sits on PV = nRT; each law holds some variables constant ("locked"), lets
  * the learner move others, and computes one dependent variable.
  */
+import { CONSTANTS } from '@/lib/chemistry-engine/data/constants';
 import { R_ATM, type GasKey, type GasState } from '@/lib/chemistry-engine/gas';
 
 export type GasLawId = 'boyle' | 'charles' | 'gay-lussac' | 'avogadro' | 'combined' | 'ideal';
@@ -45,8 +46,8 @@ function solveFor(s: GasState, key: GasKey): number {
   }
 }
 
-/** K = °C + 273 in chapter 7 (D-020; the exact offset is 273.15). */
-export const CELSIUS_OFFSET = 273;
+/** K = °C + 273 in every chapter (D-021; the exact offset is 273.15). */
+export const CELSIUS_OFFSET = CONSTANTS.CELSIUS_OFFSET_COURSE.value;
 
 /** 1 mol at 1 atm and 273 K (0 °C). */
 export function initialGas(): GasState {

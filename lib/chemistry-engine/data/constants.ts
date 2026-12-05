@@ -14,6 +14,7 @@ const CODATA = 'NIST CODATA 2022';
 const IPST = 'IPST chemistry curriculum guide (2560)';
 const STP_PAGE = 'Standard temperature and pressure (Wikipedia)';
 const BIPM_SI = 'The International System of Units (SI), 9th edition (BIPM)';
+const CK12_CHARLES = "14.4: Charles's Law (CK-12)";
 
 export const SOURCES: DataSource[] = [
   {
@@ -44,6 +45,13 @@ export const SOURCES: DataSource[] = [
     accessed: '2026-12-03',
     fields: ['ATM_IN_PA'],
   },
+  {
+    title: CK12_CHARLES,
+    publisher: 'CK-12, Introductory Chemistry, Chemistry LibreTexts: "K = °C + 273"; docs/research/ch07.md T2, DECISIONS D-021',
+    url: "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Introductory_Chemistry_(CK-12)/14%3A_The_Behavior_of_Gases/14.04%3A_Charles%27s_Law",
+    accessed: '2026-12-04',
+    fields: ['CELSIUS_OFFSET_COURSE'],
+  },
 ];
 
 /**
@@ -71,11 +79,20 @@ export const CONSTANTS = {
     source: BIPM_SI,
     exact: true,
   },
+  CELSIUS_OFFSET_COURSE: {
+    value: 273,
+    unit: 'K',
+    nameTh: 'ค่าที่เว็บนี้ใช้แปลงองศาเซลเซียสเป็นเคลวิน (K = °C + 273)',
+    source: CK12_CHARLES,
+    note: 'ค่าแน่นอนคือ 273.15 เว็บนี้ใช้ 273 ทุกบท',
+  },
   ZERO_CELSIUS_IN_K: {
     value: 273.15,
     unit: 'K',
     nameTh: '0 °C ในหน่วยเคลวิน (ศูนย์สัมบูรณ์ 0 K = −273.15 °C)',
     source: STP_PAGE,
+    exact: true,
+    note: 'เว็บนี้ใช้ 273 ในการคำนวณ',
   },
   MOLAR_VOLUME_STP: {
     value: 22.4,

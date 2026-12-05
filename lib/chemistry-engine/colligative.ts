@@ -27,10 +27,11 @@ function colligative(kind: 'bp' | 'fp', solventId: string, molality: number, sol
   if (!(molality > 0)) return fail('โมแลลิตีต้องมากกว่า 0');
   const deltaT = (kind === 'bp' ? s.kb : s.kf) * molality;
   const newTemperature = kind === 'bp' ? s.boilingPoint + deltaT : s.freezingPoint - deltaT;
-  const absoluteZero = -CONSTANTS.ZERO_CELSIUS_IN_K.value;
+  // The course converts with K = °C + 273 in every chapter (D-021), so absolute zero is −273 °C here.
+  const absoluteZero = -CONSTANTS.CELSIUS_OFFSET_COURSE.value;
   if (newTemperature < absoluteZero)
     return fail(
-      `จุดเยือกแข็งที่คำนวณได้ (${newTemperature.toFixed(0).replace('-', '−')} °C) ต่ำกว่าศูนย์สัมบูรณ์ (−273.15 °C) ซึ่งเป็นไปไม่ได้ สารละลายนี้เข้มข้นเกินกว่าที่สูตร ΔTf = Kf × m จะใช้ได้`,
+      `จุดเยือกแข็งที่คำนวณได้ (${newTemperature.toFixed(0).replace('-', '−')} °C) ต่ำกว่าศูนย์สัมบูรณ์ (−273 °C) ซึ่งเป็นไปไม่ได้ สารละลายนี้เข้มข้นเกินกว่าที่สูตร ΔTf = Kf × m จะใช้ได้`,
     );
   return okResult({ deltaT, newTemperature, ...(molality > DILUTE_LIMIT ? { warnTh: DILUTE_WARNING } : {}) });
 }
