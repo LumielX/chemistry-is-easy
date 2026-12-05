@@ -9,5 +9,6 @@ import { chapter as c5 } from '@/content/chemistry/m4/06-stoichiometry';
 import { chapter as c6 } from '@/content/chemistry/m5/07-gases';
 import { chapter as c7 } from '@/content/chemistry/m5/08-reaction-rates';
 import { chapter as c8 } from '@/content/chemistry/m5/09-chemical-equilibrium';
+import { chapter as c9 } from '@/content/chemistry/m5/10-acids-and-bases';
 
-export const allChapters: Chapter[] = [c0, c1, c2, c3, c4, c5, c6, c7, c8];
+export const allChapters: Chapter[] = [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9];
