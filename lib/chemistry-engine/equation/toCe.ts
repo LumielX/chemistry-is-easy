@@ -15,6 +15,12 @@ function nuclear(s: NuclearSpecies): string {
 
 /** The mhchem source for an equation, without the surrounding `\ce{}`. */
 export function toCe(eq: ChemEquation): string {
+  if (eq.kind === 'polymer') {
+    const n = (s: Species) => `${coef(s.coef)}n ${s.display ?? s.formula}`;
+    // \bond{-}: a plain '-' before ']' would be read by mhchem as a negative charge.
+    const unit = `[\\bond{-}${eq.repeatUnit.display ?? eq.repeatUnit.formula}\\bond{-}]_{n}`;
+    return `${eq.monomers.map(n).join(' + ')} -> ${unit}${eq.byproduct ? ` + ${n(eq.byproduct)}` : ''}`;
+  }
   const arrow = eq.arrow === 'equilibrium' ? '<=>' : '->';
   if (eq.kind === 'nuclear') {
     return `${eq.reactants.map(nuclear).join(' + ')} ${arrow} ${eq.products.map(nuclear).join(' + ')}`;

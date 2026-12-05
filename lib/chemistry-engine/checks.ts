@@ -30,6 +30,7 @@ import { elapsedTime, remainingAmount } from './nuclear';
 import { averageRate } from './rate';
 import { oxidationStates } from './oxidation';
 import { cellPotential } from './cell';
+import { polymerize } from './polymer';
 import { molecularFormula as organicFormula, parseStructureSpec, validateStructure } from './organic/structure';
 import { solvePH, type AcidBaseKind, type AcidBaseSpecies } from './acid-base';
 import { combineK, reactionQuotient, solveEquilibrium } from './equilibrium';
@@ -281,6 +282,18 @@ export const CHECKS: Record<string, CheckFn> = {
     const r = cellPotential(str(a, 'cathode'), str(a, 'anode'));
     if (!r.ok) throw new Error(r.reasonTh);
     return r.value.eCell;
+  },
+  /** Molar mass of n repeat units (end groups ignored, D-028). args: monomers ("id" or "id+id" from data/monomers.ts), n. */
+  polymerMolarMass: (a) => {
+    const r = polymerize(str(a, 'monomers').split('+'), num(a, 'n'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.molarMass;
+  },
+  /** Number of repeat units in a chain of molar mass `mass` (g/mol). args: monomers, mass. */
+  repeatUnitCount: (a) => {
+    const r = polymerize(str(a, 'monomers').split('+'), 2);
+    if (!r.ok) throw new Error(r.reasonTh);
+    return num(a, 'mass') / r.value.repeatUnitMass;
   },
   /** Molar mass of an organic structure written as a spec (organic/structure.ts parseStructureSpec), e.g. "C2 COO-2". */
   organicMolarMass: (a) => {

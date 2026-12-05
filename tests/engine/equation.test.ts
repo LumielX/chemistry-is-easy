@@ -174,3 +174,49 @@ describe('toCe', () => {
     ).toBe('Fe^3+(aq) + e- -> Fe^2+(aq)');
   });
 });
+
+describe('polymer equations (PLAN §3.4: balance per repeat unit, end groups not counted)', () => {
+  const polyethene: ChemEquation = {
+    kind: 'polymer',
+    monomers: [{ formula: 'C2H4', display: 'CH2=CH2' }],
+    repeatUnit: { formula: 'C2H4', display: 'CH2-CH2' },
+    arrow: 'forward',
+  };
+  // Nylon-6,6 from hexanedioic acid and hexane-1,6-diamine: 2 H2O per repeat unit by this convention.
+  const nylon: ChemEquation = {
+    kind: 'polymer',
+    monomers: [
+      { formula: 'C6H10O4', display: 'HOOC(CH2)4COOH' },
+      { formula: 'C6H16N2', display: 'H2N(CH2)6NH2' },
+    ],
+    repeatUnit: { formula: 'C12H22N2O2', display: 'CO(CH2)4CONH(CH2)6NH' },
+    byproduct: { formula: 'H2O', coef: 2 },
+    arrow: 'forward',
+  };
+
+  it('n CH2=CH2 → (CH2–CH2)n balances', () => {
+    expect(checkBalance(polyethene)).toMatchObject({ balanced: true, atomDiff: {}, problems: [] });
+  });
+
+  it('nylon-6,6 balances with 2 H2O per repeat unit, and not with 1', () => {
+    expect(checkBalance(nylon).balanced).toBe(true);
+    const one = checkBalance({ ...nylon, byproduct: { formula: 'H2O' } });
+    expect(one.balanced).toBe(false);
+    expect(one.atomDiff).toEqual({ H: -2, O: -1 });
+  });
+
+  it('a wrong repeat unit is not balanced', () => {
+    expect(checkBalance({ ...polyethene, repeatUnit: { formula: 'C2H6', display: 'CH3-CH3' } }).balanced).toBe(false);
+  });
+
+  it('a display that does not match its formula is a problem (bond marks are ignored)', () => {
+    const r = checkBalance({ ...polyethene, repeatUnit: { formula: 'C2H4', display: 'CH2-CH3' } });
+    expect(r.balanced).toBe(false);
+    expect(r.problems.join(' ')).toMatch(/does not match/);
+  });
+
+  it('toCe writes n before each monomer and the repeat unit in brackets with subscript n (end bonds as \bond{-})', () => {
+    expect(toCe(polyethene)).toBe(String.raw`n CH2=CH2 -> [\bond{-}CH2-CH2\bond{-}]_{n}`);
+    expect(toCe(nylon)).toBe(String.raw`n HOOC(CH2)4COOH + n H2N(CH2)6NH2 -> [\bond{-}CO(CH2)4CONH(CH2)6NH\bond{-}]_{n} + 2n H2O`);
+  });
+});

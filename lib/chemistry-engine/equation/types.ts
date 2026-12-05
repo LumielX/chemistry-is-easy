@@ -26,7 +26,13 @@ export interface NuclearSpecies {
 
 export type ChemEquation =
   | { kind: 'chemical' | 'organic'; reactants: Species[]; products: Species[]; arrow: 'forward' | 'equilibrium' }
-  | { kind: 'nuclear'; reactants: NuclearSpecies[]; products: NuclearSpecies[]; arrow: 'forward' };
+  | { kind: 'nuclear'; reactants: NuclearSpecies[]; products: NuclearSpecies[]; arrow: 'forward' }
+  /**
+   * Polymerisation written per repeat unit: n monomers → (repeat unit)n + byproduct. Coefficients are
+   * multiples of n (coef 2 is "2n"). Balance is checked for one repeat unit; end groups are not counted.
+   * `display` may contain bond marks (- = ≡), which are ignored when it is checked against `formula`.
+   */
+  | { kind: 'polymer'; monomers: Species[]; repeatUnit: Species; byproduct?: Species; arrow: 'forward' };
 
 export interface BalanceReport {
   balanced: boolean;

@@ -14,7 +14,7 @@ const counts = (s: Species) => !(s.state === 's' || s.state === 'l');
 
 /** Species in Q and K with signed coefficients (reactants negative), in equation order. */
 export function participants(eq: ChemEquation): { formula: string; nu: number }[] {
-  if (eq.kind === 'nuclear') return [];
+  if (eq.kind !== 'chemical' && eq.kind !== 'organic') return [];
   const e = eq as Chemical;
   return [
     ...e.reactants.filter(counts).map((s) => ({ formula: s.formula, nu: -(s.coef ?? 1) })),

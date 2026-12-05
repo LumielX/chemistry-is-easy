@@ -23,6 +23,9 @@ function sameCounts(a: Record<string, number>, b: Record<string, number>): boole
   return true;
 }
 
+/** Bond marks in a condensed or repeat-unit formula (CH2=CH2, CH2-CH2) are not atoms. */
+const withoutBonds = (s: string) => s.replace(/[-=≡#]/g, '');
+
 function tallyChemical(side: Species[], sign: 1 | -1, organic: boolean, atoms: Record<string, number>, problems: string[]): number {
   let charge = 0;
   for (const s of side) {
@@ -33,7 +36,7 @@ function tallyChemical(side: Species[], sign: 1 | -1, organic: boolean, atoms: R
       continue;
     }
     if (organic && s.display !== undefined) {
-      const d = parseFormula(s.display);
+      const d = parseFormula(withoutBonds(s.display));
       if (!d.ok) problems.push(`${s.display}: ${d.error.messageTh}`);
       else if (!sameCounts(d.value.counts, r.value.counts) || d.value.charge !== r.value.charge) {
         problems.push(`${s.display} does not match molecular formula ${s.formula}`);
@@ -68,7 +71,7 @@ function tallyNuclear(side: NuclearSpecies[], sign: 1 | -1, problems: string[]):
 /** Checks that atoms (or A and Z, for nuclear equations) and charge balance. Never throws. */
 export function checkBalance(eq: ChemEquation): BalanceReport {
   const problems: string[] = [];
-  if (eq.reactants.length === 0 || eq.products.length === 0) problems.push('equation needs reactants and products');
+  if (eq.kind !== 'polymer' && (eq.reactants.length === 0 || eq.products.length === 0)) problems.push('equation needs reactants and products');
 
   if (eq.kind === 'nuclear') {
     const r = tallyNuclear(eq.reactants, -1, problems);
@@ -77,6 +80,15 @@ export function checkBalance(eq: ChemEquation): BalanceReport {
     const dZ = r.Z + p.Z;
     if (dA !== 0) problems.push(`mass number differs by ${dA}`);
     return { balanced: problems.length === 0 && dA === 0 && dZ === 0, atomDiff: {}, chargeDiff: dZ, problems };
+  }
+
+  if (eq.kind === 'polymer') {
+    const atoms: Record<string, number> = {};
+    const products = eq.byproduct ? [{ ...eq.repeatUnit, coef: 1 }, eq.byproduct] : [{ ...eq.repeatUnit, coef: 1 }];
+    if (eq.monomers.length === 0) problems.push('polymer equation needs monomers');
+    const charge = tallyChemical(eq.monomers, -1, true, atoms, problems) + tallyChemical(products, 1, true, atoms, problems);
+    const atomDiff = Object.fromEntries(Object.entries(atoms).filter(([, n]) => n !== 0));
+    return { balanced: problems.length === 0 && Object.keys(atomDiff).length === 0 && charge === 0, atomDiff, chargeDiff: charge, problems };
   }
 
   const atoms: Record<string, number> = {};
