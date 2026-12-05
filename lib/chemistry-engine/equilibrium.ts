@@ -130,7 +130,8 @@ export function solveEquilibrium(eq: ChemEquation, K: number, initial: Record<st
   const polyRoots = realRootsInInterval(poly, lo, hi)
     .filter(inside)
     .filter((r, i, arr) => i === 0 || r - arr[i - 1]! > 1e-6 * width);
-  if (polyRoots.length > 1) return chooseRoot(polyRoots);
+  // chooseRoot always fails for 0 or 2+ roots, so the cast below is safe.
+  if (polyRoots.length > 1) return chooseRoot(polyRoots) as SolveFailure;
 
   // The value itself comes from bisection on ln Q − ln K, measured from the nearer end of the range, so a
   // species that is almost used up is |ν|·y exactly instead of c₀ − |ν|ξ (which loses digits when K is huge or tiny).
@@ -155,7 +156,7 @@ export function solveEquilibrium(eq: ChemEquation, K: number, initial: Record<st
   }
   const t = (a + b) / 2;
   const E0 = at(t);
-  if (!E0.every((c) => c > 0) || !(Math.abs(g(E0)) < 1e-6)) return chooseRoot([]);
+  if (!E0.every((c) => c > 0) || !(Math.abs(g(E0)) < 1e-6)) return chooseRoot([]) as SolveFailure;
   const chosen = chooseRoot([upper ? hi - t : lo + t]);
   if (!chosen.ok) return chosen;
 
