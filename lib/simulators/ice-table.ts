@@ -203,7 +203,7 @@ export const ICE_PRESETS: readonly IcePreset[] = [
     equation: 'A(g) + B(g) <=> 2C(g)',
     K: 49,
     initial: { A: '1.00', B: '1.00', C: '0' },
-    measured: { species: 'C', value: '1.40' },
+    measured: { species: 'C', value: '1.556' },
     steps: [
       { equation: 'A(g) + B(g) ⇌ 2C(g)', K: '49', factor: 0.5, reversed: false },
       { equation: 'C(g) ⇌ D(g)', K: '2', factor: 1, reversed: false },
@@ -216,7 +216,7 @@ export const ICE_PRESETS: readonly IcePreset[] = [
     equation: '2D(g) <=> E(g)',
     K: 0.25,
     initial: { D: '0', E: '0.50' },
-    measured: { species: 'D', value: '0.60' },
+    measured: { species: 'D', value: '0.732' },
     steps: [
       { equation: '2D(g) ⇌ E(g)', K: '0.25', factor: 1, reversed: true },
       { equation: 'D(g) ⇌ F(g)', K: '3', factor: 2, reversed: false },

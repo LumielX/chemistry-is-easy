@@ -19,6 +19,9 @@ export interface CellResult {
   cathodeHalf: string;
   electronFlowTh: string;
   noteTh: string;
+  /** Galvanic: anode −, cathode +. Needing electricity (electrolytic): anode +, cathode −. */
+  anodeSign: '+' | '−';
+  cathodeSign: '+' | '−';
 }
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
@@ -45,7 +48,13 @@ export function cellPotential(cathodeId: string, anodeId: string, table: readonl
   const n = (cathode.electrons * anode.electrons) / gcd(cathode.electrons, anode.electrons);
   const kc = n / cathode.electrons;
   const ka = n / anode.electrons;
-  const reaction = `${side(cathode.oxidized, kc)} + ${side(anode.reduced, ka)} → ${side(cathode.reduced, kc)} + ${side(anode.oxidized, ka)}`;
+  // Merge the same species on one side (Fe³⁺/Fe²⁺ with Fe²⁺/Fe: 2Fe²⁺ + Fe²⁺ → 3Fe²⁺).
+  const merged = (parts: { xs: HalfCell['oxidized']; k: number }[]) => {
+    const m = new Map<string, number>();
+    for (const { xs, k } of parts) for (const x of xs) m.set(x.formula, (m.get(x.formula) ?? 0) + x.coef * k);
+    return [...m].map(([f, n]) => term(f, n)).join(' + ');
+  };
+  const reaction = `${merged([{ xs: cathode.oxidized, k: kc }, { xs: anode.reduced, k: ka }])} → ${merged([{ xs: cathode.reduced, k: kc }, { xs: anode.oxidized, k: ka }])}`;
   const spontaneous = eCell > 0;
   return okResult({
     eCell,
@@ -54,7 +63,11 @@ export function cellPotential(cathodeId: string, anodeId: string, table: readonl
     reaction,
     anodeHalf: `แอโนด (ออกซิเดชัน): ${side(anode.reduced, 1)} → ${side(anode.oxidized, 1)} + ${anode.electrons === 1 ? '' : anode.electrons}e⁻`,
     cathodeHalf: `แคโทด (รีดักชัน): ${side(cathode.oxidized, 1)} + ${cathode.electrons === 1 ? '' : cathode.electrons}e⁻ → ${side(cathode.reduced, 1)}`,
-    electronFlowTh: `อิเล็กตรอนไหลในลวดจากขั้ว ${prettyFormula(anode.electrode)} (แอโนด ขั้วลบ) ไปยังขั้ว ${prettyFormula(cathode.electrode)} (แคโทด ขั้วบวก)`,
+    electronFlowTh: spontaneous
+      ? `อิเล็กตรอนไหลในลวดจากขั้ว ${prettyFormula(anode.electrode)} (แอโนด ขั้วลบ) ไปยังขั้ว ${prettyFormula(cathode.electrode)} (แคโทด ขั้วบวก)`
+      : `ถ้าจ่ายไฟฟ้าอย่างน้อย ${Math.abs(eCell).toFixed(2)} V อิเล็กตรอนถูกดันจากขั้ว ${prettyFormula(anode.electrode)} (แอโนด ต่อขั้วบวกของแหล่งไฟฟ้า) ไปยังขั้ว ${prettyFormula(cathode.electrode)} (แคโทด ต่อขั้วลบ)`,
+    anodeSign: spontaneous ? '−' : '+',
+    cathodeSign: spontaneous ? '+' : '−',
     noteTh: spontaneous
       ? 'E°cell เป็นบวก ปฏิกิริยาเกิดขึ้นเอง ใช้เป็นเซลล์กัลวานิกให้ไฟฟ้าได้'
       : 'E°cell ติดลบ ปฏิกิริยานี้ไม่เกิดขึ้นเอง ถ้าต่อเป็นเซลล์จริง ขั้วจะสลับกัน หรือต้องจ่ายไฟฟ้าให้ (เซลล์อิเล็กโทรลิติก)',

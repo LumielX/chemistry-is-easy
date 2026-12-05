@@ -8,7 +8,7 @@ import { CATALYST_EA_FACTOR, createReactor, effectiveEa, stepReactor, type React
 
 export const COLLISION_LABEL = 'สารสมมุติ A + B → C';
 /** The comparison table records how much C forms in this many seconds of model time. */
-export const MEASURE_SECONDS = 10;
+export const MEASURE_SECONDS = 30;
 /** The run stops here (the picture has nothing new to show by then). */
 export const MAX_SECONDS = 60;
 export const SAMPLE_EVERY = 0.5;

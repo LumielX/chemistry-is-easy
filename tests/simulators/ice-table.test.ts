@@ -95,3 +95,15 @@ describe('ice-table presets agree with the sources', () => {
     }
   });
 });
+
+describe('M.5 review: every preset measured value gives back the preset K (within 2 %)', () => {
+  it('measured mode agrees with from-K mode', async () => {
+    const { ICE_PRESETS } = await import('@/lib/simulators/ice-table');
+    for (const p of ICE_PRESETS) {
+      const eq = ok(toEquation(p.equation));
+      const init = Object.fromEntries(Object.entries(p.initial).map(([k, v]) => [k, Number(v)]));
+      const K = ok(kFromMeasurement(eq, init, p.measured.species, Number(p.measured.value))).K;
+      expect(Math.abs(K / p.K - 1), p.id).toBeLessThan(0.02);
+    }
+  });
+});

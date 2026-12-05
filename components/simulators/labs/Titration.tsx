@@ -70,7 +70,13 @@ export default function Titration() {
         { label: 'pH ตอนนี้', value: ph2(pHnow), highlight: true },
         ...(col ? [{ label: `สี${ind!.nameTh}`, value: col.colorTh }] : []),
         { label: 'จุดสมมูล', value: v.veq.toFixed(2), unit: 'cm³', hint: `pH ที่จุดสมมูล ${ph2(v.pHeq)}` },
-        ...(v.endPoint !== null && ind ? [{ label: `จุดยุติ (${ind.nameTh})`, value: v.endPoint.toFixed(2), unit: 'cm³', hint: `ต่างจากจุดสมมูล ${v.endPointError! >= 0 ? '+' : ''}${v.endPointError!.toFixed(2)} cm³` }] : []),
+        ...(ind
+          ? [
+              v.endPoint !== null
+                ? { label: `จุดยุติ (${ind.nameTh})`, value: v.endPoint.toFixed(2), unit: 'cm³', hint: `ต่างจากจุดสมมูล ${v.endPointError! >= 0 ? '+' : '−'}${Math.abs(v.endPointError!).toFixed(2)} cm³` }
+                : { label: `จุดยุติ (${ind.nameTh})`, value: 'ไม่มี', hint: 'สารละลายเป็นสีกลางหรือเลยไปแล้วตั้งแต่ก่อนเริ่มไทเทรต อินดิเคเตอร์นี้ใช้ไม่ได้' },
+            ]
+          : []),
         ...(v.endPoint !== null
           ? [{ label: `ถ้าไม่ทราบความเข้มข้นของ ${analyteName}`, value: ((ct * v.endPoint) / VA).toPrecision(3), unit: 'mol/dm³', hint: `${ct} × ${v.endPoint.toFixed(2)} ÷ ${VA} (ใช้ปริมาตรที่จุดยุติ)` }]
           : []),
@@ -169,7 +175,7 @@ export default function Titration() {
           </p>
           {v.half && (
             <p className="rounded-sm border border-line px-3 py-2 text-[0.9rem]">
-              <span className="font-semibold">เสริม (ไม่ออกข้อสอบ):</span> ที่ครึ่งหนึ่งของจุดสมมูล ({v.half.v.toFixed(2)} cm³) {analyte.kind === 'weak-acid' ? `pH ≈ pKa = ${ph2(v.half.pK)}` : `pOH ≈ pKb = ${ph2(v.half.pK)}`} (เครื่องคำนวณได้ pH {ph2(v.half.pH)})
+              <span className="font-semibold">เสริม (ไม่ออกข้อสอบ):</span> ที่ครึ่งหนึ่งของจุดสมมูล ({v.half.v.toFixed(2)} cm³) {analyte.kind === 'weak-acid' ? `pH ≈ pKa = ${ph2(v.half.pK)} (เครื่องคำนวณได้ pH ${ph2(v.half.pH)})` : `pOH ≈ pKb = ${ph2(v.half.pK)} (เครื่องคำนวณได้ pOH ${ph2(14 - v.half.pH)})`}
             </p>
           )}
         </>

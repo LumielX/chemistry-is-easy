@@ -76,7 +76,8 @@ export function realRootsInInterval(poly: readonly number[], lo: number, hi: num
   const knots = [lo, ...crit.filter((c) => c > lo && c < hi), hi];
   const roots: number[] = [];
   const tol = 1e-12;
-  const near = (x: number) => Math.abs(evalPoly(p, x)) <= tol * Math.max(1, scale(p, x));
+  // Relative to the size of the terms at x, so scaling the whole polynomial (tiny K, tiny concentrations) changes nothing.
+  const near = (x: number) => Math.abs(evalPoly(p, x)) <= tol * scale(p, x);
   for (let i = 0; i < knots.length; i++) {
     const a = knots[i]!;
     if (near(a)) roots.push(a);

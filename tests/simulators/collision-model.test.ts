@@ -36,19 +36,32 @@ describe('collision-model simulator', () => {
     }
   });
 
-  it('records the C formed in the first 10 s, samples the counts every 0.5 s, and stops at 60 s', () => {
+  it('records the C formed in the first 30 s, samples the counts every 0.5 s, and stops at 60 s', () => {
+    expect(MEASURE_SECONDS).toBe(30);
     const run = newRun(START, 3);
-    advance(run, 4);
+    advance(run, 20);
     expect(run.cAtMeasure).toBeNull();
-    advance(run, 7);
+    advance(run, 11);
     expect(run.cAtMeasure).not.toBeNull();
     expect(run.cAtMeasure!).toBeLessThanOrEqual(run.reactions);
-    expect(run.aHistory.length).toBe(Math.floor(11 / 0.5 + 1e-9) + 1);
+    expect(run.aHistory.length).toBe(Math.floor(31 / 0.5 + 1e-9) + 1);
     advance(run, 200);
     expect(run.reactor.time).toBeLessThanOrEqual(MAX_SECONDS + 1e-9);
     expect(finished(run)).toBe(true);
     expect(MEASURE_SECONDS).toBeLessThan(MAX_SECONDS);
   });
+
+  it('M.5 review: on seeds 1–12 every preset makes more C in the window than the starting one', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const c = (id: string) => {
+        const r = newRun(presetSettings(id), seed);
+        advance(r, MEASURE_SECONDS);
+        return r.cAtMeasure!;
+      };
+      const base = c('start');
+      for (const p of COLLISION_PRESETS.filter((x) => x.id !== 'start')) expect(c(p.id), `seed ${seed} ${p.id}`).toBeGreaterThan(base);
+    }
+  }, 30_000);
 
   it('stats: A left + C formed = A at the start; rate = C ÷ time', () => {
     const run = newRun(START, 5);

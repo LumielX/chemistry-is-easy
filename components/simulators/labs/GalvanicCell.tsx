@@ -120,7 +120,7 @@ export default function GalvanicCell() {
             <polyline points="110,70 110,30 330,30 330,70" fill="none" stroke="var(--text)" strokeWidth={2} />
             <circle cx={220} cy={30} r={22} fill="var(--surface)" stroke="var(--text)" strokeWidth={2} />
             <text x={220} y={35} textAnchor="middle" fontSize={13} fill="var(--text)" className="cie-num">
-              {volts(v.eCell)} V
+              {v.spontaneous ? `${volts(v.eCell)} V` : 'จ่ายไฟ'}
             </text>
             <text x={160} y={20} textAnchor="middle" fontSize={13} fill="var(--text)">
               e⁻ →
@@ -137,10 +137,10 @@ export default function GalvanicCell() {
               สะพานเกลือ
             </text>
             <text x={110} y={240} textAnchor="middle" fontSize={16} fill="var(--text)">
-              แอโนด (−) {anodeName}
+              แอโนด ({v.anodeSign}) {anodeName}
             </text>
             <text x={330} y={240} textAnchor="middle" fontSize={16} fill="var(--text)">
-              แคโทด (+) {cathodeName}
+              แคโทด ({v.cathodeSign}) {cathodeName}
             </text>
             <text x={110} y={208} textAnchor="middle" fontSize={15} fill="var(--text)">
               {anodeIon}

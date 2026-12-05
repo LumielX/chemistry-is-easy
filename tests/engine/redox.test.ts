@@ -86,3 +86,12 @@ describe('oxygen as the changing element', () => {
     expect(b.ok && b.value.result).toBe('H₂O₂ + 2Fe²⁺ + 2H⁺ → 2Fe³⁺ + 2H₂O');
   });
 });
+
+describe('M.5 review: a correct result is never reported as a mismatch', () => {
+  it('MnO4⁻ + H2O2: the chapter 6 balancer finds many solutions, so the check says "not unique", not "different"', () => {
+    const r = balanceRedox('MnO4^- + H2O2 -> Mn^2+ + O2', 'acid');
+    expect(r.ok && r.value.balancerCheck).toBe('not-unique');
+    const f = balanceRedox('MnO4^- + Fe^2+ -> Mn^2+ + Fe^3+', 'acid');
+    expect(f.ok && f.value.balancerCheck).toBe('same');
+  });
+});

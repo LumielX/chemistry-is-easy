@@ -45,3 +45,14 @@ describe('realRootsInInterval', () => {
     expect(evalPoly([1, 0, -4], 3)).toBe(5);
   });
 });
+
+describe('M.5 review: tiny coefficients', () => {
+  it('scaling a polynomial does not change its roots', () => {
+    const a = realRootsInInterval([1e-14, -3e-14, 2e-14], 0, 5);
+    expect(a.map((x) => Number(x.toFixed(9)))).toEqual([1, 2]);
+    const b = realRootsInInterval([1, -3e-7, 2e-14], 0, 1);
+    expect(b).toHaveLength(2);
+    expect(b[0]! / 1e-7).toBeCloseTo(1, 6);
+    expect(b[1]! / 2e-7).toBeCloseTo(1, 6);
+  });
+});

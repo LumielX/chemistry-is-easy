@@ -44,7 +44,11 @@ export default function RedoxBalancer() {
         { label: 'ตัวออกซิไดส์ (ถูกรีดิวซ์)', value: r.value.oxidizing },
         { label: 'ตัวรีดิวซ์ (ถูกออกซิไดส์)', value: r.value.reducing },
         { label: 'อิเล็กตรอนที่ถ่ายโอน', value: String(r.value.electrons) },
-        { label: 'ตรวจกับเครื่องดุลสมการ (บทที่ 6)', value: r.value.checkedByBalancer ? 'ตรงกัน' : 'ไม่ตรงกัน' },
+        {
+          label: 'ตรวจกับเครื่องดุลสมการ (บทที่ 6)',
+          value: r.value.balancerCheck === 'same' ? 'ตรงกัน' : r.value.balancerCheck === 'not-unique' ? 'ตรวจไม่ได้' : 'ไม่ตรงกัน',
+          ...(r.value.balancerCheck === 'not-unique' ? { hint: 'สารชุดนี้ดุลได้หลายแบบ เครื่องดุลสมการจึงยืนยันไม่ได้ แต่อะตอมและประจุของผลนี้เท่ากันทั้งสองข้างแล้ว' } : {}),
+        },
       ]
     : [{ label: 'ผล', value: 'ดุลไม่ได้' }];
   const states = r.ok ? statesOf([...r.value.reactants, ...r.value.products]) : [];

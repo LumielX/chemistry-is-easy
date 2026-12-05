@@ -85,3 +85,10 @@ describe('CHECKS.oxidationState', () => {
     expect(CHECKS.oxidationState!({ formula: 'KMnO4', element: 'Mn' })).toBe(7);
   });
 });
+
+describe('M.5 review: manganate', () => {
+  it('K2MnO4 gives K +1 and Mn +6 (not a split on MnO4⁻ that leaves K +½)', () => {
+    expect(of('K2MnO4', 'K')[0]!.state).toBe(1);
+    expect(of('K2MnO4', 'Mn')[0]!.state).toBe(6);
+  });
+});

@@ -37,7 +37,10 @@ export default function IceTable() {
 
   const parsed = toEquation(eqText);
   const parts = parsed.ok ? participants(parsed.value) : [];
-  const init = Object.fromEntries(parts.map((p) => [p.formula, num(initial[p.formula] ?? '0') || 0]));
+  // An empty box means 0; anything else that is not a number is reported instead of quietly becoming 0.
+  const initRaw = parts.map((p) => [p.formula, (initial[p.formula] ?? '').trim() === '' ? 0 : num(initial[p.formula]!)] as const);
+  const badInitial = initRaw.find(([, v]) => !Number.isFinite(v));
+  const init = Object.fromEntries(initRaw);
   const measuredSpecies = parts.some((p) => p.formula === measured.species) ? measured.species : (parts[0]?.formula ?? '');
 
   let table: { species: string; I: number; C: string; E: number }[] = [];
@@ -52,6 +55,8 @@ export default function IceTable() {
     } else error = r.reasonTh;
   } else if (!parsed.ok) {
     error = parsed.reasonTh;
+  } else if (badInitial) {
+    error = `ความเข้มข้นเริ่มต้นของ ${prettyFormula(badInitial[0])} ไม่ใช่ตัวเลข (ใช้จุดทศนิยม เช่น 0.50)`;
   } else if (mode === 'from-k') {
     const r = iceFromK(parsed.value, num(kText), init);
     if (r.ok) {

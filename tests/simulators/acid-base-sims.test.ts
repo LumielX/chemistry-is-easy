@@ -130,3 +130,20 @@ describe('with the sourced data (D-024)', () => {
     expect(BUFFER_PAIRS.map((p) => p.id)).toEqual(['acetate', 'ammonium']);
   });
 });
+
+describe('M.5 review: end point only where the colour really changes during the titration', () => {
+  it('HCN with methyl orange and aniline with phenolphthalein have no end point (already past the middle at the start)', async () => {
+    const { INDICATORS } = await import('@/lib/chemistry-engine/data/indicators');
+    const { WEAK_ELECTROLYTES } = await import('@/lib/chemistry-engine/data/acid-constants');
+    const K = (id: string) => WEAK_ELECTROLYTES.find((w) => w.id === id)!.K;
+    const ind = (id: string) => INDICATORS.find((i) => i.id === id)!;
+    const hcn = ok(titrationView({ analyte: { kind: 'weak-acid', c: 0.1, K: K('hydrocyanic'), volumeCm3: 25 }, titrant: { kind: 'strong-base', c: 0.1 } }, ind('methyl-orange')));
+    expect(hcn.endPoint).toBeNull();
+    expect(hcn.endPointError).toBeNull();
+    const aniline = ok(titrationView({ analyte: { kind: 'weak-base', c: 0.1, K: K('aniline'), volumeCm3: 25 }, titrant: { kind: 'strong-acid', c: 0.1 } }, ind('phenolphthalein')));
+    expect(aniline.endPoint).toBeNull();
+    // A normal case still has an end point near equivalence.
+    const acetic = ok(titrationView({ analyte: { kind: 'weak-acid', c: 0.1, K: K('acetic'), volumeCm3: 25 }, titrant: { kind: 'strong-base', c: 0.1 } }, ind('phenolphthalein')));
+    expect(acetic.endPoint!).toBeGreaterThan(24.9);
+  });
+});

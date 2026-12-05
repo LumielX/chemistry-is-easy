@@ -87,7 +87,10 @@ export const END_POINT_TOLERANCE = 0.1;
  */
 export function endPointOf(curve: readonly { v: number; pH: number }[], ind: Indicator, acidInFlask: boolean): number | null {
   const mid = (ind.low + ind.high) / 2;
-  const hit = curve.find((p) => (acidInFlask ? p.pH >= mid : p.pH <= mid));
+  const past = (pH: number) => (acidInFlask ? pH >= mid : pH <= mid);
+  // A real crossing only: if the solution is already past the middle before any titrant goes in, there is no end point.
+  if (!curve.length || past(curve[0]!.pH)) return null;
+  const hit = curve.find((p) => past(p.pH));
   return hit ? hit.v : null;
 }
 

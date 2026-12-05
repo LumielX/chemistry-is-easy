@@ -37,6 +37,8 @@ export interface RedoxResult {
   electrons: number;
   /** The chapter 6 balancer finds the same coefficients. */
   checkedByBalancer: boolean;
+  /** same: the balancer agrees · not-unique: it finds many solutions (e.g. H₂O₂ + MnO₄⁻) so it cannot confirm · different: it disagrees. */
+  balancerCheck: 'same' | 'not-unique' | 'different';
 }
 
 const AUX = new Set(['H^+', 'H3O^+', 'OH^-', 'H2O']);
@@ -283,6 +285,7 @@ export function balanceRedox(text: string, medium: Medium): Result<RedoxResult> 
   );
   const mine = [...finalR, ...finalP].map((s) => s.coef!);
   const checkedByBalancer = bal.ok && bal.coefficients.every((c, i) => c * mine[0]! === mine[i]! * bal.coefficients[0]!);
+  const balancerCheck: RedoxResult['balancerCheck'] = checkedByBalancer ? 'same' : !bal.ok && bal.kind === 'multiple' ? 'not-unique' : 'different';
 
   // Oxidation-number method from the same numbers.
   const sOxR = stateOf(ox.r, ox.X)!;
@@ -314,5 +317,6 @@ export function balanceRedox(text: string, medium: Medium): Result<RedoxResult> 
     reducing: prettyFormula(ox.r),
     electrons,
     checkedByBalancer,
+    balancerCheck,
   });
 }

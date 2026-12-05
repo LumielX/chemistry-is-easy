@@ -83,3 +83,20 @@ describe('with the sourced E° table (CK-12 23.6.1, D-025)', () => {
     expect(CHECKS.cellPotential!({ cathode: 'cu', anode: 'zn' })).toBeCloseTo(1.1, 9);
   });
 });
+
+describe('M.5 review: a cell that needs electricity is labelled as electrolytic', () => {
+  it('galvanic: anode −, cathode +; needs electricity: anode +, cathode −, and the text says a supply pushes the electrons', () => {
+    const g = ok(cellPotential('cu', 'zn'));
+    expect([g.anodeSign, g.cathodeSign]).toEqual(['−', '+']);
+    const e = ok(cellPotential('zn', 'cu'));
+    expect([e.anodeSign, e.cathodeSign]).toEqual(['+', '−']);
+    expect(e.electronFlowTh).toMatch(/จ่ายไฟฟ้าอย่างน้อย 1\.10 V/);
+    expect(e.electronFlowTh).toMatch(/ขั้วบวกของแหล่งไฟฟ้า/);
+  });
+});
+
+describe('M.5 review: same species on one side are merged', () => {
+  it('Fe³⁺/Fe²⁺ with Fe²⁺/Fe gives 2Fe³⁺ + Fe → 3Fe²⁺', () => {
+    expect(ok(cellPotential('fe3', 'fe')).reaction).toBe('2Fe³⁺ + Fe → 3Fe²⁺');
+  });
+});

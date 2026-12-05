@@ -119,7 +119,12 @@ function trySplit(counts: Record<string, number>, charge: number): OxidationStat
       let restStates: OxidationState[] | null = null;
       if (restSyms.length === 1) {
         const r = solveSimple(rest, restCharge);
-        restStates = r.ok ? r.value : null;
+        // Reject a split that breaks the rules for the rest (K₂MnO₄ on MnO₄⁻ would leave K +½).
+        const sane = r.ok && r.value.every((x) => {
+          const fixed = rule(x.symbol, counts);
+          return Number.isInteger(Math.round(x.state * 1e9) / 1e9) && (!fixed || fixed.priority > 1 || fixed.value === x.state);
+        });
+        restStates = sane && r.ok ? r.value : null;
       } else if (other) {
         const k = rest[restSyms[0]!]! / other.counts[restSyms[0]!]!;
         if (Math.abs(other.charge * k - restCharge) < 1e-9) {
