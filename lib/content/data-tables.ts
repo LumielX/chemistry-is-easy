@@ -75,6 +75,12 @@ export const DATA_TABLES: readonly DataTableInfo[] = [
     detail: 'ช่วง pH ที่เปลี่ยนสีและสีของอินดิเคเตอร์ 6 ชนิด (Wikipedia)',
     keywords: ['อินดิเคเตอร์', 'ฟีนอล์ฟทาลีน', 'เมทิลออเรนจ์', 'ลิตมัส', 'บรอมอไทมอลบลู', 'ช่วง pH'],
   },
+  {
+    id: 'reduction-potentials',
+    title: 'ศักย์ไฟฟ้ารีดักชันมาตรฐาน',
+    detail: 'E° ที่ 25 °C ของครึ่งปฏิกิริยารีดักชัน (CK-12 ตาราง 23.6.1)',
+    keywords: ['E°', 'ศักย์ไฟฟ้ามาตรฐาน', 'ศักย์ไฟฟ้ารีดักชัน', 'ครึ่งเซลล์', 'ขั้วไฮโดรเจนมาตรฐาน'],
+  },
 ];
 
 export const dataTable = (id: string): DataTableInfo => {

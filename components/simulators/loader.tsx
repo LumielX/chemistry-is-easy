@@ -37,6 +37,9 @@ const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
   'ph-indicator': load(() => import('./labs/PhIndicator')),
   'titration': load(() => import('./labs/Titration')),
   'buffer': load(() => import('./labs/Buffer')),
+  'galvanic-cell': load(() => import('./labs/GalvanicCell')),
+  'redox-balancer': load(() => import('./labs/RedoxBalancer')),
+  'electrolysis': load(() => import('./labs/Electrolysis')),
 };
 
 export function hasSimulator(id: string): boolean {

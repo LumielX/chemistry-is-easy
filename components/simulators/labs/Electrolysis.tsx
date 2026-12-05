@@ -37,10 +37,10 @@ export default function Electrolysis() {
         'ผลิตภัณฑ์ของแต่ละชุดมาจากแหล่งอ้างอิง เครื่องนี้ไม่ทำนายผลของสารละลายอื่น และไม่คำนวณมวลตามกฎของฟาราเดย์',
       ]}
     >
-      <svg viewBox={`0 0 ${W} 260`} role="img" aria-label={summary} className="block h-auto w-full">
+      <svg viewBox={`0 0 ${W} 290`} role="img" aria-label={summary} className="block h-auto w-full">
         {/* power supply */}
         <rect x={180} y={8} width={80} height={34} rx={4} fill="var(--surface)" stroke="var(--text)" strokeWidth={2} />
-        <text x={220} y={30} textAnchor="middle" fontSize={13} fill="var(--text)">
+        <text x={220} y={31} textAnchor="middle" fontSize={16} fill="var(--text)">
           แหล่งไฟฟ้า
         </text>
         <text x={172} y={30} textAnchor="end" fontSize={18} fontWeight={700} fill="var(--text)">
@@ -56,20 +56,23 @@ export default function Electrolysis() {
         <rect x={110} y={70} width={20} height={130} fill="var(--strand-structure)" />
         <rect x={310} y={70} width={20} height={130} fill="var(--strand-quantities)" />
         {/* ion movement */}
-        <text x={170} y={135} fontSize={14} fill="var(--text)">
+        <text x={150} y={135} fontSize={18} fill="var(--text)">
           ← {s.toCathode.join(' ')}
         </text>
-        <text x={270} y={175} textAnchor="end" fontSize={14} fill="var(--text)">
+        <text x={290} y={178} textAnchor="end" fontSize={18} fill="var(--text)">
           {s.toAnode.join(' ')} →
         </text>
-        <text x={120} y={240} textAnchor="middle" fontSize={13} fill="var(--text)">
-          แคโทด (−) {s.cathodeTh}
+        <text x={120} y={244} textAnchor="middle" fontSize={17} fontWeight={600} fill="var(--text)">
+          แคโทด (−)
         </text>
-        <text x={320} y={240} textAnchor="middle" fontSize={13} fill="var(--text)">
-          แอโนด (+) {s.anodeTh}
+        <text x={320} y={244} textAnchor="middle" fontSize={17} fontWeight={600} fill="var(--text)">
+          แอโนด (+)
         </text>
-        <text x={220} y={212} textAnchor="middle" fontSize={12} fill="var(--text-muted)">
-          {s.electrolyteTh}
+        <text x={120} y={268} textAnchor="middle" fontSize={15} fill="var(--text)">
+          {s.cathodeTh}
+        </text>
+        <text x={320} y={268} textAnchor="middle" fontSize={15} fill="var(--text)">
+          {s.anodeTh}
         </text>
       </svg>
       <ul className="grid gap-1 text-[0.95rem]">

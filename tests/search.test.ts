@@ -68,7 +68,7 @@ describe('data tables in search (M2 Task 1, PLAN §3.8)', () => {
   });
 
   it('every searchable table points at a section id that exists on /data', () => {
-    expect(DATA_TABLES.map((t) => t.id).sort()).toEqual(['acid-base-constants', 'bond-energies', 'constants', 'gases-at-stp', 'half-lives', 'indicators', 'isotopic-composition', 'radii', 'solvents', 'weights']);
+    expect(DATA_TABLES.map((t) => t.id).sort()).toEqual(['acid-base-constants', 'bond-energies', 'constants', 'gases-at-stp', 'half-lives', 'indicators', 'isotopic-composition', 'radii', 'reduction-potentials', 'solvents', 'weights']);
   });
 
   it('finds the chapter 3–5 tables, including Kb with its full name (PLAN §3.5)', () => {

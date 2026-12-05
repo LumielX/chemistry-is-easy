@@ -133,19 +133,19 @@ export default function GalvanicCell() {
             <rect x={320} y={70} width={20} height={120} fill={cathode.electrode === 'Pt' ? 'var(--text-muted)' : 'var(--strand-quantities)'} />
             {/* salt bridge */}
             <path d="M150 150 L150 95 L290 95 L290 150" fill="none" stroke="var(--border-strong)" strokeWidth={14} strokeLinejoin="round" opacity={0.6} />
-            <text x={220} y={88} textAnchor="middle" fontSize={12} fill="var(--text)">
+            <text x={220} y={122} textAnchor="middle" fontSize={15} fill="var(--text)">
               สะพานเกลือ
             </text>
-            <text x={110} y={238} textAnchor="middle" fontSize={13} fill="var(--text)">
+            <text x={110} y={240} textAnchor="middle" fontSize={16} fill="var(--text)">
               แอโนด (−) {anodeName}
             </text>
-            <text x={330} y={238} textAnchor="middle" fontSize={13} fill="var(--text)">
+            <text x={330} y={240} textAnchor="middle" fontSize={16} fill="var(--text)">
               แคโทด (+) {cathodeName}
             </text>
-            <text x={110} y={208} textAnchor="middle" fontSize={12} fill="var(--text)">
+            <text x={110} y={208} textAnchor="middle" fontSize={15} fill="var(--text)">
               {anodeIon}
             </text>
-            <text x={330} y={208} textAnchor="middle" fontSize={12} fill="var(--text)">
+            <text x={330} y={208} textAnchor="middle" fontSize={15} fill="var(--text)">
               {cathodeIon}
             </text>
           </svg>

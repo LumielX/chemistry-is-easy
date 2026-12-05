@@ -13,6 +13,7 @@ import { ISOTOPIC_COMPOSITION, SOURCES as COMPOSITION_SOURCES } from '@/lib/chem
 import { SOLVENTS, SOURCES as SOLVENT_SOURCES } from '@/lib/chemistry-engine/data/solvents';
 import { ACID_CONSTANT_SOURCES, WEAK_ELECTROLYTES } from '@/lib/chemistry-engine/data/acid-constants';
 import { INDICATORS, INDICATOR_SOURCE } from '@/lib/chemistry-engine/data/indicators';
+import { HALF_CELLS, REDUCTION_POTENTIAL_SOURCE } from '@/lib/chemistry-engine/data/reduction-potentials';
 import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
 
 export const metadata: Metadata = {
@@ -362,6 +363,32 @@ export default function DataPage() {
           </table>
         </div>
         <Sources list={[INDICATOR_SOURCE]} />
+      </section>
+
+      <section aria-labelledby="reduction-potentials" className="mt-12">
+        <h2 id="reduction-potentials" className="text-[1.4rem]">{dataTable('reduction-potentials').title}</h2>
+        <p className="mt-1 max-w-[65ch] text-muted">ที่ 25 °C ความเข้มข้น 1 mol/dm³ และแก๊ส 1 atm ค่าตามที่แหล่งพิมพ์ เรียงจากค่าน้อยไปมาก</p>
+        <div className="mt-3 overflow-x-auto rounded-md border border-line" role="region" aria-label="ตารางศักย์ไฟฟ้ารีดักชันมาตรฐาน" tabIndex={0}>
+          <table className="w-full min-w-[30rem] text-[0.93rem]">
+            <thead>
+              <tr className="border-b border-line bg-surface-2 text-left">
+                <th scope="col" className="px-3 py-2">ครึ่งปฏิกิริยารีดักชัน</th>
+                <th scope="col" className="px-3 py-2">E° (V)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {HALF_CELLS.map((h) => (
+                <tr key={h.id} className="border-b border-line last:border-0">
+                  <th scope="row" className="cie-num px-3 py-1.5 text-left font-medium">
+                    {h.oxidized.map((x) => `${x.coef > 1 ? x.coef : ''}${prettyFormula(x.formula)}`).join(' + ')} + {h.electrons > 1 ? h.electrons : ''}e⁻ → {h.reduced.map((x) => `${x.coef > 1 ? x.coef : ''}${prettyFormula(x.formula)}`).join(' + ')}
+                  </th>
+                  <td className="cie-num px-3 py-1.5">{h.E > 0 ? '+' : h.E < 0 ? '−' : ''}{Math.abs(h.E).toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Sources list={[REDUCTION_POTENTIAL_SOURCE]} />
       </section>
     </div>
   );
