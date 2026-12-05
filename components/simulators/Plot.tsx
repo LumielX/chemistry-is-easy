@@ -52,7 +52,7 @@ export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, ma
 
   // End labels only when they don't crowd each other; otherwise the legend carries identity.
   const lastFinite = (s: PlotSeries) => [...s.points].reverse().find((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
-  const ends = series.map(lastFinite).map((p) => (p ? y(p[1]) : Number.NaN));
+  const ends = series.filter((s) => s.endLabel !== false).map(lastFinite).map((p) => (p ? y(p[1]) : Number.NaN));
   const crowded = ends.some((a, i) => ends.some((b, j) => i !== j && Math.abs(a - b) < 14));
 
   const fy = (v: number) => (Number.isFinite(v) ? formatY(v) : NO_DATA);
@@ -130,7 +130,7 @@ export function Plot({ title, desc, xLabel, yLabel, xDomain, yDomain, series, ma
                   const ok = (q?: [number, number]) => q !== undefined && Number.isFinite(q[1]);
                   return ok(p) && !ok(s.points[j - 1]) && !ok(s.points[j + 1]) ? <circle key={j} cx={x(p[0])} cy={y(p[1])} r={4} fill={style.color} /> : null;
                 })}
-                {end && !crowded ? (
+                {end && !crowded && s.endLabel !== false ? (
                   <text x={x(end[0]) + 8} y={y(end[1]) + 4} fontSize={12} fill="var(--text)">{s.label}</text>
                 ) : null}
               </g>

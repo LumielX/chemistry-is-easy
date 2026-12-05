@@ -9,6 +9,8 @@ export interface PlotSeries {
   id: string;
   label: string;
   points: [number, number][];
+  /** false: name it only in the legend (for lines that end inside the plot, e.g. a tangent). */
+  endLabel?: false;
 }
 
 /**

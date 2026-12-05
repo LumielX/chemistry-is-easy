@@ -30,6 +30,8 @@ const LOADERS: Record<LoadableSimulatorId, ComponentType> = {
   'limiting-reagent': load(() => import('./labs/LimitingReagent')),
   'gas-laws': load(() => import('./labs/GasLaws')),
   'graham-diffusion': load(() => import('./labs/GrahamDiffusion')),
+  'collision-model': load(() => import('./labs/CollisionModel')),
+  'rate-graph': load(() => import('./labs/RateGraph')),
 };
 
 export function hasSimulator(id: string): boolean {
