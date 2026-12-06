@@ -5,7 +5,7 @@
 
 จัดทำโดย Narawit Luekhajon
 
-![หน้าแรกของเว็บ](docs/screenshots/home-light.png)
+![หน้าแรกของเว็บ](docs/screenshots/home-dark.png)
 
 ---
 
@@ -26,7 +26,7 @@
 แต่ละบทเดินตามเส้นทางเดียวกัน: เรียน → สำรวจสูตร → ทดลองกับเครื่องจำลอง → ฝึกทำโจทย์ → ทำแบบทดสอบ → ทบทวน
 และสุดท้ายเว็บจะบอกว่าหัวข้อไหนยังตอบผิดอยู่
 
-![หน้าบทเรียน](docs/screenshots/chapter12-light.png)
+![หน้าบทเรียน](docs/screenshots/chapter12-dark.png)
 
 ### เครื่องจำลอง (Simulator)
 
@@ -39,8 +39,8 @@
 
 | | |
 | --- | --- |
-| ![การไทเทรต](docs/screenshots/titration-light.png) | ![เซลล์กัลวานิก](docs/screenshots/galvanic-cell-dark.png) |
-| ![ตัวเรียกชื่อสารอินทรีย์](docs/screenshots/iupac-namer-light.png) | ![การเกิดพอลิเมอร์](docs/screenshots/polymerization-light.png) |
+| ![การไทเทรต](docs/screenshots/titration-dark.png) | ![เซลล์กัลวานิก](docs/screenshots/galvanic-cell-dark.png) |
+| ![ตัวเรียกชื่อสารอินทรีย์](docs/screenshots/iupac-namer-dark.png) | ![การเกิดพอลิเมอร์](docs/screenshots/polymerization-dark.png) |
 
 ### ส่วนอื่น ๆ
 
@@ -56,7 +56,7 @@
 
 ความคืบหน้าเก็บไว้ในเครื่องของผู้ใช้เอง เลยไม่ต้องสมัครสมาชิก และไม่มีการเก็บข้อมูลส่วนตัว
 
-![หน้าแบบทดสอบ](docs/screenshots/quiz-light.png)
+![หน้าแบบทดสอบ](docs/screenshots/quiz-dark.png)
 
 ---
 
