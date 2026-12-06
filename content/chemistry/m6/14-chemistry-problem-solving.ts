@@ -60,7 +60,7 @@ export const chapter: Chapter = {
       kind: 'callout',
       variant: 'warning',
       title: 'โจทย์นี้เป็นค่าสมมุติ',
-      text: 'โรงงาน องค์ประกอบน้ำเสีย เกณฑ์ผ่าน และราคาสารในบทนี้เป็นค่าสมมุติในโจทย์ทั้งหมด ไม่ใช่มาตรฐานน้ำทิ้งตามกฎหมาย มาตรฐานจริงกำหนดโดยประกาศของรัฐ เช่น ประกาศกระทรวงวิทยาศาสตร์ เทคโนโลยีและสิ่งแวดล้อม ฉบับที่ 3 (พ.ศ. 2539) เรื่อง กำหนดมาตรฐานควบคุมการระบายน้ำทิ้งจากแหล่งกำเนิดประเภทโรงงานอุตสาหกรรมและนิคมอุตสาหกรรม ซึ่งเผยแพร่ในเว็บไซต์กรมควบคุมมลพิษ ส่วนค่าทางเคมี เช่น มวลโมเลกุลและ Ksp มาจากแหล่งอ้างอิงจริง',
+      text: 'โรงงาน องค์ประกอบน้ำเสีย เกณฑ์ผ่าน และราคาสารในบทนี้เป็นค่าสมมุติในโจทย์ทั้งหมด ไม่ใช่มาตรฐานน้ำทิ้งตามกฎหมาย ซึ่งกำหนดโดยประกาศของหน่วยงานรัฐ ส่วนค่าทางเคมี เช่น มวลโมเลกุลและ Ksp มาจากแหล่งอ้างอิงจริง',
     },
     {
       kind: 'text',
@@ -395,7 +395,6 @@ export const chapter: Chapter = {
     { kind: 'web', title: '17.1 Determining the Solubility of Ionic Compounds และ 17.4 Solubility and pH', publisher: 'General Chemistry: Principles, Patterns, and Applications (Saylor Academy, CC BY-NC-SA 3.0)', url: 'https://saylordotorg.github.io/text_general-chemistry-principles-patterns-and-applications-v1.0/s21-04-solubility-and-ph.html', accessed: '2026-12-06', detail: 'เสริม: Q กับ Ksp และไฮดรอกไซด์ที่ละลายกลับในเบสแก่' },
     { kind: 'web', title: 'Coagulation (water treatment)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Coagulation_(water_treatment)', accessed: '2026-12-06', detail: 'สารส้ม เกลือเหล็ก และการทดสอบในโถ' },
     { kind: 'web', title: 'Sewage treatment', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Sewage_treatment', accessed: '2026-12-06', detail: 'กำจัดฟอสเฟตด้วยเกลือเหล็ก อะลูมิเนียม หรือปูนขาว' },
-    { kind: 'web', title: 'ประกาศกระทรวงวิทยาศาสตร์ เทคโนโลยีและสิ่งแวดล้อม ฉบับที่ 3 (พ.ศ. 2539) เรื่อง กำหนดมาตรฐานควบคุมการระบายน้ำทิ้งจากแหล่งกำเนิดประเภทโรงงานอุตสาหกรรมและนิคมอุตสาหกรรม', publisher: 'กรมควบคุมมลพิษ', url: 'https://www.pcd.go.th/laws/4775/', accessed: '2026-12-06', detail: 'ใช้อ้างเพียงชื่อ เพื่อบอกว่าเกณฑ์ในโจทย์ไม่ใช่มาตรฐานตามกฎหมาย' },
     { kind: 'web', title: 'โครงงานวิทยาศาสตร์', publisher: 'อนุสิษฐ์ เกื้อกูล, สสวท.', url: 'https://scimath.org/lesson-chemistry/item/7079-2017-05-28-02-19-10', accessed: '2026-12-06', detail: 'ส่วนประกอบของรายงานและรูปแบบการแสดงผลงาน' },
   ],
 

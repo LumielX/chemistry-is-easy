@@ -74,7 +74,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ grade:
       >
         <div aria-hidden="true" className="cie-lattice" />
         <div className="cie-container relative grid gap-6 py-10 md:grid-cols-[auto_1fr] md:items-start">
-          <ChemTile number={c.number} symbol={strand.tile} label={strand.label} strand={c.strand} size="lg" />
+          <ChemTile number={c.number} symbol={strand.tile} label={strand.tileLabel} strand={c.strand} size="lg" />
           <div>
             <nav aria-label="เส้นทาง" className="text-[0.9rem] text-muted">
               <Link href="/lessons" className="hover:text-text">บทเรียน</Link> /{' '}

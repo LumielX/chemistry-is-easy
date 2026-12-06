@@ -10,7 +10,7 @@ export function ChapterCard({ chapter, headingLevel = 3 }: { chapter: Chapter; h
   const strand = STRAND_MAP[chapter.strand];
   return (
     <CardLink href={chapterHref(chapter)} className="flex h-full gap-4">
-      <ChemTile number={chapter.number} symbol={strand.tile} label={strand.label} strand={chapter.strand} />
+      <ChemTile number={chapter.number} symbol={strand.tile} label={strand.tileLabel} strand={chapter.strand} />
       <div className="min-w-0">
         <Heading className="text-[1.05rem]">
           บทที่ {chapter.number} · {chapter.title}

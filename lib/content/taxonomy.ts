@@ -43,17 +43,19 @@ export interface StrandInfo {
   labelEn: string;
   /** Two letters shown on the element-style chapter tile (never the only cue: the label is shown too). */
   tile: string;
+  /** One short word under the tile's letters, like an element name; must fit the smallest tile without cutting. */
+  tileLabel: string;
   /** Where the colour comes from (PLAN §5). */
   colourStory: string;
 }
 
 const INFO: Record<Strand, Omit<StrandInfo, 'id'>> = {
-  practice: { label: 'การทำงานแบบนักเคมี', labelEn: 'Chemistry in Practice', tile: 'Pr', colourStory: 'สีเปลวไฟของโซเดียม' },
-  structure: { label: 'อะตอมและพันธะ', labelEn: 'Atoms & Bonding', tile: 'St', colourStory: 'สีเปลวไฟของโพแทสเซียม' },
-  quantities: { label: 'ปริมาณสาร', labelEn: 'Chemical Quantities', tile: 'Qt', colourStory: 'สีของสารละลายคอปเปอร์แอมมีน' },
-  reactions: { label: 'แก๊ส อัตรา และสมดุล', labelEn: 'Gases, Rates & Equilibrium', tile: 'Rx', colourStory: 'สีเปลวไฟของแบเรียม' },
-  ionic: { label: 'กรด-เบสและเคมีไฟฟ้า', labelEn: 'Acids, Bases & Electrochemistry', tile: 'Io', colourStory: 'สีชมพูของฟีนอล์ฟทาลีน' },
-  organic: { label: 'เคมีอินทรีย์และพอลิเมอร์', labelEn: 'Organic & Polymers', tile: 'Or', colourStory: 'สีเปลวไฟของแคลเซียม' },
+  practice: { label: 'การทำงานแบบนักเคมี', labelEn: 'Chemistry in Practice', tile: 'Pr', tileLabel: 'ปฏิบัติการ', colourStory: 'สีเปลวไฟของโซเดียม' },
+  structure: { label: 'อะตอมและพันธะ', labelEn: 'Atoms & Bonding', tile: 'St', tileLabel: 'โครงสร้าง', colourStory: 'สีเปลวไฟของโพแทสเซียม' },
+  quantities: { label: 'ปริมาณสาร', labelEn: 'Chemical Quantities', tile: 'Qt', tileLabel: 'ปริมาณสาร', colourStory: 'สีของสารละลายคอปเปอร์แอมมีน' },
+  reactions: { label: 'แก๊ส อัตรา และสมดุล', labelEn: 'Gases, Rates & Equilibrium', tile: 'Rx', tileLabel: 'ปฏิกิริยา', colourStory: 'สีเปลวไฟของแบเรียม' },
+  ionic: { label: 'กรด-เบสและเคมีไฟฟ้า', labelEn: 'Acids, Bases & Electrochemistry', tile: 'Io', tileLabel: 'ไอออน', colourStory: 'สีชมพูของฟีนอล์ฟทาลีน' },
+  organic: { label: 'เคมีอินทรีย์และพอลิเมอร์', labelEn: 'Organic & Polymers', tile: 'Or', tileLabel: 'อินทรีย์', colourStory: 'สีเปลวไฟของแคลเซียม' },
 };
 
 export const STRANDS: StrandInfo[] = STRAND_IDS.map((id) => ({ id, ...INFO[id] }));

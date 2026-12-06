@@ -19,6 +19,24 @@ const TOOLS: { href: string; icon: IconName; title: string; text: string }[] = [
   { href: '/quiz', icon: 'quiz', title: 'แบบทดสอบ', text: 'ตรวจคำตอบทันที พร้อมคำอธิบายและลิงก์กลับไปทบทวน' },
 ];
 
+/** Section heading with a one-line intro and a "see all" link that sits beside the heading on wide screens. */
+function SectionHead({ id, title, text, href, linkText }: { id: string; title: string; text: string; href: string; linkText: string }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div>
+        <h2 id={id} className="text-[1.6rem]">
+          {title}
+        </h2>
+        <p className="mt-1 max-w-[62ch] text-muted">{text}</p>
+      </div>
+      <Link href={href} className="group inline-flex items-center gap-1.5 py-1 font-semibold text-accent-ink">
+        <span className="underline-offset-4 group-hover:underline">{linkText}</span>
+        <Icon name="arrow-right" size={18} className="transition-transform group-hover:translate-x-0.5" />
+      </Link>
+    </div>
+  );
+}
+
 /** The pH scale as a reading aid: numbers and words carry the meaning; the colour band only decorates. */
 function PhScale() {
   return (
@@ -94,16 +112,26 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        {chapters.length ? (
-          <ul className="mt-8 grid gap-3 md:grid-cols-2">
+      </section>
+
+      {chapters.length ? (
+        <section className="cie-container pb-14" aria-labelledby="start">
+          <SectionHead
+            id="start"
+            title="เริ่มจากบทแรกก็ได้"
+            text="สี่บทแรกของ ม.4 ปูพื้นที่บทหลังใช้ต่อ ตั้งแต่ความปลอดภัยในแล็บไปจนถึงโมล"
+            href="/lessons"
+            linkText={`ดูบทเรียนทั้ง ${chapters.length} บท`}
+          />
+          <ul className="mt-5 grid gap-3 md:grid-cols-2">
             {chapters.slice(0, 4).map((c) => (
               <li key={c.id}>
                 <ChapterCard chapter={c} />
               </li>
             ))}
           </ul>
-        ) : null}
-      </section>
+        </section>
+      ) : null}
 
       <section className="cie-container pb-14" aria-labelledby="strands">
         <h2 id="strands" className="text-[1.6rem]">เคมีทั้งหมดใน 6 หมวด</h2>
@@ -113,7 +141,13 @@ export default function Home() {
 
       {sims.length ? (
         <section className="cie-container pb-14" aria-labelledby="sims">
-          <h2 id="sims" className="text-[1.6rem]">เครื่องจำลอง</h2>
+          <SectionHead
+            id="sims"
+            title="เครื่องจำลอง"
+            text="ทุกตัวคำนวณจากสมการหรือข้อมูลเคมีจริง ลองปรับค่าแล้วดูตัวเลขและกราฟเปลี่ยนตาม"
+            href="/simulator"
+            linkText={`ดูทั้ง ${allSims.length} ตัว`}
+          />
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {sims.map((s) => (
               <li key={s.id} data-accent={s.strand}>

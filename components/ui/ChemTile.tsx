@@ -36,7 +36,8 @@ export function ChemTile({
     >
       <span className="cie-num absolute left-1.5 top-1 text-[0.62rem] font-semibold leading-none">{number}</span>
       <span className="font-semibold leading-none">{symbol}</span>
-      <span className={clsx('mt-1.5 max-w-[92%] truncate font-medium leading-none', caption)}>{label}</span>
+      {/* Thai tone marks need line height; the label is one short word per strand (taxonomy tileLabel), so it never cuts. */}
+      <span className={clsx('mt-1 whitespace-nowrap font-medium leading-[1.3]', caption)}>{label}</span>
     </span>
   );
 }

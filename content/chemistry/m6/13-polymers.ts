@@ -267,10 +267,6 @@ export const chapter: Chapter = {
       title: 'PLA พลาสติกจากพืช',
       text: 'PLA เป็นพอลิเอสเตอร์เทอร์มอพลาสติกที่ผลิตจากกรดแล็กติก (2-hydroxypropanoic acid) ซึ่งได้จากวัตถุดิบหมุนเวียน กรดแล็กติกมีทั้ง –OH และ –COOH จึงต่อกันเองแบบควบแน่นและเสียน้ำ PLA ย่อยสลายทางชีวภาพได้หรือคงทนได้ ขึ้นกับวิธีผลิต ส่วนนี้ไม่ออกข้อสอบ',
     },
-    {
-      kind: 'text',
-      text: '**ประเทศไทย:** กรมควบคุมมลพิษมี Roadmap การจัดการขยะพลาสติก พ.ศ. 2561–2573 ตั้งเป้านำขยะพลาสติกเป้าหมายกลับมาใช้ประโยชน์ 100% ภายในปี 2570 ถึงปี 2564 การใช้ถุงพลาสติกหูหิ้วลดลง 43% หรือ 148,699 ตัน',
-    },
   ],
 
   formulas: [
@@ -538,7 +534,6 @@ export const chapter: Chapter = {
     { kind: 'web', title: 'A pollution-free planet: Plastic waste', publisher: 'UNEP', url: 'https://www.unep.org/interactives/beat-pollution/#plastic', accessed: '2026-12-06', detail: '19–23 ล้านตันต่อปีลงแหล่งน้ำ' },
     { kind: 'web', title: 'Plastic recycling', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Plastic_recycling', accessed: '2026-12-06', detail: 'รีไซเคิลเชิงกลและเชิงเคมี และขวด PET' },
     { kind: 'web', title: 'Polylactic acid', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Polylactic_acid', accessed: '2026-12-06', detail: 'เสริม: PLA' },
-    { kind: 'web', title: 'สิ้นสุดแผน ระยะที่ 1 ลดใช้ถุงหูหิ้วแบบใช้ครั้งเดียว กว่า 1 แสนตัน เดินหน้าแผน ระยะที่ 2', publisher: 'กรมควบคุมมลพิษ', url: 'https://www.pcd.go.th/pcd_news/28715', accessed: '2026-12-06', detail: 'Roadmap 2561–2573 และถุงพลาสติกลดลง 43%' },
     { kind: 'web', title: 'Making nylon: the "nylon rope trick"', publisher: 'Royal Society of Chemistry, RSC Education', url: 'https://edu.rsc.org/experiments/making-nylon-the-nylon-rope-trick/755.article', accessed: '2026-12-06', detail: 'ปริมาณสาร อันตราย และการกำจัด' },
     { kind: 'web', title: 'Nylon rope trick', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Nylon_rope_trick', accessed: '2026-12-06', detail: 'Stephanie Kwolek' },
     { kind: 'web', title: 'Polyvinyl Alcohol Slime', publisher: 'Leonard Gelfand Center, Carnegie Mellon University', url: 'https://www.cmu.edu/gelfand/k12-educational-resources/polymers/polymer-architecture/polyvinyl-alcohol-slime.html', accessed: '2026-12-06', detail: 'สารละลาย 4% ความปลอดภัย และการทิ้ง' },
