@@ -85,10 +85,8 @@ export default function Polymerization() {
   const lost = v?.byproduct === 'H2O' ? 'H₂O' : v?.byproduct === 'HCl' ? 'HCl' : null;
 
   const summary = v
-    ? `${v.nameEn ?? 'พอลิเมอร์'} แบบ${v.type === 'addition' ? 'เติม' : 'ควบแน่น'} หน่วยซ้ำ ${prettyFormula(v.repeatUnitFormula)} n = ${fmt(n)}${lost ? ` เสีย ${lost} ${fmt(v.byproductCount)} โมเลกุล` : ' ไม่มีโมเลกุลเล็กหลุดออก'}`
-    : r.ok
-      ? ''
-      : r.reasonTh;
+    ? `${v.nameEn ?? 'พอลิเมอร์'} แบบ${v.type === 'addition' ? 'เติม' : 'ควบแน่น'} หน่วยซ้ำ ${prettyFormula(v.repeatUnitFormula)} n = ${fmt(n)}${lost ? ` เสีย ${lost} ${fmt(v.byproductCount)} โมเลกุล` : ' ไม่มีโมเลกุลเล็กหลุดออก'} · โครงสร้าง${STRUCTURE_NOTES[structure].label}`
+    : `${r.ok ? '' : r.reasonTh} · โครงสร้าง${STRUCTURE_NOTES[structure].label}`;
   const readouts: Readout[] = v
     ? [
         { label: 'ประเภท', value: v.type === 'addition' ? 'พอลิเมอร์แบบเติม' : `พอลิเมอร์แบบควบแน่น (${v.link === 'amide' ? 'พอลิเอไมด์' : 'พอลิเอสเตอร์'})`, highlight: true },

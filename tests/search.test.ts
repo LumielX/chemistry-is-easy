@@ -87,3 +87,25 @@ describe('data tables in search (M2 Task 1, PLAN §3.8)', () => {
     expect(searchEntries(index, 'รัศมีไอออน').some((e) => e.kind === 'data' && e.href === '/data#radii')).toBe(true);
   });
 });
+
+describe('closing M2 (Task 30 Step 3, PLAN §3.8): real searches on the real site', () => {
+  // Imported lazily so the fixture-based tests above stay independent of the real content.
+  it('finds real results for the words learners type', async () => {
+    const { allChapters } = await import('@/lib/content/generated/index');
+    const { SIMULATORS } = await import('@/lib/simulators/registry');
+    const real = buildSearchIndex({ registry: createRegistry(allChapters), simulators: SIMULATORS, elements: ELEMENTS, dataTables: DATA_TABLES });
+    const expectations: [string, (e: ReturnType<typeof searchEntries>[number]) => boolean][] = [
+      ['สมดุล', (e) => e.id === 'chapter-m5-09'],
+      ['เลอชาเตอลิเย', (e) => e.kind === 'simulator' && e.id.includes('le-chatelier')],
+      ['เลอชาเตอลิเอ', (e) => e.kind === 'simulator' && e.id.includes('le-chatelier')],
+      ['ไทเทรต', (e) => e.kind === 'simulator' && e.id.includes('titration')],
+      ['ไอโซเมอร์', (e) => e.id === 'chapter-m6-12'],
+      ['ครึ่งชีวิต', (e) => e.kind === 'simulator' && e.id.includes('half-life')],
+      ['pH', (e) => e.id === 'chapter-m5-10'],
+      ['mole', (e) => e.id === 'chapter-m4-04'],
+      ['พอลิเมอร์', (e) => e.id === 'chapter-m6-13'],
+      ['บำบัดน้ำเสีย', (e) => e.kind === 'simulator' && e.id.includes('treatment-plant')],
+    ];
+    for (const [q, want] of expectations) expect(searchEntries(real, q).some(want), q).toBe(true);
+  });
+});

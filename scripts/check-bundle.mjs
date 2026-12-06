@@ -50,3 +50,13 @@ const rows = pages.map((page) => {
 rows.sort((a, b) => a.route.localeCompare(b.route));
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
 for (const r of rows) console.log(`  ${r.route.padEnd(48)} ${kb(r.raw).padStart(8)}  (gzip ${kb(r.gz)})`);
+
+// Budget (PLAN §10, set when M2 closed, DECISIONS D-030): the largest page measured
+// 193 KB gzip (chapter pages); allow about 9% growth before the build fails.
+const BUDGET_GZIP_KB = 210;
+const over = rows.filter((r) => r.gz / 1024 > BUDGET_GZIP_KB);
+if (over.length) {
+  console.error(`check-bundle: ${over.length} page(s) over the ${BUDGET_GZIP_KB} KB gzip budget:\n  ` + over.map((r) => `${r.route} ${kb(r.gz)}`).join('\n  '));
+  process.exit(1);
+}
+console.log(`check-bundle: every page within ${BUDGET_GZIP_KB} KB gzip ✓`);

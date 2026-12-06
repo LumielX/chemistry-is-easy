@@ -3,6 +3,8 @@ import { createLoop, type LoopState } from '@/lib/simulators/loop';
 import { SIMULATORS, getSimulator, getSimulatorsByChapter } from '@/lib/simulators/registry';
 import { LOADABLE_SIMULATOR_IDS } from '@/lib/simulators/loadable';
 import { CHAPTER_IDS } from '@/lib/content/generated/chapter-ids';
+import { readFileSync } from 'node:fs';
+import { allChapters } from '@/lib/content/generated/index';
 
 /** A fake requestAnimationFrame we advance by hand. */
 function fakeFrames() {
@@ -123,5 +125,26 @@ describe('simulator registry', () => {
   });
   it('looks simulators up by chapter', () => {
     for (const s of SIMULATORS) expect(getSimulatorsByChapter(s.chapterId)).toContain(s);
+  });
+});
+
+describe('closing M2 (Task 30): all 29 simulators of PLAN §7.1', () => {
+  const planIds = [...readFileSync('docs/PLAN.md', 'utf8').matchAll(/^\| \d+ \| `([a-z0-9-]+)`/gm)].map((m) => m[1]!);
+  const loader = readFileSync('components/simulators/loader.tsx', 'utf8');
+
+  it('PLAN lists 29 simulators, and each is in the registry, loadable and the loader', () => {
+    expect(planIds).toHaveLength(29);
+    for (const id of planIds) {
+      expect(getSimulator(id), id).toBeDefined();
+      expect(LOADABLE_SIMULATOR_IDS, id).toContain(id);
+      expect(loader.includes(`'${id}': load(`) || loader.includes(`  ${id}: load(`), id).toBe(true);
+    }
+    expect(SIMULATORS).toHaveLength(29);
+  });
+
+  it('every chapter uses at least one simulator, and every simulator is used by its chapter', () => {
+    expect(allChapters).toHaveLength(14);
+    for (const c of allChapters) expect(c.simulators.length, c.id).toBeGreaterThan(0);
+    for (const s of SIMULATORS) expect(allChapters.find((c) => c.id === s.chapterId)?.simulators, s.id).toContain(s.id);
   });
 });

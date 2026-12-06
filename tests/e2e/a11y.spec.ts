@@ -108,3 +108,54 @@ test('after submitting a quiz, focus moves to the result heading, not a live reg
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H2');
   expect(await page.locator('[role="status"][tabindex]').count()).toBe(0);
 });
+
+// Closing M2 (Task 30 Step 2): every simulator works from the keyboard.
+const SIMULATOR_IDS = ['measurement-lab', 'periodic-trends', 'electron-config', 'emission-spectra', 'half-life', 'lewis-builder', 'vsepr-shapes', 'bond-energy', 'mole-calculator', 'empirical-formula', 'solution-prep', 'colligative', 'equation-balancer', 'limiting-reagent', 'gas-laws', 'graham-diffusion', 'collision-model', 'rate-graph', 'le-chatelier', 'ice-table', 'ph-indicator', 'titration', 'buffer', 'galvanic-cell', 'redox-balancer', 'electrolysis', 'iupac-namer', 'polymerization', 'treatment-plant'];
+
+for (const id of SIMULATOR_IDS) {
+  test.describe(`${id} from the keyboard`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(`/simulator/${id}`);
+      await expect(page.locator('section[aria-label^="เครื่องจำลอง"]').first()).toBeVisible();
+    });
+
+    test('Tab reaches every control (a radio group counts once)', async ({ page }) => {
+      const keys = await page.evaluate(() => {
+        const region = document.querySelector('section[aria-label^="เครื่องจำลอง"]')!;
+        const els = [...region.querySelectorAll<HTMLElement>('input, select, textarea, button, a[href], summary, [tabindex]')].filter(
+          (el) => !(el as HTMLButtonElement).disabled && el.tabIndex >= 0 && el.checkVisibility(),
+        );
+        return [...new Set(els.map((el, i) => {
+          const key = el instanceof HTMLInputElement && el.type === 'radio' ? `radio:${el.name}` : `el:${i}`;
+          el.dataset.tabKey = key;
+          return key;
+        }))];
+      });
+      const seen = new Set<string>();
+      await page.locator('body').focus();
+      for (let i = 0; i < keys.length * 2 + 40 && seen.size < keys.length; i++) {
+        await page.keyboard.press('Tab');
+        const k = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.tabKey ?? '');
+        if (k) seen.add(k);
+      }
+      expect(keys.filter((k) => !seen.has(k))).toEqual([]);
+    });
+
+    test('changing a value with the keyboard updates the live summary', async ({ page }) => {
+      const live = page.locator('section[aria-label^="เครื่องจำลอง"] [aria-live="polite"]').first();
+      const before = (await live.textContent()) ?? '';
+      // Presets and choice groups are native radios: the arrow key moves to the next option.
+      const checked = page.locator('section[aria-label^="เครื่องจำลอง"] input[type="radio"]:checked').first();
+      const radio = (await checked.count()) ? checked : page.locator('section[aria-label^="เครื่องจำลอง"] input[type="radio"]').first();
+      const range = page.locator('section[aria-label^="เครื่องจำลอง"] input[type="range"]').first();
+      if (await radio.count()) {
+        await radio.focus();
+        await page.keyboard.press('ArrowRight');
+      } else {
+        await range.focus();
+        await page.keyboard.press('ArrowRight');
+      }
+      await expect.poll(async () => (await live.textContent()) ?? '', { timeout: 3000 }).not.toBe(before);
+    });
+  });
+}
