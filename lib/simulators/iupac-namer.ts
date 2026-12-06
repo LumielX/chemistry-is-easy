@@ -62,4 +62,16 @@ const PUBCHEM_NAME: Record<string, string> = {
   ethanamide: 'acetamide',
 };
 
+/** New chain length with every position moved back onto the chain (a ketone stays off the ends). */
+export function resizeChain(s: OrganicStructure, n: number): OrganicStructure {
+  const clamp = (p: number, lo: number, hi: number) => Math.max(lo, Math.min(p, hi));
+  const next: OrganicStructure = { ...s, chainLength: n, substituents: s.substituents.map((x) => ({ ...x, position: clamp(x.position, 1, n) })) };
+  if (s.multipleBond) {
+    if (n < 2) delete next.multipleBond;
+    else next.multipleBond = { ...s.multipleBond, position: clamp(s.multipleBond.position, 1, n - 1) };
+  }
+  if (s.groupPosition !== undefined) next.groupPosition = s.group === 'ketone' ? clamp(s.groupPosition, 2, Math.max(2, n - 1)) : clamp(s.groupPosition, 1, n);
+  return next;
+}
+
 export const pubchemNameOf = (systematic: string): string | null => PUBCHEM_NAME[systematic] ?? null;

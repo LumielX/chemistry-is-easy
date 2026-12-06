@@ -79,7 +79,7 @@ export default function Polymerization() {
   const [n, setN] = useState(1000);
   const [structure, setStructure] = useState<Structure>('linear');
   const headingId = useId();
-  const ids = pick.filter((m) => m !== NONE);
+  const ids = [...new Set(pick.filter((m) => m !== NONE))];
   const r = polymerize(ids, n);
   const v = r.ok ? r.value : null;
   const lost = v?.byproduct === 'H2O' ? 'H₂O' : v?.byproduct === 'HCl' ? 'HCl' : null;

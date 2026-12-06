@@ -62,7 +62,7 @@ const baseEnds = (m: Monomer) => (m.groups.amine ?? 0) + (m.groups.alcohol ?? 0)
 export function polymerize(monomerIds: string[], n: number): Result<PolymerResult> {
   if (!Number.isInteger(n) || n < MIN_N || n > MAX_N) return fail(`จำนวนหน่วยซ้ำ n ต้องเป็นจำนวนเต็มตั้งแต่ ${MIN_N} ถึง ${MAX_N.toLocaleString('en-US')}`);
   const ms: Monomer[] = [];
-  for (const id of monomerIds) {
+  for (const id of new Set(monomerIds)) {
     const m = MONOMERS.find((x) => x.id === id);
     if (!m) return fail(`ไม่รู้จักมอนอเมอร์ ${id}`);
     ms.push(m);
@@ -87,6 +87,8 @@ export function polymerize(monomerIds: string[], n: number): Result<PolymerResul
     // Condensation: every link joins an acid end (–COOH, –COCl) to an –NH2 or –OH end.
     const pair = ms.length === 2 && ((acidEnds(ms[0]!) === 2 && baseEnds(ms[0]!) === 0 && baseEnds(ms[1]!) === 2 && acidEnds(ms[1]!) === 0) || (acidEnds(ms[1]!) === 2 && baseEnds(ms[1]!) === 0 && baseEnds(ms[0]!) === 2 && acidEnds(ms[0]!) === 0));
     const single = ms.length === 1 && acidEnds(ms[0]!) === 1 && baseEnds(ms[0]!) === 1;
+    const mixed = ms.some((m) => acidEnds(m) === 1 && baseEnds(m) === 1);
+    if (!pair && !single && ms.length === 2 && mixed) return fail('ยังไม่รองรับในเครื่องนี้: การต่อมอนอเมอร์ที่มีสองหมู่ในโมเลกุลเดียวต่างชนิดกัน (เช่น กรดอะมิโนสองชนิด) เครื่องนี้ต่อได้ทีละชนิด');
     if (!pair && !single) {
       return fail(
         ms.length === 1

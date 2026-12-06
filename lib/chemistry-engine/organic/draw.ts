@@ -52,7 +52,8 @@ export function condensedFormula(s: OrganicStructure, principalChain: number[]):
       if (a.role === 'halogen') extras.push(a.el);
       else if (a.el === 'C') extras.push(`(${alkylText(mol, j, c)})`);
       else if (a.el === 'O' && order === 2) tail = `O${tail}`;
-      else if (a.el === 'O' && j === mol.linkO) tail += `O${alkylText(mol, mol.partner[0]!, j)}`;
+      // The O's other carbon: the partner chain, or the main-chain side when the partner is the principal chain.
+      else if (a.el === 'O' && j === mol.linkO) tail += `O${alkylText(mol, neighbours(mol, j).find(({ j: k }) => k !== c)!.j, j)}`;
       else if (a.el === 'O') tail += 'OH';
       else if (a.el === 'N') tail += 'NH₂';
     }

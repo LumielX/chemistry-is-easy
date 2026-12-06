@@ -7,7 +7,7 @@ import { condensedFormula, skeletalPoints } from '@/lib/chemistry-engine/organic
 import { nameStructure } from '@/lib/chemistry-engine/organic/name';
 import { molecularFormula, TERMINAL_GROUPS, type FunctionalGroup, type OrganicStructure, type Substituent } from '@/lib/chemistry-engine/organic/structure';
 import { prettyFormula } from '@/lib/chemistry-engine/formula/pretty';
-import { GROUP_TH, NAMER_PRESETS, SUBSTITUENT_TH, pubchemNameOf } from '@/lib/simulators/iupac-namer';
+import { GROUP_TH, NAMER_PRESETS, SUBSTITUENT_TH, pubchemNameOf, resizeChain } from '@/lib/simulators/iupac-namer';
 import { getSimulator } from '@/lib/simulators/registry';
 import type { Preset, Readout } from '@/lib/simulators/types';
 import { ChoiceGroup } from '../Controls';
@@ -102,7 +102,10 @@ export default function IupacNamer() {
       ]}
       extraControls={
         <div className="grid gap-4">
-          <Slider label="จำนวนคาร์บอนในโซ่หลัก" value={s.chainLength} min={1} max={10} step={1} onChange={(n) => set({ chainLength: n })} />
+          <Slider label="จำนวนคาร์บอนในโซ่หลัก" value={s.chainLength} min={1} max={10} step={1} onChange={(n) => {
+              setPreset(null);
+              setS((x) => resizeChain(x, n));
+            }} />
           <ChoiceGroup<Bond>
             legend="พันธะในโซ่"
             value={bond}
@@ -118,7 +121,7 @@ export default function IupacNamer() {
           )}
           <label className="grid gap-1 text-[0.9rem] font-medium">
             หมู่ฟังก์ชันหลัก
-            <select value={s.group} onChange={(e) => set({ group: e.target.value as FunctionalGroup, groupPosition: 1, groupPartnerLength: 1 })} className={SELECT}>
+            <select value={s.group} onChange={(e) => set({ group: e.target.value as FunctionalGroup, groupPosition: e.target.value === 'ketone' ? 2 : 1, groupPartnerLength: 1 })} className={SELECT}>
               {(Object.keys(GROUP_TH) as FunctionalGroup[]).map((g) => (
                 <option key={g} value={g}>
                   {GROUP_TH[g]}

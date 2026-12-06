@@ -113,7 +113,7 @@ function prefixText(prefixes: Prefix[], withLocants: boolean): string {
       const body = `${MULT[sorted.length] ?? ''}${name}`;
       return withLocants ? `${sorted.join(',')}-${body}` : body;
     })
-    .join('-');
+    .join(withLocants ? '-' : '');
 }
 
 export function nameStructure(s: OrganicStructure): { ok: true; value: NameResult } | { ok: false; reasonTh: string } {
@@ -135,6 +135,9 @@ export function nameStructure(s: OrganicStructure): { ok: true; value: NameResul
     };
     const mainLen = longest(parentSet);
     const partnerLen = mol.partner.length;
+    const oAtEnd = s.groupPosition === 1 || s.groupPosition === s.chainLength;
+    // Equal sides with O in the middle of one: the parent is the straight side and the prefix is branched (propan-2-yloxy).
+    if (partnerLen === mainLen && !oAtEnd) return { ok: false, reasonTh: `${NOT_SUPPORTED}: หมู่แอลคอกซีที่แตกกิ่ง (เช่น propan-2-yloxy)` };
     if (partnerLen > mainLen) {
       const straight = s.substituents.length === 0 && !s.multipleBond && (s.groupPosition === 1 || s.groupPosition === s.chainLength);
       if (!straight) return { ok: false, reasonTh: `${NOT_SUPPORTED}: หมู่แอลคอกซีที่แตกกิ่งหรือมีหมู่แทนที่` };
@@ -258,12 +261,12 @@ export function nameStructure(s: OrganicStructure): { ok: true; value: NameResul
 
   const steps = [
     `โซ่หลักมีคาร์บอน ${L} อะตอม (${stem}-)${anchor !== null ? ' และมีคาร์บอนของหมู่ฟังก์ชันหลัก' : ''}${c.unsatLocant !== null ? ' และมีพันธะคู่หรือพันธะสาม' : ''}`,
-    c.suffixLocant !== null && !terminal
-      ? `นับเลขจากปลายที่ทำให้หมู่ฟังก์ชันหลักได้ตำแหน่งต่ำสุด (${c.suffixLocant})`
-      : c.unsatLocant !== null
-        ? `นับเลขจากปลายที่ทำให้พันธะ${s.multipleBond?.order === 2 ? 'คู่' : 'สาม'}ได้ตำแหน่งต่ำสุด (${c.unsatLocant})`
-        : terminal
-          ? 'คาร์บอนของหมู่ฟังก์ชันหลักเป็นตำแหน่งที่ 1 เสมอ'
+    terminal
+      ? 'คาร์บอนของหมู่ฟังก์ชันหลักเป็นตำแหน่งที่ 1 เสมอ'
+      : c.suffixLocant !== null
+        ? `นับเลขจากปลายที่ทำให้หมู่ฟังก์ชันหลักได้ตำแหน่งต่ำสุด (${c.suffixLocant})`
+        : c.unsatLocant !== null
+          ? `นับเลขจากปลายที่ทำให้พันธะ${s.multipleBond?.order === 2 ? 'คู่' : 'สาม'}ได้ตำแหน่งต่ำสุด (${c.unsatLocant})`
           : 'นับเลขจากปลายที่ทำให้หมู่แทนที่ได้ตำแหน่งต่ำสุด',
     c.prefixes.length ? `หมู่แทนที่: ${prefixText(c.prefixes, true)} (เรียงตามตัวอักษร ไม่นับ di-, tri-, tetra-)` : 'ไม่มีหมู่แทนที่',
     `ชื่อ: ${name}`,

@@ -98,7 +98,7 @@ export const SCENARIOS: readonly Scenario[] = [
     acidMolPerL: 0.005,
     metals: [
       { id: 'Ni', mgPerL: 30 },
-      { id: 'Fe3', mgPerL: 40 },
+      { id: 'Fe3', mgPerL: 15 },
     ],
     pHMin: 6,
     pHMax: 9,

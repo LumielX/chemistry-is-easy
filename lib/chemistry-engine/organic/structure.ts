@@ -143,8 +143,10 @@ export function validateStructure(s: OrganicStructure): Result<OrganicStructure>
     if (g === 'ketone' && (gp === 1 || gp === n)) return fail('คีโตนต้องอยู่ที่คาร์บอนกลางโซ่ ถ้าอยู่ปลายโซ่จะเป็นแอลดีไฮด์');
     if (g === 'ketone' && n < 3) return fail('คีโตนต้องมีคาร์บอนอย่างน้อย 3 อะตอม');
     if ((g === 'alcohol' || g === 'amine' || g === 'ether') && s.multipleBond && (gp === s.multipleBond.position || gp === s.multipleBond.position + 1))
-      return fail(`${NOT_SUPPORTED}: หมู่ OH, NH₂ หรือ O ต่อกับคาร์บอนของพันธะคู่หรือพันธะสามโดยตรง (เช่น อีนอล) ไม่เสถียร`);
+      return fail(`${NOT_SUPPORTED}: หมู่ OH, NH₂ หรือ O ที่ต่อกับคาร์บอนของพันธะคู่หรือพันธะสามโดยตรง`);
   }
+  // An aldehyde C1 with C=C would have no H: that is a ketene (C=C=O), not –CHO.
+  if (g === 'aldehyde' && s.multipleBond?.position === 1) return fail(`${NOT_SUPPORTED}: พันธะคู่หรือพันธะสามที่คาร์บอนตำแหน่งที่ 1 ของแอลดีไฮด์ (C1 จะไม่มี H จึงไม่ใช่หมู่ –CHO)`);
   if (g === 'ether' || g === 'ester') {
     const m = s.groupPartnerLength ?? 0;
     if (!Number.isInteger(m) || m < 1 || m > MAX_PARTNER) return fail(`ส่วนที่ต่อกับออกซิเจนต้องมี 1–${MAX_PARTNER} คาร์บอน`);

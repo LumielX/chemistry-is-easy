@@ -78,7 +78,10 @@ export default function TreatmentPlant() {
       ]}
       extraControls={
         <div className="grid gap-4">
-          <ChoiceGroup<ReagentId> legend="เบสที่ใช้" value={reagentId} options={REAGENTS.map((r) => ({ id: r.id, label: r.formula === 'NaOH' ? 'NaOH' : 'Ca(OH)₂' }))} onChange={(id) => setReagentId(id)} />
+          <ChoiceGroup<ReagentId> legend="เบสที่ใช้" value={reagentId} options={REAGENTS.map((r) => ({ id: r.id, label: r.formula === 'NaOH' ? 'NaOH' : 'Ca(OH)₂' }))} onChange={(id) => {
+              setReagentId(id);
+              setMassG((m) => Math.min(m, massMax(s, id)));
+            }} />
           <Slider label="pH เป้าหมาย (ใช้คำนวณ)" value={targetPH} min={6} max={10} step={0.1} decimals={1} onChange={setTargetPH} />
           <Slider label={`มวล ${reagent.formula === 'NaOH' ? 'NaOH' : 'Ca(OH)₂'} ที่จะเติม`} value={Math.min(massG, max)} min={0} max={max} step={1} unit="g" onChange={setMassG} />
           <div className="flex flex-wrap gap-2">
@@ -112,7 +115,7 @@ export default function TreatmentPlant() {
         </Step>
         <Step n={3} title={DESIGN_STEPS[2]!.title}>
           <p className="text-[0.92rem]">
-            {dose.ok ? `ทำให้ pH เป็น ${targetPH.toFixed(1)} ต้องใช้ ${reagent.formula === 'NaOH' ? 'NaOH' : 'Ca(OH)₂'} ${g(dose.value.massG)} g (${dose.value.mol.toLocaleString('en-US', { maximumFractionDigits: 2 })} mol) ราคา ${baht(dose.value.cost)} บาท` : dose.reasonTh}
+            {dose.ok ? `ทำให้น้ำเสียเริ่มต้น (ก่อนเติมสารใด ๆ) มี pH ${targetPH.toFixed(1)} ต้องใช้ ${reagent.formula === 'NaOH' ? 'NaOH' : 'Ca(OH)₂'} ${g(dose.value.massG)} g (${dose.value.mol.toLocaleString('en-US', { maximumFractionDigits: 2 })} mol) ราคา ${baht(dose.value.cost)} บาท` : dose.reasonTh}
           </p>
           <p className="text-[0.92rem] text-muted">ช่วง pH ใกล้ 7 ค่า pH เปลี่ยนเร็วมากเหมือนช่วงชันของกราฟการไทเทรต (บทที่ 10) เติมต่างจากที่คำนวณเพียงเล็กน้อยก็ทำให้ pH ต่างไปมาก</p>
           {stoich.ok && (

@@ -45,7 +45,7 @@ export const monomerById = (id: string) => MONOMERS.find((m) => m.id === id);
 
 /** Repeat unit as plain text with bond marks, e.g. "CO(CH2)4CO-NH(CH2)6NH". */
 export function repeatUnitText(ids: string[], r: PolymerResult): string {
-  const ms = ids.map((id) => monomerById(id)!);
+  const ms = [...new Set(ids)].map((id) => monomerById(id)!);
   if (r.type === 'addition') return ADDITION_UNIT[ms[0]!.id] ?? ms[0]!.formula;
   if (ms.length === 1) return SELF_UNIT[ms[0]!.id] ?? ms[0]!.formula;
   const acid = ms.find((m) => (m.groups.acid ?? 0) + (m.groups.acylChloride ?? 0) === 2)!;
@@ -59,8 +59,9 @@ export const pretty = (s: string) => s.replace(/([A-Za-z)])(\d+)/g, (_m, a: stri
 
 /** The polymerisation equation as display text, e.g. "n CH₂=CH₂ → [–CH₂–CH₂–]ₙ". */
 export function equationText(ids: string[], r: PolymerResult): string {
-  const left = ids.map((id) => `n ${pretty(monomerById(id)!.display).replace(/–/g, '-')}`).join(' + ');
-  const per = r.byproductCount && r.type === 'condensation' ? (ids.length === 2 ? '2n' : 'n') : '';
+  const unique = [...new Set(ids)];
+  const left = unique.map((id) => `n ${pretty(monomerById(id)!.display).replace(/–/g, '-')}`).join(' + ');
+  const per = r.byproductCount && r.type === 'condensation' ? (unique.length === 2 ? '2n' : 'n') : '';
   const lost = r.byproduct ? ` + ${per} ${r.byproduct === 'H2O' ? 'H₂O' : 'HCl'}` : '';
   return `${left} → [–${pretty(repeatUnitText(ids, r))}–]ₙ${lost}`;
 }
