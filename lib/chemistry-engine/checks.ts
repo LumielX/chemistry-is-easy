@@ -31,6 +31,8 @@ import { averageRate } from './rate';
 import { oxidationStates } from './oxidation';
 import { cellPotential } from './cell';
 import { polymerize } from './polymer';
+import { neutralizerDose } from './treatment';
+import { SCENARIOS } from './data/treatment-scenarios';
 import { molecularFormula as organicFormula, parseStructureSpec, validateStructure } from './organic/structure';
 import { solvePH, type AcidBaseKind, type AcidBaseSpecies } from './acid-base';
 import { combineK, reactionQuotient, solveEquilibrium } from './equilibrium';
@@ -288,6 +290,14 @@ export const CHECKS: Record<string, CheckFn> = {
     const r = polymerize(str(a, 'monomers').split('+'), num(a, 'n'));
     if (!r.ok) throw new Error(r.reasonTh);
     return r.value.molarMass;
+  },
+  /** Grams of base to bring a treatment scenario to a pH (D-029). args: scenario, reagent (NaOH | CaOH2), pH. */
+  neutralizerMass: (a) => {
+    const s = SCENARIOS.find((x) => x.id === str(a, 'scenario'));
+    if (!s) throw new Error(`check arg "scenario": ${str(a, 'scenario')}`);
+    const r = neutralizerDose(s, str(a, 'reagent'), num(a, 'pH'));
+    if (!r.ok) throw new Error(r.reasonTh);
+    return r.value.massG;
   },
   /** Small molecules lost for n repeat units, counted per repeat unit (D-028). args: monomers, n. */
   byproductCount: (a) => {
