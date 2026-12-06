@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageBackdrop } from '@/components/layout/PageBackdrop';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SimulatorEmbed } from '@/components/simulators/SimulatorEmbed';
@@ -22,7 +23,8 @@ export default async function SimulatorPage({ params }: { params: Promise<{ id: 
   const chapter = getChapterById(sim.chapterId);
 
   return (
-    <div className="cie-container py-8" data-accent={sim.strand}>
+    <div className="cie-container relative isolate py-8" data-accent={sim.strand}>
+      <PageBackdrop />
       <nav aria-label="เส้นทาง" className="text-[0.9rem] text-muted">
         <Link href="/simulator" className="hover:text-text">เครื่องจำลอง</Link>
         {chapter ? (

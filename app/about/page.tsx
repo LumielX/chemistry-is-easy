@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageBackdrop } from '@/components/layout/PageBackdrop';
 import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'เกี่ยวกับเว็บ', description: 'Chemistry is Easy จัดทำโดย Narawit Luekhajon · ลิขสิทธิ์และแหล่งข้อมูล' };
@@ -15,7 +16,8 @@ const LIBS: [string, string, string][] = [
 
 export default function AboutPage() {
   return (
-    <div className="cie-container py-10">
+    <div className="cie-container relative isolate py-10">
+      <PageBackdrop />
       <div className="max-w-[70ch]">
         <h1 className="text-[2rem]">เกี่ยวกับ Chemistry is Easy</h1>
         <p className="mt-1 text-muted">จัดทำโดย Narawit Luekhajon</p>

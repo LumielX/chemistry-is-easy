@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageBackdrop } from '@/components/layout/PageBackdrop';
 import Link from 'next/link';
 import { ChapterCard } from '@/components/learning/ChapterCard';
 import { getChaptersByGrade } from '@/lib/content/registry';
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 export default function LessonsIndex() {
   return (
-    <div className="cie-container py-10">
+    <div className="cie-container relative isolate py-10">
+      <PageBackdrop />
       <h1 className="text-[2rem]">บทเรียน</h1>
       <p className="mt-2 max-w-[65ch] text-muted">
         14 บทตามขอบเขตหนังสือเรียนรายวิชาเพิ่มเติมเคมี เล่ม 1–6 ของ สสวท. (หลักสูตรฉบับปรับปรุง พ.ศ. 2560) เนื้อหาเขียนขึ้นใหม่ทั้งหมด

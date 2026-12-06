@@ -3,6 +3,7 @@
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
+import { STAGE_ICON } from './stage-icons';
 import { STAGES, selectStages, useProgress, type Stage } from '@/lib/progress/store';
 
 /**
@@ -31,20 +32,21 @@ export function StageNav({ chapterId }: { chapterId: string }) {
 
   return (
     <nav aria-label="ขั้นตอนการเรียนในบทนี้" className="sticky top-[var(--header-h)] z-30 border-b border-line bg-bg/95 backdrop-blur">
-      <ol className="cie-container flex gap-1 overflow-x-auto py-2">
+      <ol className="cie-container flex items-center gap-0.5 overflow-x-auto py-2">
         {STAGES.map((s, i) => {
           const isDone = done.includes(s.id);
           return (
-            <li key={s.id} className="shrink-0">
+            <li key={s.id} className="flex shrink-0 items-center gap-0.5">
+              {i > 0 ? <Icon name="chevron-right" size={14} className="text-faint" /> : null}
               <a
                 href={`#${s.id}`}
                 aria-current={current === s.id ? 'step' : undefined}
                 className={clsx(
-                  'flex min-h-10 items-center gap-1.5 rounded-sm px-3 text-[0.9rem] font-medium',
-                  current === s.id ? 'bg-accent-soft text-accent-ink' : 'text-muted hover:bg-surface-2 hover:text-text',
+                  'flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[0.9rem] font-medium transition-colors duration-200',
+                  current === s.id ? 'bg-accent text-on-accent shadow-sm' : 'text-muted hover:bg-surface-2 hover:text-text',
                 )}
               >
-                {isDone ? <Icon name="check" size={16} strokeWidth={2.2} className="text-ok" /> : <span className="cie-num text-[0.8rem]" aria-hidden="true">{i + 1}</span>}
+                {isDone ? <Icon name="check" size={16} strokeWidth={2.2} className={current === s.id ? '' : 'text-ok'} /> : <Icon name={STAGE_ICON[s.id]} size={16} />}
                 {s.label}
                 {isDone ? <span className="sr-only">(เสร็จแล้ว)</span> : null}
               </a>

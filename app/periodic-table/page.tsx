@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageBackdrop } from '@/components/layout/PageBackdrop';
 import { PeriodicTable } from '@/components/chem/PeriodicTable';
 import { SOURCES } from '@/lib/chemistry-engine/data/elements';
 
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
 
 export default function PeriodicTablePage() {
   return (
-    <div className="cie-container py-10">
+    <div className="cie-container relative isolate py-10">
+      <PageBackdrop />
       <h1 className="text-[2rem]">ตารางธาตุ</h1>
       <p className="mt-2 max-w-[65ch] text-muted">
         กดที่ธาตุเพื่อดูสมบัติ หรือเลือกดูแนวโน้มเป็นแผนที่สี ใช้ปุ่มลูกศรเลื่อนไปธาตุข้างเคียงได้ ธาตุที่ไม่มีข้อมูลจะแสดงว่าไม่มีข้อมูล ไม่ใช้ค่าประมาณ

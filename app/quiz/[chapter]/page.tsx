@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageBackdrop } from '@/components/layout/PageBackdrop';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { QuizRunner } from '@/components/quiz/QuizRunner';
@@ -34,7 +35,8 @@ export default async function ChapterQuiz({ params }: { params: Promise<{ chapte
   const questions = prepareQuiz(c.quiz, { equations }).map((q) => (q.anchor ? { ...q, anchor: `${lesson}#${q.anchor}` } : q));
 
   return (
-    <div className="cie-container max-w-3xl py-10" data-accent={c.strand}>
+    <div className="cie-container relative isolate max-w-3xl py-10" data-accent={c.strand}>
+      <PageBackdrop />
       <nav aria-label="เส้นทาง" className="text-[0.9rem] text-muted">
         <Link href="/quiz" className="hover:text-text">แบบทดสอบ</Link> /{' '}
         <Link href={lesson} className="hover:text-text">บทที่ {c.number}</Link>

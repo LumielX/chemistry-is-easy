@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageBackdrop } from '@/components/layout/PageBackdrop';
 import Link from 'next/link';
 import { FormulaCard } from '@/components/learning/FormulaCard';
 import { chapterHref, getAllChapters } from '@/lib/content/registry';
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 export default function FormulasPage() {
   const chapters = getAllChapters().filter((c) => c.formulas.length > 0);
   return (
-    <div className="cie-container py-10">
+    <div className="cie-container relative isolate py-10">
+      <PageBackdrop />
       <h1 className="text-[2rem]">รวมสูตร</h1>
       <p className="mt-2 max-w-[65ch] text-muted">ทุกสูตรบอกความหมายและหน่วยของตัวแปรครบ และเงื่อนไขที่สูตรใช้ได้ กดชื่อบทเพื่อกลับไปอ่านที่มาของสูตร</p>
       {chapters.length ? (

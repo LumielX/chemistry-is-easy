@@ -7,7 +7,25 @@
   to { opacity: 1; transform: none; }
 }
 
-.cie-enter { animation: cie-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* The one authored moment (home hero): a drop of phenolphthalein meets base and the pink spreads. */
+@keyframes cie-bloom {
+  from { opacity: 0; transform: scale(0.3); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Molecules in the hero drift a few pixels, like particles in a solution. */
+@keyframes cie-drift {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(6px, -10px, 0) rotate(8deg); }
+}
+
+/* A list that appears as a list: each item waits var(--d). */
+.cie-enter { animation: cie-fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0ms); }
+.cie-bloom { animation: cie-bloom 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+.cie-drift { animation: cie-drift var(--dur, 13s) ease-in-out var(--d, 0s) infinite alternate; }
+.cie-lift { transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease; }
+.cie-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
 .cie-press { transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease; }
 .cie-press:active { transform: translateY(1px); }
 

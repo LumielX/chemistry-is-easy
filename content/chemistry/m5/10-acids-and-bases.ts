@@ -15,7 +15,7 @@ export const chapter: Chapter = {
   title: 'กรด-เบส',
   titleEn: 'Acids and Bases',
   tagline: 'กรดและเบสคืออะไรตามแต่ละทฤษฎี วัดความเป็นกรดด้วย pH อย่างไร และการไทเทรตกับบัฟเฟอร์ทำงานอย่างไร',
-  strand: 'reactions',
+  strand: 'ionic',
   estimatedMinutes: 220,
   difficulty: 3,
   objectives: [

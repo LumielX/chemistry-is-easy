@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageBackdrop } from '@/components/layout/PageBackdrop';
 import Link from 'next/link';
 import { CONSTANTS, SOURCES as CONSTANT_SOURCES } from '@/lib/chemistry-engine/data/constants';
 import { ELEMENTS, SOURCES as ELEMENT_SOURCES } from '@/lib/chemistry-engine/data/elements';
@@ -51,7 +52,8 @@ function Sources({ list }: { list: DataSource[] }) {
 export default function DataPage() {
   const constants = Object.entries(CONSTANTS);
   return (
-    <div className="cie-container py-10">
+    <div className="cie-container relative isolate py-10">
+      <PageBackdrop />
       <h1 className="text-[2rem]">ข้อมูลอ้างอิง</h1>
       <p className="mt-2 max-w-[65ch] text-muted">
         ค่าที่เว็บนี้ใช้คำนวณทั้งหมด พร้อมแหล่งที่มา ตารางศักย์ไฟฟ้ามาตรฐานและค่าคงที่การแตกตัวของกรดและเบสจะเพิ่มพร้อมบทที่ใช้

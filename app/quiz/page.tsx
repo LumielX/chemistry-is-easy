@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageBackdrop } from '@/components/layout/PageBackdrop';
 import Link from 'next/link';
 import { BestScore } from '@/components/quiz/BestScore';
 import { getAllChapters, quizHref } from '@/lib/content/registry';
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 export default function QuizIndex() {
   const chapters = getAllChapters();
   return (
-    <div className="cie-container py-10">
+    <div className="cie-container relative isolate py-10">
+      <PageBackdrop />
       <h1 className="text-[2rem]">แบบทดสอบ</h1>
       <p className="mt-2 max-w-[65ch] text-muted">
         แบบทดสอบรายบทมีหลายรูปแบบ ทั้งเลือกตอบ ถูกหรือผิด คำนวณ เลือกหลายข้อ และหลายขั้นตอน ระบบตรวจให้ทันที ส่วนข้ออธิบายให้เทียบกับคำตอบตัวอย่าง และไม่นับคะแนน

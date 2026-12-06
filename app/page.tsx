@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { ChapterCard } from '@/components/learning/ChapterCard';
 import { ContinueLearning } from '@/components/home/ContinueLearning';
+import { HeroBackdrop } from '@/components/home/HeroBackdrop';
+import { LearningPath } from '@/components/home/LearningPath';
+import { StatTiles } from '@/components/home/StatTiles';
+import { StrandGrid } from '@/components/home/StrandGrid';
 import { ButtonLink } from '@/components/ui/Button';
 import { CardLink } from '@/components/ui/Card';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -18,7 +22,7 @@ const TOOLS: { href: string; icon: IconName; title: string; text: string }[] = [
 /** The pH scale as a reading aid: numbers and words carry the meaning; the colour band only decorates. */
 function PhScale() {
   return (
-    <figure className="mt-10 max-w-xl" aria-label="สเกล pH ตั้งแต่ 0 ถึง 14: ต่ำกว่า 7 เป็นกรด 7 เป็นกลาง สูงกว่า 7 เป็นเบส ที่ 25 องศาเซลเซียส">
+    <figure className="cie-enter mt-8 max-w-xl" style={{ ['--d' as string]: '560ms' }} aria-label="สเกล pH ตั้งแต่ 0 ถึง 14: ต่ำกว่า 7 เป็นกรด 7 เป็นกลาง สูงกว่า 7 เป็นเบส ที่ 25 องศาเซลเซียส">
       <div aria-hidden="true" className="h-3 rounded-full" style={{ background: 'linear-gradient(to right, var(--strand-organic), var(--strand-practice), var(--strand-reactions), var(--secondary), var(--strand-quantities), var(--strand-structure))' }} />
       <div aria-hidden="true" className="cie-num mt-1 flex justify-between text-[0.75rem] text-muted">
         {Array.from({ length: 15 }, (_, i) => (
@@ -36,18 +40,26 @@ function PhScale() {
 
 export default function Home() {
   const chapters = getAllChapters();
-  const sims = getAllSimulators().slice(0, 4);
+  const allSims = getAllSimulators();
+  const sims = allSims.slice(0, 4);
+  const stats = [
+    { value: chapters.length, label: 'บทเรียน', symbol: 'Ch' },
+    { value: allSims.length, label: 'เครื่องจำลอง', symbol: 'Sm' },
+    { value: chapters.reduce((t, c) => t + c.quiz.length + c.practice.length, 0), label: 'ข้อสอบและโจทย์', symbol: 'Qz' },
+    { value: chapters.reduce((t, c) => t + c.formulas.length, 0), label: 'สูตรพร้อมคำอธิบาย', symbol: 'Fx' },
+  ];
   return (
     <>
-      <section className="border-b border-line bg-surface" data-accent="ionic">
-        <div className="cie-container py-14 sm:py-20">
-          <h1 className="max-w-[16ch] text-[clamp(2.2rem,6vw,3.6rem)] leading-[1.15]">
+      <section className="relative isolate overflow-hidden border-b border-line bg-surface" data-accent="ionic">
+        <HeroBackdrop />
+        <div className="cie-container relative py-14 sm:py-20">
+          <h1 className="cie-enter max-w-[16ch] text-[clamp(2.2rem,6vw,3.6rem)] leading-[1.15]">
             เคมีที่เข้าใจได้ <span className="text-accent-ink">จากการลองเอง</span>
           </h1>
-          <p className="mt-4 max-w-[58ch] text-[1.08rem] text-muted">
+          <p className="cie-enter mt-4 max-w-[58ch] text-[1.08rem] text-muted" style={{ ['--d' as string]: '80ms' }}>
             เคมี ม.4–ม.6 ครบ 14 บทตามขอบเขตหลักสูตร สสวท. ทุกบทมีเครื่องจำลองที่คำนวณจริง ปรับค่าแล้วเห็นผลทันที และแบบทดสอบพร้อมเฉลย ไม่ต้องสมัคร ไม่ต้องล็อกอิน
           </p>
-          <div className="mt-7 flex flex-wrap gap-2">
+          <div className="cie-enter mt-7 flex flex-wrap gap-2" style={{ ['--d' as string]: '160ms' }}>
             <ButtonLink href="/lessons" size="lg" iconEnd="arrow-right">
               เริ่มเรียน
             </ButtonLink>
@@ -58,11 +70,18 @@ export default function Home() {
           <div className="mt-6 max-w-md">
             <ContinueLearning chapters={chapters.map((c) => ({ id: c.id, title: c.title, number: c.number, href: chapterHref(c) }))} />
           </div>
+          <StatTiles stats={stats} />
           <PhScale />
         </div>
       </section>
 
-      <section className="cie-container py-14" aria-labelledby="grades">
+      <section className="cie-container py-14" aria-labelledby="path">
+        <h2 id="path" className="text-[1.6rem]">ทุกบทเรียนตามเส้นทางเดียวกัน</h2>
+        <p className="mt-1 max-w-[62ch] text-muted">หกขั้นจากอ่านเข้าใจไปจนตรวจว่าเข้าใจจริง จึงรู้เสมอว่าอยู่ตรงไหนของบทและเหลืออะไรอีก</p>
+        <LearningPath />
+      </section>
+
+      <section className="cie-container pb-14" aria-labelledby="grades">
         <h2 id="grades" className="text-[1.6rem]">เลือกชั้นเรียน</h2>
         <ul className="mt-5 grid gap-3 md:grid-cols-3">
           {GRADES.map((g) => (
@@ -84,6 +103,12 @@ export default function Home() {
             ))}
           </ul>
         ) : null}
+      </section>
+
+      <section className="cie-container pb-14" aria-labelledby="strands">
+        <h2 id="strands" className="text-[1.6rem]">เคมีทั้งหมดใน 6 หมวด</h2>
+        <p className="mt-1 max-w-[62ch] text-muted">แต่ละหมวดมีสีประจำตัวที่ใช้ทั้งเว็บ ทั้งในป้ายบทเรียน เครื่องจำลอง และแบบทดสอบ</p>
+        <StrandGrid chapters={chapters} />
       </section>
 
       {sims.length ? (
@@ -110,7 +135,7 @@ export default function Home() {
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {TOOLS.map((t) => (
             <li key={t.href}>
-              <Link href={t.href} className="cie-press flex h-full gap-3 rounded-md border border-line bg-surface p-4 hover:border-line-strong">
+              <Link href={t.href} className="cie-lift flex h-full gap-3 rounded-md border border-line bg-surface p-4">
                 <Icon name={t.icon} className="mt-0.5 shrink-0 text-accent-ink" />
                 <span>
                   <span className="block font-semibold">{t.title}</span>

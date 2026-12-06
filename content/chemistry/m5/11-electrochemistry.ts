@@ -14,7 +14,7 @@ export const chapter: Chapter = {
   title: 'เคมีไฟฟ้า',
   titleEn: 'Electrochemistry',
   tagline: 'ปฏิกิริยาที่มีการถ่ายโอนอิเล็กตรอนให้ไฟฟ้าได้อย่างไร และไฟฟ้าทำให้เกิดปฏิกิริยาเคมีได้อย่างไร',
-  strand: 'reactions',
+  strand: 'ionic',
   estimatedMinutes: 210,
   difficulty: 3,
   objectives: [
