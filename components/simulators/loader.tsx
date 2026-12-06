@@ -49,9 +49,16 @@ export function hasSimulator(id: string): boolean {
   return id in LOADERS;
 }
 
+/**
+ * Space kept for a simulator while its chunk loads and after, so the content below does not jump
+ * (CLS). Measured at M5: the shortest simulator is about 860 px tall below 1024 px wide and about
+ * 600 px above; 700 px keeps the content below the fold of a 940 px desktop screen.
+ */
+const RESERVE = 'min-h-[860px] lg:min-h-[700px]';
+
 /** The simulator as an element (not a component value), so callers never pick a component during render. */
 export function renderSimulator(id: string): ReactElement | null {
   const C = (LOADERS as Record<string, ComponentType>)[id];
-  return C ? createElement(C) : null;
+  return C ? createElement('div', { className: RESERVE }, createElement(C)) : null;
 }
 

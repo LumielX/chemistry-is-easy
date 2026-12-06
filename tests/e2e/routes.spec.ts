@@ -100,3 +100,26 @@ test('with reduced motion, animated simulators show a still picture', async ({ p
     expect(a === b, id).toBe(true);
   }
 });
+
+// M5: Lighthouse on the live site found CLS 0.137 on /simulator/collision-model (desktop): the content
+// below jumped when the simulator chunk replaced its short skeleton. Every simulator page must stay < 0.1.
+test('simulator pages do not shift while the simulator loads (CLS < 0.1)', async ({ page, request }) => {
+  test.setTimeout(240_000);
+  const paths = (await sitemapPaths(request)).filter((p) => p.startsWith('/simulator/'));
+  const worst: string[] = [];
+  // Registered once: it runs on every navigation, so each page starts again from 0.
+  await page.addInitScript(() => {
+    (window as unknown as { __cls: number }).__cls = 0;
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => { const s = e as unknown as { value: number; hadRecentInput: boolean }; if (!s.hadRecentInput) (window as unknown as { __cls: number }).__cls += s.value; })).observe({ type: 'layout-shift', buffered: true });
+  });
+  for (const [w, h] of [[1350, 940], [412, 823]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const p of paths) {
+      await page.goto(p, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+      if (cls >= 0.1) worst.push(`${w}px ${p} ${cls.toFixed(3)}`);
+    }
+  }
+  expect(worst).toEqual([]);
+});

@@ -1,6 +1,6 @@
 # STATUS.md — สถานะงาน
 
-อัปเดตล่าสุด: 2026-12-06 · ขั้นปัจจุบัน: **M4 เตรียมเสร็จ รอเจ้าของงานเชื่อม Vercel** (ขั้นตอนใน `docs/DEPLOY.md`) · ถัดไป M5 วัด Lighthouse บน URL จริง (แผน: `docs/superpowers/plans/2026-12-01-m1-core-and-chapter-1.md`)
+อัปเดตล่าสุด: 2026-12-06 · ขั้นปัจจุบัน: **M5 วัด Lighthouse บน https://chemistry-is-easy.vercel.app แล้ว** · แก้ CLS ของหน้าเครื่องจำลองแล้ว รอ push เพื่อวัดซ้ำ (แผน: `docs/superpowers/plans/2026-12-01-m1-core-and-chapter-1.md`)
 
 ## ขั้นงาน
 
@@ -11,8 +11,8 @@
 | M1b บทที่ 1 ครบ | ✅ Task 15–16 เสร็จ 2026-12-02 · push ขึ้น origin แล้ว (2026-12-02) · **รอเจ้าของงานตรวจ** |
 | M2 บทที่ 2–14 | ✅ Task 1–30 เสร็จ 2026-12-06 · จุดตรวจ ม.4 ม.5 ม.6 แก้ครบ · 14 บท เครื่องจำลอง 29/29 · จุดตรวจ ม.4 ✅ แก้ครบ · จุดตรวจ ม.5 ✅ แก้ครบ |
 | M3 ตรวจภาพรวม + README | ✅ 2026-12-06 (ดูด้านล่าง) |
-| M4 เตรียม deploy | ⏸ เตรียมเสร็จ 2026-12-06 · รอเจ้าของงาน login Vercel และ import repo (`docs/DEPLOY.md`) |
-| M5 วัด Lighthouse บน URL จริง | ⏳ |
+| M4 เตรียม deploy | ✅ 2026-12-06 · เจ้าของงานเชื่อม Vercel แล้ว: https://chemistry-is-easy.vercel.app |
+| M5 วัด Lighthouse บน URL จริง | 🔄 วัดแล้ว 2026-12-06 · แก้ CLS ของเครื่องจำลองแล้ว รอ deploy แล้ววัดซ้ำ (ดูด้านล่าง) |
 
 ## บทเรียน
 
@@ -68,6 +68,23 @@
 | 27 | iupac-namer | 12 | ✅ |
 | 28 | polymerization | 13 | ✅ |
 | 29 | treatment-plant | 14 | ✅ |
+
+## M5 Lighthouse บน URL จริง (2026-12-06)
+
+เว็บ: https://chemistry-is-easy.vercel.app (deploy จาก commit 6c4c164) · ทุกหน้าใน sitemap 71 หน้าตอบ 200 · หน้าไม่มีอยู่ตอบ 404 · มี HSTS (Vercel) และ security headers ของเรา
+
+วัดด้วย PageSpeed Insights (Lighthouse 13.6.0 · มือถือ: Moto G Power จำลองบน Slow 4G · เดสก์ท็อป) ผ่านหน้าเว็บ pagespeed.web.dev เพราะ API แบบไม่มีคีย์ได้โควตา 0
+
+| หน้า | มือถือ: Perf / A11y / BP / SEO | มือถือ: FCP · LCP · TBT · CLS | เดสก์ท็อป: Perf / A11y / BP / SEO | เดสก์ท็อป: FCP · LCP · TBT · CLS |
+| --- | --- | --- | --- | --- |
+| `/` | 100 / 100 / 100 / 100 | 0.9 s · 0.9 s · 0 ms · 0 | 100 / 100 / 100 / 100 | 0.2 s · 0.2 s · 40 ms · 0 |
+| `/lessons/m5/acids-and-bases` | 95 / 100 / 100 / 100 | 1.1 s · 1.1 s · 250 ms · 0 | 100 / 100 / 100 / 100 | 0.3 s · 0.3 s · 0 ms · 0 |
+| `/simulator/collision-model` | 100 / 100 / 100 / 100 | 0.9 s · 0.9 s · 20 ms · 0.025 | 95 / 100 / 100 / 100 | 0.2 s · 0.2 s · 30 ms · **0.137** |
+
+- **CLS 0.137 (เกินเกณฑ์ 0.1):** skeleton ของเครื่องจำลองสูงราว 340 px แต่เครื่องจำลองจริงสูง 601–1,772 px (เดสก์ท็อป) เนื้อหาด้านล่างจึงถูกดันลงเมื่อโหลดเสร็จ · เทสต์ Playwright ใหม่วัดได้ 0.130 ที่ collision-model และ 0.118–0.145 ที่ half-life, rate-graph บน build เดิม · แก้: กล่องเครื่องจำลองจองความสูงขั้นต่ำ 860 px (จอแคบกว่า 1024 px) และ 700 px (จอกว้าง) จากความสูงจริงที่วัดทั้ง 29 ตัว · หลังแก้ทุกหน้าเครื่องจำลองต่ำกว่า 0.1 ทั้ง 1350 และ 412 px (เทสต์ถาวรใน routes.spec)
+- TBT 250 ms ของหน้าบทเรียนบนมือถือยังอยู่ในเกณฑ์ (คะแนน 95) มาจากการ hydrate หน้ายาวที่มีสมการจำนวนมาก · ยังไม่แก้
+- Lighthouse แนะนำ (ไม่กระทบคะแนน): ลด JavaScript ที่ไม่ได้ใช้ประมาณ 29 KiB และ legacy JavaScript 14 KiB · ยังไม่มีข้อมูลผู้ใช้จริง (CrUX)
+- ต้องวัด collision-model บนเดสก์ท็อปซ้ำหลัง push ครั้งถัดไป (push = deploy อัตโนมัติ)
 
 ## M3 ตรวจภาพรวม (2026-12-06)
 
@@ -579,6 +596,6 @@ reviewer ตรวจ M2 Task 1–14 (62a88d2..417e876) เป็น 5 รอบ
 
 1. **รอเจ้าของงานตรวจ M1b** (บทที่ 1 + ระบบหลัก) · ดูรูปใน `docs/screenshots/`
 2. push แล้ว: `main` อยู่ที่ https://github.com/LumielX/chemistry-is-easy (commit 6c4c164, 2026-12-06 หลังเตรียม deploy M4) · push ครั้งต่อไปต้องขออนุญาตใหม่
-3. M2 ตามแผน `docs/superpowers/plans/2026-12-02-m2-chapters-2-14.md` (30 task) · **Task 1–30 เสร็จ** (เตรียม + บทที่ 2–14 + ปิด M2) และจุดตรวจ ม.4 แก้ครบ · จุดตรวจ ม.5 แก้ครบ · **M2 และ M3 เสร็จ · M4 เตรียมเสร็จ** · รอเจ้าของงานทำตาม `docs/DEPLOY.md` (login Vercel, import repo, deploy) แล้วแจ้ง URL · จากนั้น M5 วัด Lighthouse · หลังเชื่อม repo การ push ขึ้น main จะ deploy อัตโนมัติ
+3. M2 ตามแผน `docs/superpowers/plans/2026-12-02-m2-chapters-2-14.md` (30 task) · **Task 1–30 เสร็จ** (เตรียม + บทที่ 2–14 + ปิด M2) และจุดตรวจ ม.4 แก้ครบ · จุดตรวจ ม.5 แก้ครบ · **M2–M4 เสร็จ · M5 วัดแล้ว** (https://chemistry-is-easy.vercel.app) · ถัดไป: push การแก้ CLS (= deploy อัตโนมัติ ต้องขออนุญาต) แล้ววัด collision-model บนเดสก์ท็อปซ้ำ · ลิงก์ pcd.go.th ใบรับรองยังหมดอายุ
 
 ledger รายละเอียด: `.superpowers/sdd/2026-12-01-m1-core-and-chapter-1/progress.md`
