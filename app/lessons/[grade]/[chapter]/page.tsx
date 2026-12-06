@@ -65,7 +65,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ grade:
           <div>
             <nav aria-label="เส้นทาง" className="text-[0.9rem] text-muted">
               <Link href="/lessons" className="hover:text-text">บทเรียน</Link> /{' '}
-              <Link href={`/lessons/${c.grade}`} className="hover:text-text">{GRADE_MAP[c.grade].short}</Link>
+              <Link href={`/lessons/${c.grade}`} className="inline-block min-w-6 text-center hover:text-text">{GRADE_MAP[c.grade].short}</Link>
             </nav>
             <h1 className="mt-1 text-[clamp(1.7rem,4vw,2.4rem)]">
               บทที่ {c.number} {c.title}

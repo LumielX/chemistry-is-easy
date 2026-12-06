@@ -118,7 +118,7 @@ export default function GalvanicCell() {
           <svg viewBox={`0 0 ${W} 250`} role="img" aria-label={`${v.notation}: ${v.electronFlowTh} E°cell ${volts(v.eCell)} V`} className="block h-auto w-full">
             {/* wire and voltmeter */}
             <polyline points="110,70 110,30 330,30 330,70" fill="none" stroke="var(--text)" strokeWidth={2} />
-            <circle cx={220} cy={30} r={22} fill="var(--surface)" stroke="var(--text)" strokeWidth={2} />
+            <rect x={180} y={15} width={80} height={30} rx={15} fill="var(--surface)" stroke="var(--text)" strokeWidth={2} />
             <text x={220} y={35} textAnchor="middle" fontSize={13} fill="var(--text)" className="cie-num">
               {v.spontaneous ? `${volts(v.eCell)} V` : 'จ่ายไฟ'}
             </text>

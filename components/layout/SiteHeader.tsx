@@ -78,7 +78,10 @@ export function SiteHeader() {
           <Link href="/search" aria-label="ค้นหา" className={ICON_BTN}>
             <Icon name="search" />
           </Link>
-          <ThemeToggle />
+          {/* Below 360 px the header has no room for it; the theme is still in ตั้งค่า (menu). */}
+          <span className="contents max-[359px]:hidden">
+            <ThemeToggle />
+          </span>
           <Link href="/settings" aria-label="ตั้งค่า" className={clsx(ICON_BTN, 'hidden sm:grid')}>
             <Icon name="settings" />
           </Link>

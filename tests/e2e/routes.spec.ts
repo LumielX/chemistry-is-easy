@@ -44,3 +44,59 @@ test('Thai search finds the element iron and Thai words', async ({ page }) => {
   await page.getByLabel('ค้นหาทั้งเว็บ').fill('เหล็ก');
   await expect(page.getByRole('link', { name: /Fe/ }).first()).toBeVisible();
 });
+
+// M3 overall audit (PLAN §10): no horizontal scroll at 768 and 1280, and WCAG 1.4.10 reflow at 320 CSS px.
+for (const width of [320, 768, 1280]) {
+  test(`no horizontal overflow at ${width}px`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const p of await sitemapPaths(request)) {
+      await page.goto(p);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, p).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('every control target is at least 24 × 24 CSS px (WCAG 2.5.8), except links inside text', async ({ page, request }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 360, height: 780 });
+  const small: string[] = [];
+  for (const p of await sitemapPaths(request)) {
+    await page.goto(p);
+    const found = await page.evaluate(() => {
+      const out: string[] = [];
+      const els = document.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, summary, [role="button"]');
+      for (const el of els) {
+        if (!el.checkVisibility() || (el as HTMLButtonElement).disabled) continue;
+        // Visually hidden radios and checkboxes are clicked through their label.
+        let target: HTMLElement = el;
+        if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) {
+          const r = el.getBoundingClientRect();
+          if (r.width <= 2 || r.height <= 2) target = (el.labels?.[0] as HTMLElement | undefined) ?? el;
+          else if (el.labels?.[0]) target = el.labels[0];
+        }
+        // Inline exception: a link inside running text.
+        if (el.tagName === 'A' && el.closest('p, li, td, figcaption, dd') && !el.closest('nav')) continue;
+        const r = target.getBoundingClientRect();
+        if (r.width < 24 || r.height < 24) out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30)}" ${Math.round(r.width)}×${Math.round(r.height)}`);
+      }
+      return out;
+    });
+    for (const f of found) small.push(`${p}: ${f}`);
+  }
+  expect(small).toEqual([]);
+});
+
+test('with reduced motion, animated simulators show a still picture', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const id of ['collision-model', 'gas-laws']) {
+    await page.goto(`/simulator/${id}`);
+    const canvas = page.locator('section[aria-label^="เครื่องจำลอง"] canvas').first();
+    await expect(canvas).toBeVisible();
+    await page.waitForTimeout(400);
+    const a = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    await page.waitForTimeout(600);
+    const b = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    expect(a === b, id).toBe(true);
+  }
+});
